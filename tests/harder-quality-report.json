@@ -1,0 +1,1189 @@
+{
+  "engine": "supervised_naive_bayes_with_lexical_synonyms_and_rules",
+  "dataset_kind_declared": "synthetic",
+  "dataset_provenance_verified": false,
+  "label_reviewer_declared": "",
+  "sampling_notes": "Independent synthetic harder RU/KZ/mixed regression set, not a representative citizen corpus",
+  "real_world_acceptance_claimed": false,
+  "limitation": "Metrics describe only the supplied labelled set. Representativeness, annotation quality and real-world acceptance are not independently verified.",
+  "count": 32,
+  "mean_processing_ms": 0.231,
+  "training_overlap_ids": [],
+  "normalized_duplicate_groups": 0,
+  "held_out_status": "no_exact_training_overlap_detected",
+  "department": {
+    "count": 32,
+    "accuracy": 0.9375,
+    "accuracy_wilson95": [
+      0.7985,
+      0.9827
+    ],
+    "macro_f1": 0.9394,
+    "per_label": {
+      "business": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "culture": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1
+      },
+      "ecology": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "education": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "support": 4
+      },
+      "health": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "improvement": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "support": 4
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1
+      },
+      "safety": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 2
+      },
+      "social": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "transport": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "utilities": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 5
+      }
+    },
+    "confusion_matrix": {
+      "business": {
+        "business": 2,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "culture": {
+        "business": 0,
+        "culture": 1,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "ecology": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 2,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "education": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 4,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "health": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 4,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "improvement": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 4,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "other": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 1,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "safety": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 1,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 1,
+        "social": 0,
+        "transport": 0,
+        "utilities": 0
+      },
+      "social": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 2,
+        "transport": 0,
+        "utilities": 0
+      },
+      "transport": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 0,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 5,
+        "utilities": 0
+      },
+      "utilities": {
+        "business": 0,
+        "culture": 0,
+        "ecology": 0,
+        "education": 0,
+        "health": 0,
+        "improvement": 1,
+        "other": 0,
+        "safety": 0,
+        "social": 0,
+        "transport": 0,
+        "utilities": 4
+      }
+    }
+  },
+  "sentiment": {
+    "count": 32,
+    "accuracy": 0.7188,
+    "accuracy_wilson95": [
+      0.5463,
+      0.8444
+    ],
+    "macro_f1": 0.716,
+    "per_label": {
+      "negative": {
+        "precision": 1.0,
+        "recall": 0.3846,
+        "f1": 0.5556,
+        "support": 13
+      },
+      "neutral": {
+        "precision": 0.5294,
+        "recall": 1.0,
+        "f1": 0.6923,
+        "support": 9
+      },
+      "positive": {
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1": 0.9,
+        "support": 10
+      }
+    },
+    "confusion_matrix": {
+      "negative": {
+        "negative": 5,
+        "neutral": 7,
+        "positive": 1
+      },
+      "neutral": {
+        "negative": 0,
+        "neutral": 9,
+        "positive": 0
+      },
+      "positive": {
+        "negative": 0,
+        "neutral": 1,
+        "positive": 9
+      }
+    }
+  },
+  "by_language": {
+    "ru": {
+      "department": {
+        "count": 14,
+        "accuracy": 1.0,
+        "accuracy_wilson95": [
+          0.7847,
+          1
+        ],
+        "macro_f1": 1.0,
+        "per_label": {
+          "business": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "ecology": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "education": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "health": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "improvement": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "other": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "social": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "utilities": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3
+          }
+        },
+        "confusion_matrix": {
+          "business": {
+            "business": 1,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "ecology": {
+            "business": 0,
+            "ecology": 1,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "education": {
+            "business": 0,
+            "ecology": 0,
+            "education": 2,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "health": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 1,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "improvement": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 2,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "other": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 1,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "social": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 1,
+            "transport": 0,
+            "utilities": 0
+          },
+          "transport": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 2,
+            "utilities": 0
+          },
+          "utilities": {
+            "business": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "other": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 3
+          }
+        }
+      },
+      "sentiment": {
+        "count": 14,
+        "accuracy": 0.7857,
+        "accuracy_wilson95": [
+          0.5241,
+          0.9243
+        ],
+        "macro_f1": 0.812,
+        "per_label": {
+          "negative": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 0.625,
+            "recall": 1.0,
+            "f1": 0.7692,
+            "support": 5
+          },
+          "positive": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3
+          }
+        },
+        "confusion_matrix": {
+          "negative": {
+            "negative": 3,
+            "neutral": 3,
+            "positive": 0
+          },
+          "neutral": {
+            "negative": 0,
+            "neutral": 5,
+            "positive": 0
+          },
+          "positive": {
+            "negative": 0,
+            "neutral": 0,
+            "positive": 3
+          }
+        }
+      }
+    },
+    "kk": {
+      "department": {
+        "count": 14,
+        "accuracy": 0.9286,
+        "accuracy_wilson95": [
+          0.6853,
+          0.9873
+        ],
+        "macro_f1": 0.9333,
+        "per_label": {
+          "business": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "culture": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "ecology": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "education": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "support": 1
+          },
+          "health": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "improvement": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "safety": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "support": 2
+          },
+          "social": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "utilities": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          }
+        },
+        "confusion_matrix": {
+          "business": {
+            "business": 1,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "culture": {
+            "business": 0,
+            "culture": 1,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "ecology": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 1,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "education": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 1,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "health": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 2,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "improvement": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 2,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "safety": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 1,
+            "health": 0,
+            "improvement": 0,
+            "safety": 1,
+            "social": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "social": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 1,
+            "transport": 0,
+            "utilities": 0
+          },
+          "transport": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 2,
+            "utilities": 0
+          },
+          "utilities": {
+            "business": 0,
+            "culture": 0,
+            "ecology": 0,
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "safety": 0,
+            "social": 0,
+            "transport": 0,
+            "utilities": 1
+          }
+        }
+      },
+      "sentiment": {
+        "count": 14,
+        "accuracy": 0.6429,
+        "accuracy_wilson95": [
+          0.3876,
+          0.8366
+        ],
+        "macro_f1": 0.6138,
+        "per_label": {
+          "negative": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "support": 4
+          },
+          "positive": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889,
+            "support": 4
+          }
+        },
+        "confusion_matrix": {
+          "negative": {
+            "negative": 1,
+            "neutral": 4,
+            "positive": 1
+          },
+          "neutral": {
+            "negative": 0,
+            "neutral": 4,
+            "positive": 0
+          },
+          "positive": {
+            "negative": 0,
+            "neutral": 0,
+            "positive": 4
+          }
+        }
+      }
+    },
+    "mixed": {
+      "department": {
+        "count": 4,
+        "accuracy": 0.75,
+        "accuracy_wilson95": [
+          0.3006,
+          0.9544
+        ],
+        "macro_f1": 0.6,
+        "per_label": {
+          "education": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "health": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "improvement": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "utilities": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1
+          }
+        },
+        "confusion_matrix": {
+          "education": {
+            "education": 1,
+            "health": 0,
+            "improvement": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "health": {
+            "education": 0,
+            "health": 1,
+            "improvement": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "improvement": {
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "transport": 0,
+            "utilities": 0
+          },
+          "transport": {
+            "education": 0,
+            "health": 0,
+            "improvement": 0,
+            "transport": 1,
+            "utilities": 0
+          },
+          "utilities": {
+            "education": 0,
+            "health": 0,
+            "improvement": 1,
+            "transport": 0,
+            "utilities": 0
+          }
+        }
+      },
+      "sentiment": {
+        "count": 4,
+        "accuracy": 0.75,
+        "accuracy_wilson95": [
+          0.3006,
+          0.9544
+        ],
+        "macro_f1": 0.6,
+        "per_label": {
+          "negative": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "positive": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "support": 3
+          }
+        },
+        "confusion_matrix": {
+          "negative": {
+            "negative": 1,
+            "neutral": 0,
+            "positive": 0
+          },
+          "neutral": {
+            "negative": 0,
+            "neutral": 0,
+            "positive": 0
+          },
+          "positive": {
+            "negative": 0,
+            "neutral": 1,
+            "positive": 2
+          }
+        }
+      }
+    }
+  },
+  "review_fraction": 0.0312,
+  "predictions": [
+    {
+      "id": "hard-01",
+      "language": "ru",
+      "expected_department": "utilities",
+      "predicted_department": "utilities",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.63,
+      "needs_review": false
+    },
+    {
+      "id": "hard-02",
+      "language": "kk",
+      "expected_department": "utilities",
+      "predicted_department": "utilities",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-03",
+      "language": "mixed",
+      "expected_department": "utilities",
+      "predicted_department": "improvement",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.66,
+      "needs_review": false
+    },
+    {
+      "id": "hard-04",
+      "language": "ru",
+      "expected_department": "utilities",
+      "predicted_department": "utilities",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-05",
+      "language": "ru",
+      "expected_department": "utilities",
+      "predicted_department": "utilities",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.75,
+      "needs_review": false
+    },
+    {
+      "id": "hard-06",
+      "language": "kk",
+      "expected_department": "transport",
+      "predicted_department": "transport",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "positive",
+      "confidence": 0.61,
+      "needs_review": false
+    },
+    {
+      "id": "hard-07",
+      "language": "kk",
+      "expected_department": "transport",
+      "predicted_department": "transport",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "id": "hard-08",
+      "language": "ru",
+      "expected_department": "transport",
+      "predicted_department": "transport",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-09",
+      "language": "mixed",
+      "expected_department": "transport",
+      "predicted_department": "transport",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.8,
+      "needs_review": false
+    },
+    {
+      "id": "hard-10",
+      "language": "ru",
+      "expected_department": "transport",
+      "predicted_department": "transport",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-11",
+      "language": "ru",
+      "expected_department": "improvement",
+      "predicted_department": "improvement",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "needs_review": false
+    },
+    {
+      "id": "hard-12",
+      "language": "kk",
+      "expected_department": "improvement",
+      "predicted_department": "improvement",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-13",
+      "language": "ru",
+      "expected_department": "improvement",
+      "predicted_department": "improvement",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.66,
+      "needs_review": false
+    },
+    {
+      "id": "hard-14",
+      "language": "kk",
+      "expected_department": "improvement",
+      "predicted_department": "improvement",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.71,
+      "needs_review": false
+    },
+    {
+      "id": "hard-15",
+      "language": "ru",
+      "expected_department": "education",
+      "predicted_department": "education",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-16",
+      "language": "kk",
+      "expected_department": "education",
+      "predicted_department": "education",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-17",
+      "language": "mixed",
+      "expected_department": "education",
+      "predicted_department": "education",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "id": "hard-18",
+      "language": "ru",
+      "expected_department": "education",
+      "predicted_department": "education",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "id": "hard-19",
+      "language": "mixed",
+      "expected_department": "health",
+      "predicted_department": "health",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-20",
+      "language": "kk",
+      "expected_department": "health",
+      "predicted_department": "health",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "id": "hard-21",
+      "language": "ru",
+      "expected_department": "health",
+      "predicted_department": "health",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.8,
+      "needs_review": false
+    },
+    {
+      "id": "hard-22",
+      "language": "kk",
+      "expected_department": "health",
+      "predicted_department": "health",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-23",
+      "language": "ru",
+      "expected_department": "ecology",
+      "predicted_department": "ecology",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-24",
+      "language": "kk",
+      "expected_department": "ecology",
+      "predicted_department": "ecology",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "needs_review": false
+    },
+    {
+      "id": "hard-25",
+      "language": "kk",
+      "expected_department": "safety",
+      "predicted_department": "education",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.65,
+      "needs_review": false
+    },
+    {
+      "id": "hard-26",
+      "language": "kk",
+      "expected_department": "safety",
+      "predicted_department": "safety",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-27",
+      "language": "ru",
+      "expected_department": "social",
+      "predicted_department": "social",
+      "expected_sentiment": "negative",
+      "predicted_sentiment": "negative",
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "id": "hard-28",
+      "language": "kk",
+      "expected_department": "social",
+      "predicted_department": "social",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.83,
+      "needs_review": false
+    },
+    {
+      "id": "hard-29",
+      "language": "kk",
+      "expected_department": "business",
+      "predicted_department": "business",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.78,
+      "needs_review": false
+    },
+    {
+      "id": "hard-30",
+      "language": "ru",
+      "expected_department": "business",
+      "predicted_department": "business",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.9,
+      "needs_review": false
+    },
+    {
+      "id": "hard-31",
+      "language": "kk",
+      "expected_department": "culture",
+      "predicted_department": "culture",
+      "expected_sentiment": "positive",
+      "predicted_sentiment": "positive",
+      "confidence": 0.78,
+      "needs_review": false
+    },
+    {
+      "id": "hard-32",
+      "language": "ru",
+      "expected_department": "other",
+      "predicted_department": "other",
+      "expected_sentiment": "neutral",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.53,
+      "needs_review": true
+    }
+  ],
+  "dataset_sha256": "0d1778aafe8667f04e429b8624119ffa3ea004e0a2d775e76251948464b7ba60"
+}

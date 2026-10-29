@@ -1,0 +1,599 @@
+'use strict';
+/* Interface text only. Citizen messages, source names, personal names, addresses,
+   imported keywords and generated server answers are marked data-original. */
+(() => {
+const entries = `
+Общая картина|Жалпы көрініс|Overview
+Обзор|Шолу|Overview
+Лента обращений|Өтініштер тізімі|Request feed
+Обращения|Өтініштер|Requests
+Проблемы и приоритеты|Мәселелер мен басымдықтар|Issues and priorities
+Проблемы|Мәселелер|Issues
+Подразделения|Бөлімдер|Departments
+Районы и динамика|Аудандар мен динамика|Districts and trends
+Аналитика|Талдау|Analytics
+ИИ-ассистент|ЖИ көмекшісі|AI assistant
+Источники данных|Дереккөздер|Data sources
+Источники|Дереккөздер|Sources
+Администрирование|Әкімшілендіру|Administration
+Единая картина городской обратной связи|Қала тұрғындарының пікірлеріне ортақ шолу|A unified view of feedback across the city
+Все сообщения жителей — в одном рабочем пространстве|Тұрғындардың барлық хабарламасы бір жұмыс кеңістігінде|All resident messages in one workspace
+Схожие обращения объединены в городские проблемы|Ұқсас өтініштер қала мәселелері бойынша біріктірілген|Related requests grouped into city issues
+Нагрузка, настроение и результаты работы|Жүктеме, көңіл күй және жұмыс нәтижелері|Workload, sentiment and results
+Где возникают проблемы и как меняются настроения|Мәселелер қайда туындайды және көңіл күй қалай өзгереді|Where issues arise and how sentiment changes
+Ответы на вопросы с опорой на собранные обращения|Жиналған өтініштерге негізделген жауаптар|Answers grounded in collected requests
+Каналы поступления и состояние сбора данных|Дерек келу арналары және жинау күйі|Incoming channels and collection status
+Справочники, доступ и настройки обработки|Анықтамалықтар, қолжетімділік және өңдеу баптаулары|Directories, access and processing settings
+Городская обратная связь|Қала тұрғындарының кері байланысы|City feedback
+ГОРОДСКАЯ ОБРАТНАЯ СВЯЗЬ|ҚАЛА ТҰРҒЫНДАРЫНЫҢ КЕРІ БАЙЛАНЫСЫ|CITY FEEDBACK
+РАБОЧЕЕ ПРОСТРАНСТВО|ЖҰМЫС КЕҢІСТІГІ|WORKSPACE
+Рабочее пространство|Жұмыс кеңістігі|Workspace
+Пульс вашего города|Қалаңыздың тынысы|Your city's pulse
+Аналитика на естественном языке|Табиғи тілдегі талдау|Analytics in everyday language
+Основная навигация|Негізгі навигация|Main navigation
+Открыть меню|Мәзірді ашу|Open menu
+Настройки профиля|Профиль баптаулары|Profile settings
+Переключить тему|Түс режимін ауыстыру|Switch theme
+Уведомления|Хабарландырулар|Notifications
+Язык интерфейса|Интерфейс тілі|Interface language
+Локальная демонстрация|Жергілікті демонстрация|Local demonstration
+Локальная система|Жергілікті жүйе|Local system
+Интерактивная демонстрация|Интерактивті демонстрация|Interactive demonstration
+Демонстрационный город|Демонстрациялық қала|Demo city
+Демо-город|Демо-қала|Demo city
+Сервер и база данных подключены|Сервер мен дерекқор қосылған|Server and database connected
+Синтетические данные · MVP|Синтетикалық деректер · MVP|Synthetic data · MVP
+Демонстрация на синтетических данных. Это не реальные обращения жителей.|Синтетикалық деректермен демонстрация. Бұл тұрғындардың нақты өтініштері емес.|Demonstration with synthetic data. These are not real resident requests.
+Синтетические данные · локальная демонстрационная база|Синтетикалық деректер · жергілікті демо-дерекқор|Synthetic data · local demonstration database
+Локальный сервер · данные сохраняются в базе|Жергілікті сервер · деректер базада сақталады|Local server · data saved in the database
+Демонстрационные данные · изменения в этом браузере|Демонстрациялық деректер · өзгерістер осы браузерде сақталады|Demo data · changes saved in this browser
+Решения системы проверяет сотрудник|Жүйе шешімдерін қызметкер тексереді|A staff member reviews system recommendations
+Qala Pulse · Панель городской обратной связи|Qala Pulse · Қаламен кері байланыс панелі|Qala Pulse · City feedback dashboard
+Русский и қазақша · MVP 1.0|Русский · Қазақша · English · MVP 1.0|Русский · Қазақша · English · MVP 1.0
+Новый диалог|Жаңа диалог|New conversation
+Источник|Дереккөз|Source
+Собрать сейчас|Қазір жинау|Collect now
+Инструкция|Нұсқаулық|Guide
+Экспорт|Экспорт|Export
+Добавить обращения|Өтініштер қосу|Add requests
+Сформировать дайджест|Шолу дайындау|Create digest
+Все подразделения|Барлық бөлімдер|All departments
+Все источники|Барлық дереккөздер|All sources
+Все районы|Барлық аудандар|All districts
+Последние 7 дней|Соңғы 7 күн|Last 7 days
+Последние 14 дней|Соңғы 14 күн|Last 14 days
+Последние 30 дней|Соңғы 30 күн|Last 30 days
+Последние 90 дней|Соңғы 90 күн|Last 90 days
+Весь период|Барлық кезең|All time
+Период|Кезең|Period
+Фильтры|Сүзгілер|Filters
+Сохранить фильтры|Сүзгілерді сақтау|Save filters
+Загрузить сохранённые фильтры|Сақталған сүзгілерді жүктеу|Load saved filters
+Любая тональность|Кез келген көңіл күй|Any sentiment
+Любой приоритет|Кез келген басымдық|Any priority
+Любой статус|Кез келген мәртебе|Any status
+С|Бастап|From
+По|Дейін|To
+Сбросить|Қалпына келтіру|Reset
+Положительные|Оң|Positive
+Отрицательные|Теріс|Negative
+Нейтральные|Бейтарап|Neutral
+Высокий|Жоғары|High
+Средний|Орташа|Medium
+Низкий|Төмен|Low
+Новое|Жаңа|New
+Передано|Жіберілді|Assigned
+В работе|Өңделуде|In progress
+Решено|Шешілді|Resolved
+Закрыто|Жабылды|Closed
+Жалоба|Шағым|Complaint
+Вопрос|Сұрақ|Question
+Предложение|Ұсыныс|Suggestion
+Благодарность|Алғыс|Thanks
+Информация|Ақпарат|Information
+Администратор|Әкімші|Administrator
+Аналитик|Талдаушы|Analyst
+Сотрудник отдела|Бөлім қызметкері|Department staff
+Сотрудник подразделения|Бөлім қызметкері|Department staff
+Наблюдатель|Бақылаушы|Viewer
+Просмотр|Қарау|Viewer
+Новости · RSS|Жаңалықтар · RSS|News · RSS
+Городской портал|Қалалық портал|City portal
+Direct · приватное|Direct · жеке|Direct · private
+Образование|Білім беру|Education
+Культура|Мәдениет|Culture
+ЖКХ|ТКШ|Utilities
+Дороги и транспорт|Жолдар және көлік|Roads and transport
+Благоустройство|Абаттандыру|Public spaces
+Здравоохранение|Денсаулық сақтау|Healthcare
+Экология|Экология|Environment
+Безопасность и порядок|Қауіпсіздік және тәртіп|Safety and public order
+Социальная защита|Әлеуметтік қорғау|Social protection
+Предпринимательство|Кәсіпкерлік|Business
+Прочее|Өзге|Other
+Всего обращений|Барлық өтініштер|Total requests
+Индекс настроения|Көңіл күй индексі|Sentiment index
+Высокий приоритет|Жоғары басымдық|High priority
+Решено обращений|Шешілген өтініштер|Resolved requests
+За период|Кезең ішінде|In this period
+по выбранным фильтрам|таңдалған сүзгілер бойынша|with selected filters
+к прошлому периоду|алдыңғы кезеңмен салыстырғанда|vs previous period
+Позитив преобладает|Оң пікірлер басым|Positive sentiment leads
+Есть над чем работать|Шешуді қажет ететін мәселелер бар|Room for improvement
+от всех обращений|барлық өтініштің|of all requests
+за период|кезең ішінде|in this period
+Динамика обращений|Өтініштер динамикасы|Request trends
+Как менялась активность жителей|Тұрғындар белсенділігі қалай өзгерді|How resident activity changed
+Все обращения|Барлық өтініштер|All requests
+Нажмите на точку графика, чтобы открыть обращения за день|Күннің өтініштерін ашу үшін график нүктесін басыңыз|Select a chart point to view that day's requests
+Закрепить виджет|Виджетті бекіту|Pin widget
+Настроение жителей|Тұрғындардың көңіл күйі|Resident sentiment
+Тональность всех обращений за период|Кезеңдегі барлық өтініштердің көңіл күйі|Sentiment of all requests in this period
+Индекс настроения: доля положительных минус доля отрицательных сообщений.|Көңіл күй индексі: оң хабарламалар үлесінен теріс хабарламалар үлесін шегеру.|Sentiment index: positive share minus negative share.
+Проблемы, требующие внимания|Назар аударуды қажет ететін мәселелер|Issues needing attention
+Приоритет с учётом срочности, охвата и массовости|Шұғылдық, қамту және жиілікке негізделген басымдық|Priority based on urgency, reach and volume
+Все проблемы|Барлық мәселелер|All issues
+Проблема / подразделение|Мәселе / бөлім|Issue / department
+Динамика 24 ч|24 сағаттағы динамика|24-hour change
+Нет проблем по выбранным фильтрам|Таңдалған сүзгілер бойынша мәселе жоқ|No issues match these filters
+Классификация носит рекомендательный характер|Жіктеу ұсыным ретінде беріледі|Classification is advisory
+Нагрузка по подразделениям|Бөлімдер жүктемесі|Department workload
+Топ-5 по числу обращений|Өтініш саны бойынша үздік 5|Top 5 by request count
+Аналитика подразделений|Бөлімдер бойынша талдау|Department analytics
+Откуда поступают обращения|Өтініштер қайдан келеді|Where requests come from
+В работе у команды|Команда жұмысында|Team operations
+Ожидают рассмотрения|Қарауды күтуде|Awaiting review
+Взяты в работу|Жұмысқа алынды|Work started
+Решены за период|Кезең ішінде шешілді|Resolved in this period
+Результат работы подразделений|Бөлімдер жұмысының нәтижесі|Department results
+Операционная очередь|Жұмыс кезегі|Operational queue
+Проверить классификацию|Жіктеуді тексеру|Review classification
+Главное — в одном дайджесте|Маңызды ақпарат бір шолуда|The essentials in one digest
+Соберите краткую сводку проблем по подразделениям. Каждая тема связана с исходными обращениями.|Бөлімдер бойынша мәселелердің қысқаша шолуын жасаңыз. Әр тақырып бастапқы өтініштермен байланысты.|Create a short issue summary by department. Each topic links to its original requests.
+Сводка за неделю|Апталық шолу|Weekly summary
+Поиск по тексту обращения…|Өтініш мәтінінен іздеу…|Search request text…
+Поиск по тексту|Мәтіннен іздеу|Search text
+Сортировка|Сұрыптау|Sort
+Сначала новые|Алдымен жаңалары|Newest first
+По приоритету|Басымдық бойынша|By priority
+По уверенности ИИ|ЖИ сенімділігі бойынша|By AI confidence
+На проверку|Тексеруге|Needs review
+Сбросить проблему ×|Мәселе сүзгісін алып тастау ×|Clear issue ×
+Найдено|Табылды|Found
+Приватных|Жеке|Private
+Обращение|Өтініш|Request
+Подразделение|Бөлім|Department
+Тональность|Көңіл күй|Sentiment
+Приоритет|Басымдық|Priority
+Статус|Мәртебе|Status
+Уверенность|Сенімділік|Confidence
+Район не указан|Аудан көрсетілмеген|District not specified
+Проверить ИИ|ЖИ нәтижесін тексеру|Review AI
+Обращения не найдены|Өтініштер табылмады|No requests found
+Измените фильтры или добавьте новые данные.|Сүзгілерді өзгертіңіз немесе жаңа деректер қосыңыз.|Change the filters or add new data.
+Сбросить фильтры|Сүзгілерді қалпына келтіру|Reset filters
+Всего проблем|Барлық мәселелер|Total issues
+Растут за 24 часа|Соңғы 24 сағатта өскен|Growing in the last 24 hours
+Приватные обращения. Исходные тексты исключены из обзора.|Жеке өтініштер. Бастапқы мәтіндер шолуға кірмейді.|Private requests. Original text is excluded from the overview.
+не решено|шешілмеген|unresolved
+рост за 24 ч|24 сағаттағы өсім|24-hour growth
+Открыть проблему|Мәселені ашу|Open issue
+Передать|Жіберу|Assign
+Нет проблем по этим фильтрам|Бұл сүзгілер бойынша мәселе жоқ|No issues match these filters
+Расширьте период или выберите другое подразделение.|Кезеңді кеңейтіңіз немесе басқа бөлімді таңдаңыз.|Expand the period or choose another department.
+Распределение нагрузки|Жүктеменің бөлінуі|Workload distribution
+Нажмите на подразделение для детализации|Толық ақпарат үшін бөлімді таңдаңыз|Select a department to view details
+При нескольких тематиках обращение учитывается в каждом профильном подразделении.|Бірнеше тақырып болса, өтініш әр тиісті бөлімде есепке алынады.|Requests with multiple topics count towards each relevant department.
+негативных|теріс|negative
+решено|шешілді|resolved
+до передачи|жіберілгенге дейін|to assignment
+Ответственный|Жауапты қызметкер|Responsible person
+Не назначен|Тағайындалмаған|Unassigned
+Открыть обращения|Өтініштерді ашу|Open requests
+Тональность во времени|Көңіл күй динамикасы|Sentiment over time
+Всплески негатива и общий поток|Теріс пікірлердің күрт өсуі және жалпы ағын|Negative spikes and overall volume
+Все|Барлығы|All
+Районы города|Қала аудандары|City districts
+Схема интенсивности · без географических координат|Қарқындылық сызбасы · географиялық координаттарсыз|Intensity diagram · no geographic coordinates
+Негатив по районам|Аудандардағы теріс пікірлер|Negative sentiment by district
+Доля отрицательных обращений|Теріс өтініштердің үлесі|Share of negative requests
+О чём говорят жители|Тұрғындар не туралы айтады|What residents are talking about
+Частые темы публичных обращений|Ашық өтініштердің жиі кездесетін тақырыптары|Frequent topics in public requests
+Недостаточно данных|Дерек жеткіліксіз|Not enough data
+Что происходит в городе?|Қалада не болып жатыр?|What is happening in the city?
+Задайте вопрос об обращениях, проблемах или настроении жителей. В ответе будут ссылки на сообщения из вашей выборки.|Өтініштер, мәселелер немесе тұрғындардың көңіл күйі туралы сұраңыз. Жауапта таңдалған хабарламаларға сілтемелер беріледі.|Ask about requests, issues or resident sentiment. Answers include links to messages in your selection.
+Какие главные жалобы по ЖКХ за неделю?|Осы аптадағы ТКШ бойынша негізгі шағымдар қандай?|What are the main utilities complaints this week?
+Покажи негатив по школам|Мектептер туралы теріс пікірлерді көрсет|Show negative feedback about schools
+Какие проблемы требуют внимания?|Қандай мәселелер назар аударуды қажет етеді?|Which issues need attention?
+Какие районы чаще жалуются?|Қай аудандардан шағымдар жиі түседі?|Which districts have the most complaints?
+Спросите о городской обратной связи…|Қаламен кері байланыс туралы сұраңыз…|Ask about city feedback…
+Вопрос ассистенту|Көмекшіге сұрақ|Question for the assistant
+Отправить вопрос|Сұрақты жіберу|Send question
+Поиск и сводка по локальным данным. Ответы проверяет сотрудник. Приватные тексты исключены.|Жергілікті деректерден іздеу және шолу. Жауаптарды қызметкер тексереді. Жеке мәтіндер қолданылмайды.|Search and summaries use local data. A staff member reviews answers. Private text is excluded.
+Контекст ответа|Жауаптың мәнмәтіні|Answer context
+Ассистент анализирует обращения, доступные вашей роли. Действуют текущие фильтры панели.|Көмекші рөліңізге қолжетімді өтініштерді талдайды. Панельдің ағымдағы сүзгілері қолданылады.|The assistant analyses requests available to your role. Current dashboard filters apply.
+публичных сообщений|ашық хабарлама|public messages
+Открыть выборку|Таңдалған деректерді ашу|Open selection
+Как задавать вопросы|Сұрақтарды қалай қою керек|How to ask questions
+Укажите тему или подразделение|Тақырыпты немесе бөлімді көрсетіңіз|Specify a topic or department
+Добавьте район города|Қала ауданын қосыңыз|Add a city district
+Задайте период: день или неделя|Кезеңді көрсетіңіз: күн немесе апта|Specify a period: day or week
+Откройте источники в ответе|Жауаптағы дереккөздерді ашыңыз|Open the sources in the answer
+Приватность по умолчанию|Әдепкі құпиялық|Privacy by default
+Direct не используется в цитатах и текстовых сводках. Персональные данные маскируются.|Direct дәйексөздер мен мәтіндік шолуларда қолданылмайды. Дербес деректер бүркемеленеді.|Direct messages are excluded from quotations and text summaries. Personal data is masked.
+Открыть обращение|Өтінішті ашу|Open request
+Локальный поиск и шаблонная сводка · без внешней LLM|Жергілікті іздеу және үлгілік шолу · сыртқы LLM жоқ|Local search and template summary · no external LLM
+Активны|Белсенді|Active
+Приватных обращений|Жеке өтініштер|Private requests
+Расписание|Кесте|Schedule
+не реже 1 раза в час|сағатына кемінде 1 рет|at least once per hour
+Настроен коннектор|Коннектор бапталған|Connector configured
+Демонстрация|Демонстрация|Demo
+Демонстрационный поток синтетических сообщений|Синтетикалық хабарламалардың демонстрациялық ағыны|Demo stream of synthetic messages
+Тип канала|Арна түрі|Channel type
+Обращений|Өтініштер|Requests
+Интервал сбора|Жинау аралығы|Collection interval
+Последний сбор|Соңғы жинау|Last collection
+Ещё не запускался|Әлі іске қосылмады|Not run yet
+Собрать|Жинау|Collect
+Настроить|Баптау|Configure
+Журнал сбора|Жинау журналы|Collection log
+Результаты последних операций поступления данных|Соңғы дерек жинау операцияларының нәтижелері|Results of recent data collection operations
+Обновить|Жаңарту|Refresh
+Реальные каналы подключаются владельцем. Токены задаются в окружении сервера, а не в браузере.|Нақты арналарды иесі қосады. Токендер браузерде емес, сервер ортасында беріледі.|The account owner connects live channels. Tokens are set in the server environment, not in the browser.
+Время|Уақыт|Time
+Пользователь|Пайдаланушы|User
+Событие|Оқиға|Event
+Событий пока нет|Әзірге оқиға жоқ|No events yet
+Система|Жүйе|System
+Недостаточно прав|Құқықтар жеткіліксіз|Insufficient permissions
+Настройки доступны администратору системы.|Баптаулар жүйе әкімшісіне қолжетімді.|Settings are available to the system administrator.
+Настройки|Баптаулар|Settings
+Пользователи|Пайдаланушылар|Users
+Журнал действий|Әрекеттер журналы|Activity log
+Справочник подразделений|Бөлімдер анықтамалығы|Department directory
+Тематики и ключевые слова|Тақырыптар мен кілт сөздер|Topics and keywords
+Изменить|Өзгерту|Edit
+Журнал действий и доступа|Әрекеттер мен қолжетімділік журналы|Activity and access log
+Название города|Қала атауы|City name
+Порог уверенности классификации|Жіктеу сенімділігінің шегі|Classification confidence threshold
+Ниже порога — в очередь ручной проверки.|Шектен төмен болса, қолмен тексеру кезегіне түседі.|Below the threshold, requests enter the manual review queue.
+Срок реакции SLA, часы|SLA жауап беру мерзімі, сағат|SLA response time, hours
+Хранение публичных сообщений, дни|Ашық хабарламаларды сақтау, күн|Public message retention, days
+Хранение Direct, дни|Direct сақтау, күн|Direct retention, days
+Более короткий срок для приватных обращений.|Жеке өтініштер үшін қысқалау мерзім.|A shorter retention period for private requests.
+Сохранить настройки|Баптауларды сақтау|Save settings
+Инструкция оператора|Оператор нұсқаулығы|Operator guide
+Изменения сохраняются на сервере. Удаление по сроку хранения выполняет планировщик.|Өзгерістер серверде сақталады. Сақтау мерзімі өткен деректерді жоспарлаушы жояды.|Changes are saved on the server. The scheduler deletes records when their retention period expires.
+В демонстрации настройки сохраняются в этом браузере. Планировщик доступен в серверной версии.|Демонстрацияда баптаулар осы браузерде сақталады. Жоспарлаушы серверлік нұсқада қолжетімді.|Demo settings are saved in this browser. The scheduler is available in the server version.
+Пользователи и доступ|Пайдаланушылар және қолжетімділік|Users and access
+Логин|Логин|Username
+Роль|Рөл|Role
+Весь город|Бүкіл қала|Entire city
+Доступ|Қолжетімділік|Access
+Активен|Белсенді|Active
+Отключён|Өшірілген|Disabled
+Загрузка…|Жүктелуде…|Loading…
+Доступ к данным проверяется сервером. В браузерной демонстрации роли только имитируются.|Деректерге қолжетімділікті сервер тексереді. Браузерлік демонстрацияда рөлдер тек еліктеледі.|The server enforces data access. Roles are simulated in the browser demo.
+Закрыть|Жабу|Close
+Карточка обращения|Өтініш карточкасы|Request details
+Нужна проверка|Тексеру қажет|Review needed
+Приватное обращение Direct. Персональные данные скрыты. Доступ ограничен вашей ролью и записывается в журнал.|Жеке Direct өтініші. Дербес деректер жасырылған. Қолжетімділік рөліңізбен шектеледі және журналға жазылады.|Private Direct request. Personal data is hidden. Access is limited by your role and logged.
+Источник и дата|Дереккөз және күн|Source and date
+Район и объект|Аудан және нысан|District and location
+Не указаны|Көрсетілмеген|Not specified
+Не указан|Көрсетілмеген|Not specified
+Язык и тип|Тіл және түр|Language and type
+Русский|Орысша|Russian
+Реакции и ответы|Реакциялар мен жауаптар|Reactions and replies
+Уверенность модели|Модель сенімділігі|Model confidence
+проверьте классификацию|жіктеуді тексеріңіз|review classification
+рекомендация|ұсыным|recommendation
+Почему система так решила|Жүйе неге осылай шешті|Why the system reached this result
+Классификация по тематическим признакам текста.|Мәтіннің тақырыптық белгілері бойынша жіктеу.|Classification based on the text's topic indicators.
+Приоритет учитывает тональность, срочность, охват и количество обращений.|Басымдық көңіл күйді, шұғылдықты, қамтуды және өтініш санын ескереді.|Priority considers sentiment, urgency, reach and request volume.
+Решение сотрудника|Қызметкер шешімі|Staff decision
+Классификация проверена|Жіктеу тексерілді|Classification reviewed
+Сохранить изменения|Өзгерістерді сақтау|Save changes
+Удалить запись|Жазбаны жою|Delete record
+Исправление сохраняется как обратная связь для улучшения классификатора.|Түзету жіктегішті жақсарту үшін кері байланыс ретінде сақталады.|Corrections are saved as feedback to improve the classifier.
+Открыть оригинал|Түпнұсқаны ашу|Open original
+Демонстрационное сообщение · внешнего оригинала нет|Демонстрациялық хабарлама · сыртқы түпнұсқасы жоқ|Demo message · no external original
+Приватное обращение · внешняя ссылка не публикуется|Жеке өтініш · сыртқы сілтеме жарияланбайды|Private request · external link not published
+Ссылка на оригинал не указана|Түпнұсқаға сілтеме көрсетілмеген|Original link not provided
+Экспорт выборки|Таңдалған деректерді экспорттау|Export selection
+Будут экспортированы публичные обращения с текущими фильтрами. Приватные тексты Direct исключены.|Ағымдағы сүзгілерге сәйкес ашық өтініштер экспортталады. Жеке Direct мәтіндері қосылмайды.|Public requests matching the current filters will be exported. Private Direct text is excluded.
+CSV · таблица данных|CSV · деректер кестесі|CSV · data table
+XLSX · Excel|XLSX · Excel|XLSX · Excel
+PDF · отчёт|PDF · есеп|PDF · report
+PDF · печать панели|PDF · панельді басып шығару|PDF · print dashboard
+DOCX · Word|DOCX · Word|DOCX · Word
+XLSX и DOCX доступны при запуске локального сервера из комплекта. Для PDF выберите «Сохранить как PDF» в диалоге печати.|XLSX пен DOCX жинақтағы жергілікті сервер іске қосылғанда қолжетімді. PDF үшін басып шығару терезесінде «PDF ретінде сақтау» пәрменін таңдаңыз.|XLSX and DOCX are available when the included local server is running. For PDF, select “Save as PDF” in the print dialog.
+Дата|Күн|Date
+Район|Аудан|District
+Ссылка|Сілтеме|Link
+Текст обращения|Өтініш мәтіні|Request text
+Например: На улице снова не работает освещение…|Мысалы: Көшедегі жарық қайтадан істемей тұр…|For example: The street lighting is out again…
+Например: Центральный|Мысалы: Орталық|For example: Central
+Ссылка на публикацию|Жарияланымға сілтеме|Publication link
+Или загрузите файл|Немесе файл жүктеңіз|Or upload a file
+CSV: text, source_id, published_at, district, url. JSON: массив записей. XLSX доступен с сервером.|CSV: text, source_id, published_at, district, url. JSON: жазбалар массиві. XLSX сервермен қолжетімді.|CSV: text, source_id, published_at, district, url. JSON: an array of records. XLSX requires the server.
+Используйте синтетические или разрешённые данные. Выбор Direct включает маскирование персональных данных.|Синтетикалық немесе рұқсат етілген деректерді пайдаланыңыз. Direct таңдалса, дербес деректер бүркемеленеді.|Use synthetic or authorised data. Selecting Direct enables personal data masking.
+Импортировать и обработать|Импорттау және өңдеу|Import and process
+Шаблон CSV|CSV үлгісі|CSV template
+Дайджест по подразделениям|Бөлімдер бойынша шолу|Department digest
+За день|Бір күнге|Daily
+За неделю|Бір аптаға|Weekly
+Скачать TXT|TXT жүктеп алу|Download TXT
+Готово|Дайын|Done
+Настройка источника|Дереккөзді баптау|Source settings
+Новый источник|Жаңа дереккөз|New source
+Название|Атауы|Name
+Тип|Түрі|Type
+Режим|Режим|Mode
+Демонстрационный|Демонстрациялық|Demo
+Реальный коннектор|Нақты коннектор|Live connector
+URL источника|Дереккөз URL мекенжайы|Source URL
+Интервал, минуты|Аралық, минут|Interval, minutes
+Ключевые слова|Кілт сөздер|Keywords
+город, дороги, школа|қала, жолдар, мектеп|city, roads, school
+Переменная окружения с токеном|Токен сақталған орта айнымалысы|Token environment variable
+Только имя переменной, не сам токен.|Токеннің өзі емес, тек айнымалы атауы.|Variable name only, not the token itself.
+Разрешённые chat ID|Рұқсат етілген chat ID|Allowed chat IDs
+Владелец подтвердил подключение официального аккаунта|Иесі ресми аккаунтты қосуды растады|The owner confirmed connection of the official account
+Токены официальных API задаются на сервере. Реальный сбор доступен после настройки владельцем аккаунта.|Ресми API токендері серверде беріледі. Нақты жинау аккаунт иесі баптағаннан кейін қолжетімді.|Official API tokens are set on the server. Live collection is available after configuration by the account owner.
+Сохранить источник|Дереккөзді сақтау|Save source
+Редактировать подразделение|Бөлімді өзгерту|Edit department
+Новое подразделение|Жаңа бөлім|New department
+Ключевые слова через запятую|Үтірмен бөлінген кілт сөздер|Comma-separated keywords
+Сохранить|Сақтау|Save
+Добавить пользователя|Пайдаланушы қосу|Add user
+Имя и фамилия|Аты-жөні|Full name
+Пароль|Құпиясөз|Password
+Для городских ролей — любое|Қалалық рөлдер үшін — кез келгені|Any department for city-wide roles
+Не менее 12 символов в пароле. Сотруднику отдела назначьте подразделение.|Құпиясөз кемінде 12 таңбадан тұруы керек. Қызметкерге тиісті бөлімді тағайындаңыз.|Use at least 12 characters for the password. Assign a department to department staff.
+Создать пользователя|Пайдаланушы жасау|Create user
+Ваш профиль|Сіздің профиліңіз|Your profile
+Доступ в рамках назначенной роли|Тағайындалған рөл аясындағы қолжетімділік|Access within the assigned role
+Выйти|Шығу|Sign out
+Демонстрация ролей|Рөлдер демонстрациясы|Role demonstration
+Переключение имитирует ограничения интерфейса. Реальная аутентификация и проверка доступа работают в серверной версии.|Ауыстыру интерфейс шектеулерін еліктейді. Нақты аутентификация мен қолжетімділікті тексеру серверлік нұсқада жұмыс істейді.|Switching simulates interface restrictions. Real authentication and access checks run in the server version.
+Подразделение сотрудника|Қызметкердің бөлімі|Staff department
+Применить роль|Рөлді қолдану|Apply role
+Доступ пользователя|Пайдаланушы қолжетімділігі|User access
+Имя|Аты|Name
+Учётная запись активна|Тіркелгі белсенді|Account is active
+Изменение роли или отключение завершает действующие серверные сессии пользователя.|Рөлді өзгерту немесе өшіру пайдаланушының белсенді серверлік сеанстарын аяқтайды.|Changing a role or disabling the account ends the user's active server sessions.
+Сохранить доступ|Қолжетімділікті сақтау|Save access
+Требуют внимания|Назар аударуды қажет етеді|Needs attention
+Открытых обращений высокого приоритета|Ашық жоғары басымдықты өтініштер|Open high-priority requests
+Внешние уведомления не подключены.|Сыртқы хабарландырулар қосылмаған.|External notifications are not connected.
+Приватное обращение|Жеке өтініш|Private request
+Критических открытых обращений нет.|Шұғыл назар аударуды қажет ететін ашық өтініштер жоқ.|No critical requests are open.
+Сигналы системы|Жүйе сигналдары|System alerts
+Обнаружен сигнал|Сигнал анықталды|Alert detected
+Краткая инструкция оператора|Операторға қысқаша нұсқаулық|Quick operator guide
+С возвращением|Қош келдіңіз|Welcome back
+Войдите в рабочее пространство вашего города.|Қалаңыздың жұмыс кеңістігіне кіріңіз.|Sign in to your city's workspace.
+Войти в систему|Жүйеге кіру|Sign in
+ГОРОД НА СВЯЗИ|ҚАЛА БАЙЛАНЫСТА|A CONNECTED CITY
+Слышать жителей.|Тұрғындарды тыңдау.|Hear your residents.
+Видеть главное.|Маңыздыны көру.|See what matters.
+Обращения, городские проблемы и работа подразделений — в одной панели.|Өтініштер, қала мәселелері және бөлімдер жұмысы бір панельде.|Requests, city issues and department operations in one dashboard.
+Система поддержки решений акимата|Әкімдіктің шешім қабылдауын қолдау жүйесі|Decision support for the city administration
+Роли: admin, analyst, department, viewer.|Рөлдер: admin, analyst, department, viewer.|Roles: admin, analyst, department, viewer.
+Демо-доступ действует только при включённом DEMO_MODE.|Демо-қолжетімділік DEMO_MODE қосылғанда ғана жұмыс істейді.|Demo access is available only when DEMO_MODE is enabled.
+Подготавливаем городскую панель…|Қала панелін дайындап жатырмыз…|Preparing the city dashboard…
+Не удалось открыть панель|Панельді ашу мүмкін болмады|Unable to open the dashboard
+Повторить|Қайталау|Try again
+Не удалось загрузить демонстрационные данные|Демонстрациялық деректерді жүктеу мүмкін болмады|Unable to load demo data
+Сервер вернул неожиданный ответ|Сервер күтпеген жауап қайтарды|The server returned an unexpected response
+Сессия завершена. Войдите снова.|Сеанс аяқталды. Қайта кіріңіз.|Your session has ended. Please sign in again.
+Обращение недоступно для вашей роли|Бұл өтініш рөліңізге қолжетімсіз|This request is not available to your role
+Нет изменений для сохранения|Сақталатын өзгерістер жоқ|No changes to save
+Изменения сохранены|Өзгерістер сақталды|Changes saved
+Этот формат доступен в серверной версии|Бұл пішім серверлік нұсқада қолжетімді|This format is available in the server version
+Экспортировано публичных обращений|Экспортталған ашық өтініштер|Public requests exported
+Добавление доступно сотрудникам|Қосу қызметкерлерге қолжетімді|Only staff can add requests
+XLSX импортируется в серверной версии. В демонстрации используйте CSV или JSON.|XLSX серверлік нұсқада импортталады. Демонстрацияда CSV немесе JSON пайдаланыңыз.|XLSX import requires the server version. Use CSV or JSON in the demo.
+JSON должен содержать массив записей|JSON жазбалар массивін қамтуы керек|JSON must contain an array of records
+Введите текст обращения или выберите файл|Өтініш мәтінін енгізіңіз немесе файл таңдаңыз|Enter request text or select a file
+Пустой текст|Бос мәтін|Empty text
+Сбор доступен сотрудникам|Жинау қызметкерлерге қолжетімді|Only staff can collect data
+Запускаем сбор…|Жинау іске қосылуда…|Starting collection…
+Реальные источники собирает сервер. Запустите локальную версию.|Нақты дереккөздерді сервер жинайды. Жергілікті нұсқаны іске қосыңыз.|The server collects live sources. Start the local version.
+Требуется роль администратора|Әкімші рөлі қажет|Administrator role required
+Источник сохранён|Дереккөз сақталды|Source saved
+Подразделение сохранено|Бөлім сақталды|Department saved
+Укажите подразделение сотрудника|Қызметкердің бөлімін көрсетіңіз|Specify the staff member's department
+Пользователь создан|Пайдаланушы жасалды|User created
+Демо-пользователь добавлен; серверный вход не создаётся|Демо-пайдаланушы қосылды; серверлік кіру жасалмайды|Demo user added; no server account is created
+Демонстрационная роль изменена|Демонстрациялық рөл өзгерді|Demo role changed
+Откройте список пользователей после обновления данных|Деректер жаңарғаннан кейін пайдаланушылар тізімін ашыңыз|Open the user list after refreshing data
+Выберите подразделение|Бөлімді таңдаңыз|Choose a department
+Доступ обновлён|Қолжетімділік жаңартылды|Access updated
+Срок хранения Direct должен быть короче публичных сообщений|Direct сақтау мерзімі ашық хабарламалардан қысқа болуы керек|Direct retention must be shorter than public message retention
+Настройки сохранены|Баптаулар сақталды|Settings saved
+Виджет закреплён в ваших настройках|Виджет баптауларыңызда бекітілді|Widget pinned in your preferences
+Виджет откреплён|Виджет бекітуден алынды|Widget unpinned
+Запись будет удалена из базы и аналитики. Это действие нельзя отменить.|Жазба дерекқордан және талдаудан жойылады. Бұл әрекетті қайтару мүмкін емес.|The record will be deleted from the database and analytics. This cannot be undone.
+Отмена|Бас тарту|Cancel
+Запись удалена|Жазба жойылды|Record deleted
+Текущие фильтры сохранены|Ағымдағы сүзгілер сақталды|Current filters saved
+Сохранённые фильтры применены|Сақталған сүзгілер қолданылды|Saved filters applied
+Сначала сохраните фильтры кнопкой закрепления|Алдымен бекіту батырмасымен сүзгілерді сақтаңыз|Save the filters using the pin button first
+Данные обновлены|Деректер жаңартылды|Data refreshed
+Не удалось получить ответ|Жауап алу мүмкін болмады|Unable to get an answer
+Добавлено|Қосылды|Added
+дубликатов|қайталанған|duplicates
+спама|спам|spam
+ошибок|қателер|errors
+Ошибки|Қателер|Errors
+Сбор завершён.|Жинау аяқталды.|Collection complete.
+Передано в подразделение|Бөлімге жіберілді|Assigned to department
+реакций|реакция|reactions
+ответов|жауап|replies
+открытых|ашық|open
+обращений|өтініш|requests
+негатива|теріс пікір|negative
+проблем в выбранном периоде|таңдалған кезеңдегі мәселе|issues in the selected period
+приоритет|басымдық|priority
+мин|мин|min
+п.п.|п.т.|pp
+ч|сағ|h
+из|ішінен|of
+Ручная загрузка|Қолмен жүктеу|Manual upload
+Ссылка на оригинал|Түпнұсқаға сілтеме|Original link
+Неверный логин или пароль|Логин немесе құпиясөз қате|Invalid username or password
+Необходима авторизация|Кіру қажет|Sign-in required
+Название обязательно|Атауы міндетті|Name is required
+Логин уже существует|Логин бұрыннан бар|Username already exists
+Пароль должен содержать не менее 12 символов|Құпиясөз кемінде 12 таңбадан тұруы керек|Password must contain at least 12 characters
+Нельзя отключить собственную учётную запись|Өз тіркелгіңізді өшіруге болмайды|You cannot disable your own account
+Нельзя отключить или понизить роль последнего администратора|Соңғы әкімшіні өшіруге немесе рөлін төмендетуге болмайды|You cannot disable or demote the last administrator
+Отопление|Жылыту|Heating
+Водоснабжение|Сумен жабдықтау|Water supply
+Вывоз отходов|Қоқыс шығару|Waste collection
+Работа лифтов|Лифтілердің жұмысы|Elevator service
+Ремонт дорог|Жол жөндеу|Road repairs
+Общественный транспорт|Қоғамдық көлік|Public transport
+Дорожная безопасность|Жол қауіпсіздігі|Road safety
+Освещение|Жарықтандыру|Street lighting
+Детские площадки|Балалар ойын алаңдары|Playgrounds
+Школы и обучение|Мектептер және білім беру|Schools and education
+Дошкольное образование|Мектепке дейінгі білім беру|Preschool education
+Медицинская помощь|Медициналық көмек|Medical care
+Качество воздуха|Ауа сапасы|Air quality
+Свалки|Қоқыс үйінділері|Dumping sites
+Бродячие животные|Қаңғыбас жануарлар|Stray animals
+Социальные выплаты|Әлеуметтік төлемдер|Social benefits
+Жилищная очередь|Тұрғын үй кезегі|Housing waiting list
+Культурные учреждения|Мәдениет мекемелері|Cultural institutions
+Поддержка бизнеса|Бизнесті қолдау|Business support
+Северный|Солтүстік|North
+Южный|Оңтүстік|South
+Восточный|Шығыс|East
+Западный|Батыс|West
+Центральный|Орталық|Central
+Новый|Жаңа|New
+за 7 дней|7 күн бойынша|over 7 days
+за 14 дней|14 күн бойынша|over 14 days
+за 30 дней|30 күн бойынша|over 30 days
+за 90 дней|90 күн бойынша|over 90 days
+Включить|Қосу|Enable
+Отключить|Өшіру|Disable
+Модель Naive Bayes на учебных RU/KZ-примерах|RU/KZ оқу мысалдарымен үйретілген Naive Bayes моделі|Naive Bayes model trained on RU/KZ examples
+оценка уверенности не калибрована|сенімділік бағасы калибрленбеген|confidence estimate is not calibrated
+Признаки|Белгілер|Features
+признаки|белгілер|features
+Срочность|Шұғылдық|Urgency
+срочность|шұғылдық|urgency
+Тональность и интенсивность|Эмоциялық реңк және оның қарқындылығы|Sentiment and intensity
+повторные обращения и рост за 24 часа|қайталанған өтініштер және 24 сағаттағы өсім|repeated requests and growth over 24 hours
+уязвимые группы|осал топтар|vulnerable groups
+Классификация подтверждена сотрудником|Жіктеуді қызметкер растады|Classification confirmed by staff
+Демонстрационная классификация по ключевым словам. Для серверной версии используется обученный базовый классификатор.|Кілт сөздерге негізделген демонстрациялық жіктеу. Серверлік нұсқада үйретілген базалық жіктегіш қолданылады.|Demo classification based on keywords. The server version uses a trained baseline classifier.
+Локальная демонстрация: учитываются маркеры срочности и эмоциональная окраска.|Жергілікті демонстрация: шұғылдық белгілері мен эмоциялық реңк ескеріледі.|Local demo: urgency markers and sentiment are considered.
+учтено похожее исправление оператора|оператордың ұқсас түзетуі ескерілді|a similar operator correction was considered
+Базовая срочность|Базалық шұғылдық|Base urgency
+в проблеме|мәселе бойынша|in this issue
+за 24 ч|24 сағатта|over 24 hours
+нерешено|шешілмеген|unresolved
+дн.|күн|days
+Итог|Қорытынды|Total
+Заполните это поле|Бұл өрісті толтырыңыз|Fill in this field
+Введите корректный адрес сайта|Сайттың дұрыс мекенжайын енгізіңіз|Enter a valid website address
+Проверьте формат значения|Мәннің пішімін тексеріңіз|Check the value format
+Значение слишком короткое|Мән тым қысқа|The value is too short
+Значение меньше допустимого|Мән рұқсат етілген шектен төмен|The value is below the allowed minimum
+Значение больше допустимого|Мән рұқсат етілген шектен жоғары|The value exceeds the allowed maximum
+Введите допустимое значение|Жарамды мәнді енгізіңіз|Enter a valid value
+Қазақша|Қазақша|Kazakh
+Исполнитель|Орындаушы|Assignee
+Не назначен исполнитель|Орындаушы тағайындалмаған|No assignee
+Срок исполнения|Орындау мерзімі|Due date
+Срок по SLA|SLA бойынша мерзім|SLA deadline
+Просрочено|Мерзімі өткен|Overdue
+Без исполнителя|Орындаушысыз|Unassigned
+Мои открытые|Менің ашық өтініштерім|My open requests
+Рабочая очередь|Жұмыс кезегі|Work queue
+Все рабочие состояния|Барлық жұмыс күйлері|All operational states
+Результат решения|Шешім нәтижесі|Resolution summary
+Опишите, что сделано для решения обращения|Өтінішті шешу үшін не істелгенін сипаттаңыз|Describe what was done to resolve the request
+Причина просрочки|Кешігу себебі|Reason for delay
+Укажите причину задержки и следующий шаг|Кешігу себебін және келесі қадамды көрсетіңіз|State the reason for the delay and the next step
+При решении обращения рекомендуется указать результат работы.|Өтініш шешілгенде жұмыс нәтижесін көрсету ұсынылады.|When resolving a request, record what was done.
+Комментарии команды|Команда пікірлері|Team comments
+Комментариев пока нет|Әзірге пікір жоқ|No comments yet
+Внутренний комментарий|Ішкі пікір|Internal comment
+Добавить комментарий|Пікір қосу|Add comment
+Комментарий добавлен|Пікір қосылды|Comment added
+Комментарий должен содержать от 1 до 4000 символов|Пікір 1–4000 таңбадан тұруы керек|A comment must contain 1–4,000 characters
+История обращения|Өтініш тарихы|Request history
+История изменений пока пуста|Әзірге өзгерістер тарихы жоқ|No changes recorded yet
+Обновлено обращение|Өтініш жаңартылды|Request updated
+Добавлен комментарий|Пікір қосылды|Comment added
+Проблемы объединены|Мәселелер біріктірілді|Issues merged
+Проблема разделена|Мәселе бөлінді|Issue split
+Изменённые поля|Өзгертілген өрістер|Changed fields
+Выберите исполнителя из нужного подразделения|Тиісті бөлімнен орындаушыны таңдаңыз|Choose an assignee from the relevant department
+Статусы меняются последовательно|Мәртебелер ретімен өзгереді|Statuses must follow the workflow sequence
+Некорректная дата|Күн қате көрсетілген|Invalid date
+Объединить выбранные|Таңдалғандарды біріктіру|Merge selected
+Выбрано проблем|Таңдалған мәселелер|Selected issues
+Снять выбор|Таңдауды алып тастау|Clear selection
+Объединение проблем|Мәселелерді біріктіру|Merge issues
+Название объединённой проблемы|Біріктірілген мәселенің атауы|Merged issue title
+Объединить проблемы|Мәселелерді біріктіру|Merge issues
+Выберите не менее двух проблем|Кемінде екі мәселені таңдаңыз|Select at least two issues
+Проблема не найдена|Мәселе табылмады|Issue not found
+Публичные и приватные проблемы объединяются отдельно|Ашық және жеке мәселелер бөлек біріктіріледі|Public and private issues must be merged separately
+Обращения сохранят свои статусы, исполнителей и историю.|Өтініштердің мәртебелері, орындаушылары және тарихы сақталады.|Requests keep their statuses, assignees and history.
+Разделить|Бөлу|Split
+Разделение проблемы|Мәселені бөлу|Split issue
+Название новой проблемы|Жаңа мәселенің атауы|New issue title
+Выделить в новую проблему|Жаңа мәселеге бөлу|Move to a new issue
+Выберите часть обращений для выделения|Бөлу үшін өтініштердің бір бөлігін таңдаңыз|Select some of the requests to split off
+Остальные обращения останутся в исходной проблеме.|Қалған өтініштер бастапқы мәселеде қалады.|The remaining requests stay in the original issue.
+Выбрать проблему|Мәселені таңдау|Select issue
+Выбрать обращение|Өтінішті таңдау|Select request
+Настроенный срок|Бапталған мерзім|Custom deadline
+Автоматический срок по SLA|SLA бойынша автоматты мерзім|Automatic SLA deadline
+Сроки и исполнители|Мерзімдер мен орындаушылар|Deadlines and assignees
+Проверить подключение|Қосылымды тексеру|Test connection
+Проверка источника|Дереккөзді тексеру|Source test
+Тест не импортирует данные.|Тест деректерді импорттамайды.|This test does not import data.
+В демонстрации реальное подключение проверяет сервер.|Демонстрацияда нақты қосылымды сервер тексереді.|Live connections are tested by the server.
+Рабочая база Павлодара|Павлодардың жұмыс базасы|Pavlodar workspace
+Открыть рабочую базу|Жұмыс базасын ашу|Open shared workspace
+Открыть демонстрацию|Демонстрацияны ашу|Open demo
+Войдите под учётной записью команды. ChatGPT не требуется.|Команда тіркелгісімен кіріңіз. ChatGPT қажет емес.|Sign in with your team account. ChatGPT is not required.
+Общая база команды|Команданың ортақ базасы|Shared team database
+В рабочей базе доступны только публичные обращения.|Жұмыс базасында тек ашық өтініштер қолжетімді.|The shared workspace accepts public requests only.
+XLSX и DOCX доступны в локальной версии. PDF можно сохранить через печать браузера.|XLSX пен DOCX жергілікті нұсқада қолжетімді. PDF браузердің басып шығару терезесі арқылы сақталады.|XLSX and DOCX are available in the local version. Save PDF through browser printing.
+Исполнитель и срок|Орындаушы және мерзім|Assignee and deadline
+Рабочая база временно недоступна|Жұмыс базасы уақытша қолжетімсіз|The shared workspace is temporarily unavailable
+Открытые новости Павлодара и области. Это публикации СМИ и ведомств, не выборка обращений жителей.|Павлодар қаласы мен облысының ашық жаңалықтары. Бұл БАҚ пен ведомстволардың жарияланымдары, тұрғындар өтініштерінің іріктемесі емес.|Public news from Pavlodar and the region. These are media and government publications, not a sample of resident requests.
+Импорт файлов доступен в локальной версии|Файлдарды импорттау жергілікті нұсқада қолжетімді|File import is available in the local version
+Найдено записей|Табылған жазбалар|Records found
+Пример данных|Деректер мысалы|Data sample
+Синтетический источник работает в этом браузере.|Синтетикалық дереккөз осы браузерде жұмыс істейді.|This synthetic source runs in this browser.
+Сравни жалобы по ЖКХ за неделю|ТКШ бойынша апталық шағымдарды салыстыр|Compare utilities complaints over the last week
+Какие обращения просрочены?|Қай өтініштердің мерзімі өткен?|Which requests are overdue?
+Не менее 16 символов в пароле. Сотруднику отдела назначьте подразделение.|Құпиясөз кемінде 16 таңбадан тұруы керек. Бөлім қызметкеріне бөлім тағайындаңыз.|Use at least 16 characters for the password. Assign a department to department staff.
+В общей базе доступны четыре проверенные ленты; дополнительные источники подключаются в локальной версии.|Ортақ базада тексерілген төрт жаңалықтар арнасы бар; қосымша дереккөздер жергілікті нұсқада қосылады.|The shared workspace offers four verified feeds; additional sources can be connected in the local version.
+Поиск и сводка по источникам|Дереккөздер бойынша іздеу және шолу|Search and summary based on sources
+Нейтральный баланс|Бейтарап теңгерім|Neutral balance
+`;
+const dictionary = {};
+for (const row of entries.trim().split('\n')) { const parts=row.split('|'); if(parts.length===3)dictionary[parts[0]]={kk:parts[1],en:parts[2]}; }
+const originalText = new WeakMap(), originalAttributes = new WeakMap();
+const localeMap={ru:'ru-RU',kk:'kk-KZ',en:'en-GB'};
+let lang='ru';
+try { const stored=JSON.parse(localStorage.getItem('qala-pulse-preferences-v3')||'{}'); if(localeMap[stored.lang])lang=stored.lang; } catch {}
+const fragmentKeys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
+function text(input,target=lang){const value=String(input??'');if(target==='ru')return value;const leading=value.match(/^\s*/)[0],trailing=value.match(/\s*$/)[0],trimmed=value.trim();if(dictionary[trimmed])return leading+dictionary[trimmed][target]+trailing;let output='',cursor=0;while(cursor<value.length){let found=null;for(const key of fragmentKeys){if(value.startsWith(key,cursor)){const before=value[cursor-1]||'',after=value[cursor+key.length]||'';if((!/[\p{L}\p{N}]/u.test(key[0])||!/[\p{L}\p{N}]/u.test(before))&&(!/[\p{L}\p{N}]/u.test(key.at(-1))||!/[\p{L}\p{N}]/u.test(after))){found=key;break}}}if(found){output+=dictionary[found][target];cursor+=found.length}else output+=value[cursor++]}return output}
+function apply(root=document.body){document.documentElement.lang=lang;document.title='Qala Pulse — '+text('Городская обратная связь');const nodes=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=nodes.nextNode())){const parent=node.parentElement;if(!parent||parent.closest('[data-original],script,style,[data-language-select]'))continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);node.nodeValue=text(originalText.get(node));}root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el=>{if(el.closest('[data-original]'))return;let attrs=originalAttributes.get(el);if(!attrs){attrs={};for(const name of ['aria-label','title','placeholder'])if(el.hasAttribute(name))attrs[name]=el.getAttribute(name);originalAttributes.set(el,attrs)}for(const [name,value]of Object.entries(attrs))el.setAttribute(name,text(value))});root.querySelectorAll('[data-language-select]').forEach(el=>el.value=lang);}
+function set(value){if(!localeMap[value])return;lang=value;document.documentElement.lang=value;document.title='Qala Pulse — '+text('Городская обратная связь')}
+window.QalaI18n={text,apply,set,get lang(){return lang},get locale(){return localeMap[lang]},dictionary};
+})();
