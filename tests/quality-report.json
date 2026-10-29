@@ -1,0 +1,454 @@
+{
+  "dataset": "Curated synthetic held-out smoke set, version 1; not representative real citizen validation",
+  "count": 44,
+  "department_accuracy": 1.0,
+  "sentiment_accuracy": 1.0,
+  "mean_processing_ms": 0.233,
+  "targets": {
+    "department": 0.75,
+    "sentiment": 0.8
+  },
+  "real_world_quality_verified": false,
+  "cases": [
+    {
+      "text": "Учителя провели отличную подготовку школьников к олимпиаде, спасибо!",
+      "department_id": "education",
+      "sentiment": "positive",
+      "predicted_department": "education",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "В школьной столовой плохое питание, родители недовольны.",
+      "department_id": "education",
+      "sentiment": "negative",
+      "predicted_department": "education",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Мектепке қабылдау ережесін қайдан білеміз?",
+      "department_id": "education",
+      "sentiment": "neutral",
+      "predicted_department": "education",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.8,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Балабақшада орын жоқ, өтінішіміз жауапсыз қалды.",
+      "department_id": "education",
+      "sentiment": "negative",
+      "predicted_department": "education",
+      "predicted_sentiment": "negative",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Благодарим библиотеку за интересную встречу с автором.",
+      "department_id": "culture",
+      "sentiment": "positive",
+      "predicted_department": "culture",
+      "predicted_sentiment": "positive",
+      "confidence": 0.78,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "В театре сломаны кресла, находиться в зале неудобно.",
+      "department_id": "culture",
+      "sentiment": "negative",
+      "predicted_department": "culture",
+      "predicted_sentiment": "negative",
+      "confidence": 0.78,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Мәдениет үйі бүгін нешеде ашылады?",
+      "department_id": "culture",
+      "sentiment": "neutral",
+      "predicted_department": "culture",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.66,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Кітапхана қызметкерлеріне рахмет, жаңа зал жақсы!",
+      "department_id": "culture",
+      "sentiment": "positive",
+      "predicted_department": "culture",
+      "predicted_sentiment": "positive",
+      "confidence": 0.68,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Нет горячей воды третий день, коммунальные службы не отвечают.",
+      "department_id": "utilities",
+      "sentiment": "negative",
+      "predicted_department": "utilities",
+      "predicted_sentiment": "negative",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Спасибо мастерам за исправленный лифт.",
+      "department_id": "utilities",
+      "sentiment": "positive",
+      "predicted_department": "utilities",
+      "predicted_sentiment": "positive",
+      "confidence": 0.66,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Жылу қашан қосылады?",
+      "department_id": "utilities",
+      "sentiment": "neutral",
+      "predicted_department": "utilities",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Қоқыс контейнері толып, тазалау жұмысы кешігеді.",
+      "department_id": "utilities",
+      "sentiment": "negative",
+      "predicted_department": "utilities",
+      "predicted_sentiment": "negative",
+      "confidence": 0.85,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Маршрут автобуса стал удобнее, спасибо перевозчику.",
+      "department_id": "transport",
+      "sentiment": "positive",
+      "predicted_department": "transport",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Асфальт разрушен, глубокие ямы мешают проехать.",
+      "department_id": "transport",
+      "sentiment": "negative",
+      "predicted_department": "transport",
+      "predicted_sentiment": "negative",
+      "confidence": 0.8,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Аялдаманың жаңа кестесін қайдан көруге болады?",
+      "department_id": "transport",
+      "sentiment": "neutral",
+      "predicted_department": "transport",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Бағдаршам істемейді, қиылыста көлік кептелісі.",
+      "department_id": "transport",
+      "sentiment": "negative",
+      "predicted_department": "transport",
+      "predicted_sentiment": "negative",
+      "confidence": 0.85,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Отлично обустроили двор, установили удобные скамейки.",
+      "department_id": "improvement",
+      "sentiment": "positive",
+      "predicted_department": "improvement",
+      "predicted_sentiment": "positive",
+      "confidence": 0.8,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "На площадке сломана горка и не горят фонари.",
+      "department_id": "improvement",
+      "sentiment": "negative",
+      "predicted_department": "improvement",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Аулаға ағаш отырғызу жоспары бар ма?",
+      "department_id": "improvement",
+      "sentiment": "neutral",
+      "predicted_department": "improvement",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.8,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Ауладағы шамдар жанбайды, кешкісін жарық жоқ.",
+      "department_id": "improvement",
+      "sentiment": "negative",
+      "predicted_department": "improvement",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Врач внимательно помог, огромное спасибо поликлинике.",
+      "department_id": "health",
+      "sentiment": "positive",
+      "predicted_department": "health",
+      "predicted_sentiment": "positive",
+      "confidence": 0.9,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "В больнице не хватает лекарств для лечения.",
+      "department_id": "health",
+      "sentiment": "negative",
+      "predicted_department": "health",
+      "predicted_sentiment": "negative",
+      "confidence": 0.92,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Дәрігердің қабылдау уақыты қандай?",
+      "department_id": "health",
+      "sentiment": "neutral",
+      "predicted_department": "health",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Емханада кезек ұзақ, дәрігер жетіспейді.",
+      "department_id": "health",
+      "sentiment": "negative",
+      "predicted_department": "health",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Спасибо экологам за очистку свалки возле реки.",
+      "department_id": "ecology",
+      "sentiment": "positive",
+      "predicted_department": "ecology",
+      "predicted_sentiment": "positive",
+      "confidence": 0.9,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Выбросы завода загрязняют воздух, дым идёт прямо в окна.",
+      "department_id": "ecology",
+      "sentiment": "negative",
+      "predicted_department": "ecology",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Ауа сапасының көрсеткіштері қайда жарияланады?",
+      "department_id": "ecology",
+      "sentiment": "neutral",
+      "predicted_department": "ecology",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.68,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Зауыттың түтіні өзен маңын ластайды.",
+      "department_id": "ecology",
+      "sentiment": "negative",
+      "predicted_department": "ecology",
+      "predicted_sentiment": "negative",
+      "confidence": 0.92,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Спасибо полиции, быстро восстановили порядок после драки.",
+      "department_id": "safety",
+      "sentiment": "positive",
+      "predicted_department": "safety",
+      "predicted_sentiment": "positive",
+      "confidence": 0.9,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Бродячие собаки опасны для детей, просим принять меры.",
+      "department_id": "safety",
+      "sentiment": "negative",
+      "predicted_department": "safety",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Полиция бөлімінің мекенжайын айтыңыз.",
+      "department_id": "safety",
+      "sentiment": "neutral",
+      "predicted_department": "safety",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.8,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Иттер аулада жүр, балаларға қауіп бар.",
+      "department_id": "safety",
+      "sentiment": "negative",
+      "predicted_department": "safety",
+      "predicted_sentiment": "negative",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Спасибо за помощь с оформлением пособия семье.",
+      "department_id": "social",
+      "sentiment": "positive",
+      "predicted_department": "social",
+      "predicted_sentiment": "positive",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Пособие задерживают, деньги не выплачивают второй месяц.",
+      "department_id": "social",
+      "sentiment": "negative",
+      "predicted_department": "social",
+      "predicted_sentiment": "negative",
+      "confidence": 0.78,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Тұрғын үй кезегінің нөмірін қалай білуге болады?",
+      "department_id": "social",
+      "sentiment": "neutral",
+      "predicted_department": "social",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.83,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Жәрдемақы жоқ, әлеуметтік көмек кешігеді.",
+      "department_id": "social",
+      "sentiment": "negative",
+      "predicted_department": "social",
+      "predicted_sentiment": "negative",
+      "confidence": 0.85,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Благодарим за консультацию по аренде торгового места.",
+      "department_id": "business",
+      "sentiment": "positive",
+      "predicted_department": "business",
+      "predicted_sentiment": "positive",
+      "confidence": 0.92,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Разрешение на открытие магазина задерживают уже месяц.",
+      "department_id": "business",
+      "sentiment": "negative",
+      "predicted_department": "business",
+      "predicted_sentiment": "negative",
+      "confidence": 0.71,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Кәсіпкерге лицензия алу үшін қайда бару керек?",
+      "department_id": "business",
+      "sentiment": "neutral",
+      "predicted_department": "business",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Жалға алу құжаттары кешігіп жатыр, дүкенді аша алмаймыз.",
+      "department_id": "business",
+      "sentiment": "negative",
+      "predicted_department": "business",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Где посмотреть часы приёма руководителя?",
+      "department_id": "other",
+      "sentiment": "neutral",
+      "predicted_department": "other",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.53,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Спасибо за ответ на моё письмо.",
+      "department_id": "other",
+      "sentiment": "positive",
+      "predicted_department": "other",
+      "predicted_sentiment": "positive",
+      "confidence": 0.43,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Әкімдіктің жалпы қабылдау кестесін жіберіңіз.",
+      "department_id": "other",
+      "sentiment": "neutral",
+      "predicted_department": "other",
+      "predicted_sentiment": "neutral",
+      "confidence": 0.73,
+      "department_correct": true,
+      "sentiment_correct": true
+    },
+    {
+      "text": "Ну спасибо, опять отопление не работает и батареи холодные!",
+      "department_id": "utilities",
+      "sentiment": "negative",
+      "predicted_department": "utilities",
+      "predicted_sentiment": "negative",
+      "confidence": 0.94,
+      "department_correct": true,
+      "sentiment_correct": true
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+'use strict';
+// Run with node tests/test_i18n.js. No browser or external dependencies required.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../dist/i18n.js'),'utf8');
+
+class Element {
+  constructor(tag='div',attributes={},children=[]) {
+    this.tagName=tag.toUpperCase();this.attributes={...attributes};this.children=[];
+    this.parentElement=null;this.value=attributes.value??'';
+    children.forEach(child=>this.append(child));
+  }
+  append(child) {if(typeof child==='string')child={nodeValue:child,parentElement:null};child.parentElement=this;this.children.push(child);return child;}
+  hasAttribute(name){return Object.hasOwn(this.attributes,name);}
+  getAttribute(name){return this.attributes[name]??null;}
+  setAttribute(name,value){this.attributes[name]=String(value);}
+  matches(selector){return selector.startsWith('[')?this.hasAttribute(selector.slice(1,-1)):this.tagName.toLowerCase()===selector;}
+  closest(selector){for(let element=this;element;element=element.parentElement)if(selector.split(',').some(part=>element.matches(part.trim())))return element;return null;}
+  querySelectorAll(selector){let found=[];for(const child of this.children)if(child instanceof Element){if(selector.split(',').some(part=>child.matches(part.trim())))found.push(child);found.push(...child.querySelectorAll(selector));}return found;}
+}
+function textNodes(root){return root.children.flatMap(child=>child instanceof Element?textNodes(child):[child]);}
+function setup(saved) {
+  const document={body:new Element(),documentElement:{lang:'ru'},title:'',addEventListener(){},querySelector(){return null},createTreeWalker(root){const nodes=textNodes(root);let index=0;return{nextNode(){return nodes[index++]||null}}}};
+  const context=vm.createContext({window:{addEventListener(){}},document,NodeFilter:{SHOW_TEXT:4},localStorage:{getItem(){return saved?JSON.stringify({lang:saved}):null}},URL,Intl,console});
+  vm.runInContext(source,context,{filename:'i18n.js'});
+  return {api:context.window.QalaI18n,document,context};
+}
+function parseHTML(html){
+  const root=new Element('section'),stack=[root];
+  const decode=value=>value.replace(/&(amp|lt|gt|quot|#39);/g,(_,name)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[name]));
+  for(const token of html.match(/<[^>]*>|[^<]+/g)||[]){
+    if(token.startsWith('</')){const tag=token.match(/^<\/([^\s>]+)/)?.[1]?.toUpperCase();while(stack.length>1){const popped=stack.pop();if(popped.tagName===tag)break;}continue;}
+    if(token.startsWith('<')){
+      const match=token.match(/^<([a-zA-Z0-9-]+)([\s\S]*?)\/?\s*>$/);if(!match)continue;
+      const attributes={};for(const attr of match[2].matchAll(/([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+)))?/g))attributes[attr[1]]=decode(attr[2]??attr[3]??attr[4]??'');
+      const element=stack.at(-1).append(new Element(match[1],attributes));
+      if(!['INPUT','IMG','BR','HR','META','LINK'].includes(element.tagName)&&!token.endsWith('/>'))stack.push(element);
+    }else stack.at(-1).append(decode(token));
+  }
+  return root;
+}
+function setupApp(){
+  const env=setup();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/workflow.js'),'utf8'),env.context);let app=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
+  const boot=app.lastIndexOf('UI.apply(document.body);start()');assert.ok(boot>0,'App boot entry must be present');
+  app=app.slice(0,boot)+"window.__qa={state,departmentLabel,filterBar,overview,itemsPage,problemsPage,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
+  env.document.querySelector=selector=>['#department-form','#source-form','#user-edit-form'].includes(selector)?{}:null;
+  vm.runInContext(app,env.context,{filename:'app.js'});
+  const qa=env.context.window.__qa;const now=new Date().toISOString();
+  qa.state.data={
+    mode:'demo',settings:{city:'Экология',confidence_threshold:.6,public_retention_days:365,direct_retention_days:30,sla_hours:24},
+    user:{id:'admin',username:'Индекс настроения',name:'Администратор',role:'admin'},
+    departments:[{id:'custom-department',name:'Обзор',keywords:['Приоритет','Статус'],responsible:'Пользователь'},{id:'utilities',name:'Обзор',keywords:[],responsible:'Пользователь'}],
+    sources:[{id:'custom-source',name:'Обращения',type:'portal',enabled:true,mode:'demo',keywords:['Приоритет'],interval_minutes:60,url:'https://example.org/Обзор'}],
+    items:[{id:'fixture-item',text:'Обзор',source_id:'custom-source',source_name:'Обращения',source_type:'portal',url:'https://example.org/report',published_at:now,created_at:now,department_id:'custom-department',departments:['custom-department'],district:'Подразделения',address:'Тональность',object:'Тональность',problem_type:'Освещение',cluster_id:'fixture-cluster',sentiment:'negative',sentiment_score:-.6,priority:'high',priority_score:80,status:'new',reactions:4,replies:1,confidence:.8,language:'ru',needs_review:false,is_private:false}],
+    logs:[{action:'Изменения сохранены',user:'Администратор',created_at:now,details:'Статус'}]
+  };
+  qa.state.users=[qa.state.data.user];qa.state.filters.period='';
+  return {...env,qa};
+}
+let checks=0;
+function check(name,run){run();checks++;console.log('PASS '+name);}
+
+check('Complete bilingual dictionary with unique source entries',()=>{
+  const {api}=setup();const rows=source.match(/const entries = `([\s\S]*?)`;/)[1].trim().split('\n');
+  const keys=rows.map(row=>row.split('|')[0]);assert.equal(new Set(keys).size,keys.length);
+  assert.ok(Object.keys(api.dictionary).length>300);
+  for(const [key,translation]of Object.entries(api.dictionary)){
+    assert.equal(typeof translation.en,'string',key);assert.equal(typeof translation.kk,'string',key);
+    assert.ok(translation.en.trim(),key);assert.ok(translation.kk.trim(),key);
+    if(key!=='Русский и қазақша · MVP 1.0')assert.ok(!/[А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]/u.test(translation.en),'Russian/Cyrillic leftover in English: '+key);
+  }
+});
+check('All main navigation and 11 department labels translate',()=>{
+  const {api}=setup();
+  const labels=['Обзор','Обращения','Проблемы','Подразделения','Аналитика','ИИ-ассистент','Источники','Администрирование','Образование','Культура','ЖКХ','Дороги и транспорт','Благоустройство','Здравоохранение','Экология','Безопасность и порядок','Социальная защита','Предпринимательство','Прочее'];
+  for(const label of labels){assert.ok(api.dictionary[label],label);assert.equal(api.text(label,'ru'),label);assert.ok(!/[А-Яа-яЁё]/.test(api.text(label,'en')),label);}
+  assert.equal(api.text('Благоустройство','kk'),'Абаттандыру');
+});
+check('All workflow values remain distinct from display labels',()=>{
+  const {api}=setup();
+  for(const label of ['Высокий','Средний','Низкий','Новое','Передано','В работе','Решено','Закрыто','Жалоба','Вопрос','Предложение','Благодарность','Информация','Положительные','Отрицательные','Нейтральные','Администратор','Аналитик','Сотрудник отдела','Наблюдатель'])assert.ok(api.dictionary[label],label);
+  for(const value of ['new','assigned','in_progress','resolved','closed','department','negative','utilities'])assert.equal(api.text(value,'kk'),value);
+});
+check('Token boundaries and whitespace are preserved',()=>{
+  const {api}=setup();assert.equal(api.text('  Обзор\n','en'),'  Overview\n');
+  assert.equal(api.text('Обзоры','en'),'Обзоры');assert.equal(api.text('custom_Overview_123','kk'),'custom_Overview_123');
+  assert.equal(api.text('123 обращений','en'),'123 requests');
+});
+check('Russian default and saved language selection',()=>{
+  assert.equal(setup().api.lang,'ru');assert.equal(setup('kk').api.lang,'kk');
+  const {api}=setup('en');assert.equal(api.locale,'en-GB');api.set('invalid');assert.equal(api.lang,'en');
+});
+check('DOM language switches are reversible and idempotent',()=>{
+  const {api,document}=setup();const label=document.body.append(new Element('h1',{},['Обзор']));
+  api.set('en');api.apply();assert.equal(label.children[0].nodeValue,'Overview');api.apply();assert.equal(label.children[0].nodeValue,'Overview');
+  api.set('kk');api.apply();assert.equal(label.children[0].nodeValue,'Шолу');api.set('ru');api.apply();assert.equal(label.children[0].nodeValue,'Обзор');
+});
+check('Resident text equal to a dictionary key is never rewritten',()=>{
+  const {api,document}=setup();const resident=document.body.append(new Element('p',{'data-original':''},['Обзор']));
+  api.set('en');api.apply();assert.equal(resident.children[0].nodeValue,'Обзор');
+  api.set('kk');api.apply();assert.equal(resident.children[0].nodeValue,'Обзор');
+});
+check('Custom source, department, district, user, keywords and log data stay original',()=>{
+  const {api,document}=setup();
+  for(const value of ['Обзор','Подразделение','Не указан','Администратор','город, дороги, школа','Изменения сохранены']){
+    const container=document.body.append(new Element('span',{'data-original':''},[new Element('b',{'title':value},[value])]));
+    api.set('en');api.apply();assert.equal(container.children[0].children[0].nodeValue,value);assert.equal(container.children[0].getAttribute('title'),value);
+  }
+});
+check('Inputs and textareas retain user values while prompts translate',()=>{
+  const {api,document}=setup();const input=document.body.append(new Element('input',{value:'Обзор',placeholder:'Название города','aria-label':'Название города'}));
+  const area=document.body.append(new Element('textarea',{'data-original':''},['город, дороги, школа']));area.value='город, дороги, школа';
+  api.set('en');api.apply();assert.equal(input.value,'Обзор');assert.equal(input.getAttribute('value'),'Обзор');assert.equal(input.getAttribute('placeholder'),'City name');
+  assert.equal(area.value,'город, дороги, школа');assert.equal(area.children[0].nodeValue,'город, дороги, школа');
+});
+check('Select captions translate without changing underlying filter IDs',()=>{
+  const {api,document}=setup();const select=document.body.append(new Element('select',{value:'utilities'},[
+    new Element('option',{value:''},['Все подразделения']),new Element('option',{value:'utilities'},['ЖКХ']),new Element('option',{value:'custom','data-original':''},['Обзор'])]));
+  api.set('en');api.apply();assert.equal(select.value,'utilities');assert.equal(select.children[0].children[0].nodeValue,'All departments');
+  assert.equal(select.children[1].getAttribute('value'),'utilities');assert.equal(select.children[1].children[0].nodeValue,'Utilities');
+  assert.equal(select.children[2].children[0].nodeValue,'Обзор');
+});
+check('Language autonyms and script/style contents are not translated',()=>{
+  const {api,document}=setup();const selector=document.body.append(new Element('select',{'data-language-select':''},[new Element('option',{value:'ru'},['Русский'])]));
+  const script=document.body.append(new Element('script',{},['Обзор']));const style=document.body.append(new Element('style',{},['Обзор']));
+  api.set('en');api.apply();assert.equal(selector.children[0].children[0].nodeValue,'Русский');assert.equal(selector.value,'en');assert.equal(script.children[0].nodeValue,'Обзор');assert.equal(style.children[0].nodeValue,'Обзор');
+});
+check('New dialog nodes translate independently of earlier rendering',()=>{
+  const {api,document}=setup();api.set('kk');api.apply();
+  const modal=document.body.append(new Element('section',{},[new Element('h2',{},['Карточка обращения']),new Element('p',{'data-original':''},['Обзор'])]));
+  api.apply(modal);assert.equal(modal.children[0].children[0].nodeValue,'Өтініш карточкасы');assert.equal(modal.children[1].children[0].nodeValue,'Обзор');
+});
+check('Actual app templates preserve original messages and custom metadata',()=>{
+  const {api,qa}=setupApp();
+  const scenarios=[
+    [()=>qa.itemsPage(),['Обзор','Обращения','Подразделения']],
+    [()=>qa.problemsPage(),['Обзор']],
+    [()=>qa.departmentsPage(),['Обзор','Пользователь']],
+    [()=>qa.analyticsPage(),['Подразделения']],
+    [()=>qa.chatMessage({role:'user',text:'Обзор',citations:[{id:'fixture-item',text:'Обзор'}]}),['Обзор']],
+    [()=>qa.sourcesPage(),['Обращения']],
+    [()=>{qa.state.adminTab='departments';return qa.adminPage()},['Обзор','Приоритет, Статус','Пользователь']],
+    [()=>{qa.state.adminTab='logs';return qa.adminPage()},['Изменения сохранены','Администратор','Статус']],
+    [()=>qa.usersPanel(),['Индекс настроения']],
+  ];
+  const before=JSON.stringify(qa.state.data);
+  for(const [render,preserved]of scenarios){
+    const tree=parseHTML(render());const counts=new Map(preserved.map(value=>[value,textNodes(tree).filter(node=>node.nodeValue===value).length]));
+    for(const [value,count]of counts)assert.ok(count>0,'Fixture value missing: '+value);
+    for(const language of ['en','kk','ru']){
+      api.set(language);api.apply(tree);
+      for(const [value,count]of counts)assert.equal(textNodes(tree).filter(node=>node.nodeValue===value).length,count,'App template translated original data: '+value);
+    }
+  }
+  assert.equal(JSON.stringify(qa.state.data),before,'Rendering must not change stored records');
+});
+check('Renamed builtin departments and editing fields retain raw data',()=>{
+  const {api,qa,context}=setupApp();api.set('en');
+  assert.equal(qa.departmentLabel(qa.state.data.departments[1]),'Обзор');
+  qa.departmentModal('utilities');const tree=parseHTML(context.window.__dialog.body);api.apply(tree);
+  const input=tree.querySelectorAll('input').find(node=>node.getAttribute('name')==='name');
+  assert.equal(input.value,'Обзор');assert.ok(!input.value.includes('<span'));
+});
+check('Real filter options localize prompts while retaining IDs and custom labels',()=>{
+  const {api,qa}=setupApp();api.set('en');const tree=parseHTML(qa.filterBar());api.apply(tree);
+  const select=tree.querySelectorAll('select').find(node=>node.getAttribute('data-filter')==='department_id');
+  const options=select.querySelectorAll('option');assert.equal(options[0].children[0].nodeValue,'All departments');
+  assert.equal(options[1].getAttribute('value'),'custom-department');assert.equal(options[1].children[0].nodeValue,'Обзор');
+  assert.equal(options[2].getAttribute('value'),'utilities');assert.equal(options[2].children[0].nodeValue,'Обзор');
+});
+check('Rendered main views have no untranslated Russian interface text in English',()=>{
+  const {api,qa}=setupApp();api.set('en');
+  const views=['overview','itemsPage','problemsPage','departmentsPage','analyticsPage','chatPage','sourcesPage','usersPanel','settingsForm'];
+  for(const view of views){
+    const tree=parseHTML(qa[view]());api.apply(tree);
+    const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue.trim()).filter(Boolean);
+    assert.deepEqual(leftovers,[],view+': untranslated interface text');
+  }
+});
+check('Workflow comments, history and notes preserve authored data in every language',()=>{
+  const {api,qa}=setupApp();const record=qa.state.data.items[0];record.assignee_name='Статус';record.assignee_id='person';record.comments=[{id:'c',author_name:'Подразделения',text:'Обзор',created_at:record.created_at}];record.workflow_history=[{id:'h',actor:'Обращения',action:'item.updated',at:record.created_at,changes:{resolution_summary:{from:'Приоритет',to:'Статус'}}}];record.resolution_summary='Обзор';record.overdue_reason='Подразделения';
+  for(const language of ['ru','kk','en']){api.set(language);const tree=parseHTML(qa.workflowPanel(record)+qa.workflowFields(record));api.apply(tree);for(const value of ['Обзор','Подразделения','Приоритет','Статус'])assert.ok(textNodes(tree).some(node=>node.nodeValue===value),'Original workflow value lost: '+value);if(language==='en'){const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue));assert.deepEqual(leftovers.map(x=>x.nodeValue),[]);}}
+});
+check('Public-news presentation labels cannot relabel original records or dataset disclaimer',()=>{
+  const {api,qa}=setupApp();qa.state.data.data_kind='public_news';api.set('en');const tree=parseHTML('<section><h2>Настроение жителей</h2><p>Всего обращений</p><p data-original>Обращения</p><p data-original>Public news from Pavlodar and the region. These are media and government publications, not a sample of resident requests.</p></section>');qa.applyUI(tree);const text=textNodes(tree).map(x=>x.nodeValue);assert.ok(text.includes('Publication sentiment'));assert.ok(text.includes('Total publications'));assert.ok(text.includes('Обращения'));assert.ok(text.some(x=>x.endsWith('not a sample of resident requests.')));qa.state.data.data_kind=undefined;assert.equal(qa.newsPresentation('Resident sentiment'),'Resident sentiment');
+});
+check('Neutral-only and balanced samples never claim positive sentiment leads',()=>{
+  const {api,qa}=setupApp();const sample={...qa.state.data.items[0],sentiment:'neutral',sentiment_score:0};
+  for(const language of ['ru','kk','en']){api.set(language);const tree=parseHTML(qa.kpis([sample]));api.apply(tree);const words=textNodes(tree).map(n=>n.nodeValue).join(' ');assert.ok(words.includes(api.text('Нейтральный баланс')));assert.ok(!words.includes(api.text('Позитив преобладает')));}
+});
+check('News terminology preserves Russian and Kazakh case endings and localizes unknown district',()=>{
+  const {api,qa}=setupApp();qa.state.data.data_kind='public_news';qa.state.data.mode='shared';qa.state.api=true;api.set('ru');assert.equal(qa.newsPresentation('с исходными обращениями'),'с исходными публикациями');api.set('kk');assert.equal(qa.newsPresentation('барлық өтініштің'),'барлық жарияланымның');assert.equal(qa.newsPresentation('Күннің өтініштерін ашу'),'Күннің жарияланымдарын ашу');assert.equal(qa.districtLabel('Не указан'),'Көрсетілмеген');assert.equal(qa.districtLabel('Северный'),'Северный');
+});
+check('News clusters use original headlines while manual and synthetic titles remain intact',()=>{
+  const {api,qa}=setupApp();api.set('en');const item={...qa.state.data.items[0],title:'Обзор — новый мост открыт'};const cluster={items:[item],public:[item],name:'Прочее',department_id:'custom-department',district:'Не указан'};qa.state.data.data_kind='public_news';assert.equal(qa.clusterTitle(cluster),item.title);item.cluster_title='Ручная проблема';assert.equal(qa.clusterTitle(cluster),'Ручная проблема');delete item.cluster_title;delete qa.state.data.data_kind;assert.notEqual(qa.clusterTitle(cluster),item.title);
+});
+console.log(`\n${checks} i18n checks passed.`);
