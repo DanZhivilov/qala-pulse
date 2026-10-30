@@ -39,12 +39,14 @@ jobs:
         run: |
           node tests/test_i18n.js
           node tests/test_admin_guides.js
+          node tests/test_admin_residents.js
+          node tests/test_resident_portal.js
           node tests/test_roles.js
           node tests/test_workflow.js
           node tests/test_map.js
           node tests/test_map_controller.js
       - name: Shared API and analysis tests
-        run: node --test tests/test_cloud.mjs tests/test_cloud_analysis.mjs
+        run: node --test tests/test_cloud.mjs tests/test_cloud_analysis.mjs tests/test_residents_cloud.mjs
       - name: Install web dependencies
         run: npm ci
       - name: Build with safe local binding configuration

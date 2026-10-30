@@ -1017,3 +1017,13 @@ p.resident-confirmation{margin:0;padding:15px 17px;border:1px solid var(--line);
   .resident-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.resident-summary>div{padding:16px;flex-direction:column;align-items:flex-start}
   .resident-list{grid-template-columns:1fr;gap:18px}.resident-card{padding:20px;break-inside:avoid}.resident-card>footer{display:none}
 }
+/* Real resident queue in the authenticated workspace. */
+.resident-staff-intro{padding:28px 30px;margin-bottom:28px}
+.resident-staff-intro h2{font-size:21px;line-height:1.45;margin:0 0 12px}
+.resident-staff-intro p{max-width:780px;font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+.page-residents .toolbar{flex-wrap:wrap;gap:14px;margin:26px 0}
+.page-residents .resident-list{margin-top:24px}
+.page-residents .resident-card h3{font-size:13px;overflow-wrap:anywhere}
+.page-residents .resident-meta>span{min-width:0;overflow-wrap:anywhere}
+#server-resident-form .button-row{margin-top:22px}
+@media(max-width:700px){.resident-staff-intro{padding:22px}.page-residents .toolbar .search-box{flex-basis:100%;min-width:0}.page-residents .resident-card h3{font-size:12px}}

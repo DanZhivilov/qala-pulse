@@ -46,3 +46,5 @@ dist/client/
 dist/.openai/
 cloud/document.ts
 next-env.d.ts
+
+cloud/resident-document.ts
