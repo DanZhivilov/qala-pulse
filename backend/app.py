@@ -17,6 +17,7 @@ from seed import make_seed
 from connectors import collect_source
 import localization as loc
 import workflow
+import profile as user_profile
 from retrieval import choose_cluster, reconcile_clusters, find_near_duplicates, rank_items
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -554,6 +555,15 @@ class Handler(BaseHTTPRequestHandler):
                 content_type={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'}.get(asset.suffix,'application/octet-stream')
                 return self.respond(200,headers={'Content-Type':content_type,'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'"},raw=asset.read_bytes())
             if method!='GET': self.origin_check()
+            if path=='/api/profile':
+                user=self.require()
+                if parsed.query: raise user_profile.ProfileError(400,'PROFILE_INVALID_FIELDS','Профиль содержит неподдерживаемые поля')
+                if method=='GET': return self.respond(200,{'profile':user_profile.own_profile(STORE,user)})
+                if method!='PATCH': return self.respond(405,{'error':'Метод не поддерживается','code':'METHOD_NOT_ALLOWED'})
+                if not self.headers.get('Origin'): raise PermissionError('Недопустимый Origin')
+                profile=user_profile.update_profile(STORE,user,user_profile.read_body(self.headers,self.rfile))
+                audit(user,'profile.update',user['id'])
+                return self.respond(200,{'profile':profile})
             body=self.json_body() if method in ('POST','PATCH') else {}
             if path=='/api/health': return self.respond(200,{'ok':True,'mode':'demo' if DEMO else 'configured','version':'1.0'})
             if path=='/api/login' and method=='POST': return self.login(body)
@@ -566,7 +576,7 @@ class Handler(BaseHTTPRequestHandler):
                 rows=visible_items(user,access_log=True)
                 deps=STORE.list('department')
                 if user['role']=='department': deps=[d for d in deps if d['id']==user.get('department_id')]
-                return self.respond(200,{'user':public_user(user),'items':rows,'departments':deps,'sources':self.public_sources(user),'logs':STORE.logs(60) if user['role'] in ('admin','analyst') else [],'settings':settings(),'mode':'demo' if DEMO else 'configured'})
+                return self.respond(200,{'user':public_user(user),'profile':user_profile.own_profile(STORE,user),'items':rows,'departments':deps,'sources':self.public_sources(user),'logs':STORE.logs(60) if user['role'] in ('admin','analyst') else [],'settings':settings(),'mode':'demo' if DEMO else 'configured'})
             if path=='/api/items' and method=='GET': return self.respond(200,{'items':filtered(visible_items(user,access_log=True),query)})
             if path=='/api/items' and method=='POST':
                 self.require(['admin','analyst','department']); return self.respond(201,ingest(body,user))
@@ -649,6 +659,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method=='GET': return self.respond(200,{'departments':STORE.list('department')})
                 return self.edit_catalog('department',path,body,user,method)
             return self.respond(404,{'error':'Маршрут не найден'})
+        except user_profile.ProfileError as exc: self.respond(exc.status,{'error':str(exc),'code':exc.code})
         except AuthError: self.respond(401,{'error':'Требуется вход'})
         except PermissionError as exc: self.respond(403,{'error':str(exc)})
         except (ValueError,TypeError,KeyError,json.JSONDecodeError) as exc: self.respond(400,{'error':str(exc)[:300]})

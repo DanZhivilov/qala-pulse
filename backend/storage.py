@@ -52,6 +52,19 @@ class Store:
         with self.connect() as db:
             db.execute('DELETE FROM records WHERE kind=? AND id=?', (kind, ident))
 
+    def compare_and_put_profile(self, user_id, profile, expected_revision):
+        """Compare and save one private profile atomically, including its first write."""
+        with self.lock, self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT data FROM records WHERE kind=? AND id=?', ('user_profile', str(user_id))).fetchone()
+            previous = json.loads(row['data']) if row else {}
+            if previous.get('_revision', 0) != expected_revision:
+                return None
+            record = {**profile, 'id': str(user_id), '_revision': expected_revision + 1}
+            db.execute('INSERT INTO records VALUES (?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data',
+                       ('user_profile', str(user_id), json.dumps(record, ensure_ascii=False)))
+            return record
+
     def encode(self, item):
         value = json.dumps(item, ensure_ascii=False)
         return self.fernet.encrypt(value.encode()).decode() if item.get('is_private') else value
