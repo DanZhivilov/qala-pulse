@@ -3,6 +3,42 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Учётная запись изменилась. Откройте профиль заново|Тіркелгі өзгерді. Профильді қайта ашыңыз|The signed-in account has changed. Reopen your profile
+Обновить страницу|Бетті жаңарту|Reload page
+Редактировать профиль|Профильді өңдеу|Edit profile
+Фотография профиля|Профиль фотосуреті|Profile photo
+JPEG, PNG или WebP до 5 МБ. Сохраним небольшую копию без метаданных|5 МБ-қа дейінгі JPEG, PNG немесе WebP. Метадерексіз шағын көшірме сақталады|JPEG, PNG or WebP up to 5 MB. A small copy without metadata will be saved
+Выбрать фотографию|Фотосуретті таңдау|Choose photo
+Удалить фотографию|Фотосуретті жою|Remove photo
+Имя в интерфейсе|Интерфейстегі аты|Display name
+Это имя для отображения. Логин и права доступа не изменятся|Бұл — көрсетілетін ат. Логин мен кіру құқықтары өзгермейді|This is a display name. Your login and access rights will stay the same
+Телефон|Телефон|Phone
+Необязательно|Міндетті емес|Optional
+Телефон — контактная запись. Номер не подтверждается и не используется для входа или связи с обращениями из онлайн-приёмной|Телефон — байланыс дерегі. Нөмір расталмайды және кіру немесе онлайн қабылдау өтініштерімен байланыстыру үшін қолданылмайды|The phone is a contact record. It is not verified or used for sign-in or to link online reception requests
+Профиль хранится в вашей учётной записи. Телефон и фотография не показываются другим пользователям.|Профиль тіркелгіңізде сақталады. Телефон мен фотосурет басқа пайдаланушыларға көрсетілмейді.|Your profile is saved to your account. Your phone and photo are not shown to other users.
+Профиль этой демо-роли хранится только в этом браузере.|Осы демо-рөлдің профилі тек осы браузерде сақталады.|This demo role’s profile is saved only in this browser.
+Сохранить профиль|Профильді сақтау|Save profile
+Обновить профиль|Профильді жаңарту|Reload profile
+Профиль сохранён|Профиль сақталды|Profile saved
+Загружаем профиль…|Профиль жүктелуде…|Loading profile…
+Подготавливаем фотографию…|Фотосурет дайындалуда…|Preparing photo…
+Фотография готова. Сохраните профиль|Фотосурет дайын. Профильді сақтаңыз|Photo ready. Save your profile
+Фотография будет удалена после сохранения|Фотосурет сақтағаннан кейін жойылады|The photo will be removed when you save
+Сохраняем профиль. Если закроете окно, проверьте результат при повторном открытии|Профиль сақталуда. Терезені жапсаңыз, қайта ашқанда нәтижені тексеріңіз|Saving your profile. If you close this window, reopen it to check the result
+Выберите фотографию JPEG, PNG или WebP размером до 5 МБ|5 МБ-қа дейінгі JPEG, PNG немесе WebP фотосуретін таңдаңыз|Choose a JPEG, PNG or WebP photo up to 5 MB
+Не удалось прочитать фотографию. Выберите другой файл|Фотосуретті оқу мүмкін болмады. Басқа файлды таңдаңыз|Could not read the photo. Choose another file
+Не удалось уменьшить фотографию до допустимого размера|Фотосуретті рұқсат етілген өлшемге дейін кішірейту мүмкін болмады|Could not reduce the photo to the permitted size
+Не удалось сохранить профиль в браузере. Проверьте свободное место|Профильді браузерде сақтау мүмкін болмады. Бос орынды тексеріңіз|Could not save the profile in this browser. Check available storage
+Не удалось загрузить профиль. Попробуйте ещё раз|Профильді жүктеу мүмкін болмады. Қайталап көріңіз|Could not load the profile. Try again
+Не удалось подтвердить сохранение. Откройте профиль повторно и проверьте данные|Сақталғанын растау мүмкін болмады. Профильді қайта ашып, деректерді тексеріңіз|Could not confirm saving. Reopen your profile and check the details
+Профиль содержит неподдерживаемые поля|Профильде қолдау көрсетілмейтін өрістер бар|The profile contains unsupported fields
+Для сохранения нужна версия профиля|Сақтау үшін профиль нұсқасы қажет|A profile revision is required to save
+Профиль изменён. Обновите данные|Профиль өзгертілді. Деректерді жаңартыңыз|The profile has changed. Reload the details
+Имя профиля: от 1 до 100 символов|Профиль аты: 1–100 таңба|Display name: 1–100 characters
+Телефон: укажите международный номер с + и 8–15 цифрами|Телефон: + белгісі және 8–15 цифры бар халықаралық нөмірді енгізіңіз|Phone: enter an international number with + and 8–15 digits
+Фото профиля: только JPEG или PNG до 48 КБ и 256 × 256 пикселей|Профиль фотосуреті: тек 48 КБ және 256 × 256 пиксельге дейінгі JPEG немесе PNG|Profile photo: JPEG or PNG only, up to 48 KB and 256 × 256 pixels
+Профиль превышает допустимый размер запроса|Профиль сұраудың рұқсат етілген көлемінен асады|The profile exceeds the permitted request size
+Нет поддерживаемых изменений профиля|Профильде қолдау көрсетілетін өзгерістер жоқ|No supported profile changes were provided
 Онлайн-приёмная|Онлайн қабылдау|Online reception
 Житель может открыть онлайн-приёмную и отправить обращение в общую базу. Массовое добавление обращений доступно только администратору.|Тұрғын онлайн қабылдауды ашып, өтінішті ортақ базаға жібере алады. Өтініштерді жаппай қосу тек әкімшіге қолжетімді.|Residents can open online reception and submit a request to the shared database. Only administrators can add requests in bulk.
 Обращения жителей|Тұрғындардың өтініштері|Resident requests

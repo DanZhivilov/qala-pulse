@@ -4,6 +4,7 @@ import {pavlodarSources,departmentCatalog} from './catalog.mjs';
 import {fetchFeed} from './feed.mjs';
 import {analyzeText,chooseCluster,nearDuplicates,rankItems,topicMatches,canonicalTerms,extractLocation} from './analysis.mjs';
 import {isResidentPublicPath,isResidentAdminPath,handleResidentPublic,handleResidentAdmin,residentError} from './residents.mjs';
+import {handleProfile,ownProfile} from './profile.mjs';
 
 const roles=['admin','analyst','department','viewer'],writers=['admin','analyst','department'];
 const statuses=['new','assigned','in_progress','resolved','closed'];
@@ -151,10 +152,11 @@ export async function handleApi(request,env){try{
  if(isResidentPublicPath(path))return await handleResidentPublic(request,store);
  await ensureCatalog(store);if(path==='/api/login'&&method==='POST')return await login(request,store,env,await bodyOf(request));const user=await currentUser(request,store);
  if(isResidentAdminPath(path))return await handleResidentAdmin(request,store,user,audit);
+ if(path==='/api/profile')return await handleProfile(request,store,user,audit);
  if(!user)throw error(401,'Требуется вход');const body=['POST','PATCH'].includes(method)?await bodyOf(request):{};
  if(path==='/api/logout'&&method==='POST'){await store.db.prepare('DELETE FROM qala_sessions WHERE token_hash=?').bind(await sha(cookieToken(request))).run();return json({ok:true},200,{'Set-Cookie':sessionCookie('',request,true)})}
  const readItems=async()=> (await store.all('item')).filter(i=>visible(user,i)).map(i=>present(i,user));
- if(path==='/api/bootstrap'&&method==='GET'){const [items,departments,sources,settings,logs]=await Promise.all([readItems(),store.all('department'),store.all('source'),store.get('setting','main'),['admin','analyst'].includes(user.role)?store.all('audit'):Promise.resolve([])]);return json({user:cleanUser(user),items:items.sort((a,b)=>b.published_at.localeCompare(a.published_at)),departments:departments.filter(d=>user.role!=='department'||d.id===user.department_id),sources,settings,logs:logs.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100),mode:'shared',data_kind:'public_news',direct_supported:false})}
+ if(path==='/api/bootstrap'&&method==='GET'){const [items,departments,sources,settings,logs,profile]=await Promise.all([readItems(),store.all('department'),store.all('source'),store.get('setting','main'),['admin','analyst'].includes(user.role)?store.all('audit'):Promise.resolve([]),ownProfile(store,user)]);return json({user:cleanUser(user),profile,items:items.sort((a,b)=>b.published_at.localeCompare(a.published_at)),departments:departments.filter(d=>user.role!=='department'||d.id===user.department_id),sources,settings,logs:logs.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100),mode:'shared',data_kind:'public_news',direct_supported:false})}
  if(path==='/api/items'&&method==='GET')return json({items:filters(await readItems(),query)});
  if((path==='/api/items'&&method==='POST')||path==='/api/import'||path==='/api/import-file'||path==='/api/webhooks/telegram')throw error(501,'Общая облачная база принимает только проверенные публичные RSS-новости. Загрузка файлов, Direct и персональных обращений доступна в локальной версии.');
  if(path==='/api/assignees'&&method==='GET'){requireRole(user,writers);return json({users:await assignedUsers(store,user,query.department_id)})}
@@ -173,4 +175,4 @@ export async function handleApi(request,env){try{
  if(path==='/api/logs'&&method==='GET'){requireRole(user,['admin','analyst']);return json({logs:(await store.all('audit')).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,150)})}
  if(path==='/api/export'&&method==='GET'){if(query.format&&query.format!=='csv')throw error(501,'XLSX, DOCX и серверный PDF доступны в локальной версии. Здесь используйте CSV или печать в PDF.');const items=filters(await readItems(),query),columns=['id','published_at','source_name','department_id','text','url','status','priority'];const escapeCell=value=>{let v=String(value??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'};const csv='\ufeff'+[columns,...items.map(i=>columns.map(c=>i[c]))].map(row=>row.map(escapeCell).join(';')).join('\r\n');await audit(store,user,'export.csv',items.length);return new Response(csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="pavlodar-public-news.csv"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}
  throw error(404,'Маршрут не найден');
- }catch(exc){const resident=isResidentPublicPath(new URL(request.url).pathname)||isResidentAdminPath(new URL(request.url).pathname);return json({error:exc.status?exc.message:'Ошибка общей базы. Повторите запрос позднее.',...(resident?{code:exc.code||'INTERNAL_ERROR'}:{})},exc.status||500)}}
+ }catch(exc){const resident=isResidentPublicPath(new URL(request.url).pathname)||isResidentAdminPath(new URL(request.url).pathname)||new URL(request.url).pathname==='/api/profile';return json({error:exc.status?exc.message:'Ошибка общей базы. Повторите запрос позднее.',...(resident?{code:exc.code||'INTERNAL_ERROR'}:{})},exc.status||500)}}
