@@ -3,6 +3,16 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Главные задачи команды — в одном месте.|Команданың негізгі міндеттері бір жерде.|The team's key tasks in one place.
+Проверка классификации|Жіктеуді тексеру|Classification review
+Открытые обращения без исполнителя|Орындаушысы жоқ ашық өтініштер|Open requests without an assignee
+Нарушен срок обработки|Өңдеу мерзімі өтіп кеткен|Processing deadline missed
+Рабочие очереди|Жұмыс кезектері|Work queues
+Последние изменения|Соңғы өзгерістер|Recent changes
+По текущей выборке обращений|Ағымдағы өтініштер іріктемесі бойынша|For the current selection of requests
+Изменения статусов и комментарии появятся здесь.|Мәртебе өзгерістері мен пікірлер осында көрсетіледі.|Status changes and comments will appear here.
+Подробная аналитика|Толық талдау|Detailed analytics
+Приоритетные проблемы|Басым мәселелер|Priority issues
 Голос города|Қала үні|Voice of the city
 От сообщения|Хабарламадан|From a message
 к решению|шешімге дейін|to a solution

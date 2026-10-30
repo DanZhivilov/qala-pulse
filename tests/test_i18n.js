@@ -44,7 +44,7 @@ function parseHTML(html){
 function setupApp(){
   const env=setup();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/workflow.js'),'utf8'),env.context);let app=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
   const boot=app.lastIndexOf('UI.apply(document.body);start()');assert.ok(boot>0,'App boot entry must be present');
-  app=app.slice(0,boot)+"window.__qa={state,departmentLabel,filterBar,overview,itemsPage,problemsPage,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
+  app=app.slice(0,boot)+"window.__qa={state,departmentLabel,filterBar,pageHeading,overviewMetrics,recentActivity,overview,itemsPage,problemsPage,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
   env.document.querySelector=selector=>['#department-form','#source-form','#user-edit-form'].includes(selector)?{}:null;
   vm.runInContext(app,env.context,{filename:'app.js'});
   const qa=env.context.window.__qa;const now=new Date().toISOString();
@@ -172,7 +172,7 @@ check('Real filter options localize prompts while retaining IDs and custom label
 });
 check('Rendered main views have no untranslated Russian interface text in English',()=>{
   const {api,qa}=setupApp();api.set('en');
-  const views=['overview','itemsPage','problemsPage','departmentsPage','analyticsPage','chatPage','sourcesPage','usersPanel','settingsForm'];
+  const views=['pageHeading','filterBar','overviewMetrics','overview','itemsPage','problemsPage','departmentsPage','analyticsPage','chatPage','sourcesPage','usersPanel','settingsForm'];
   for(const view of views){
     const tree=parseHTML(qa[view]());api.apply(tree);
     const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue.trim()).filter(Boolean);
@@ -195,5 +195,68 @@ check('News terminology preserves Russian and Kazakh case endings and localizes 
 });
 check('News clusters use original headlines while manual and synthetic titles remain intact',()=>{
   const {api,qa}=setupApp();api.set('en');const item={...qa.state.data.items[0],title:'Обзор — новый мост открыт'};const cluster={items:[item],public:[item],name:'Прочее',department_id:'custom-department',district:'Не указан'};qa.state.data.data_kind='public_news';assert.equal(qa.clusterTitle(cluster),item.title);item.cluster_title='Ручная проблема';assert.equal(qa.clusterTitle(cluster),'Ручная проблема');delete item.cluster_title;delete qa.state.data.data_kind;assert.notEqual(qa.clusterTitle(cluster),item.title);
+});
+check('Recent activity orders real events across storage formats and excludes private or invalid entries',()=>{
+  const {api,qa}=setupApp();const base=qa.state.data.items[0];
+  const records=[
+    {...base,id:'ascending',title:'Обзор',workflow_history:[
+      {id:'early',action:'item.updated',at:'2026-10-30T12:00:00Z',actor:'Статус'},
+      {id:'later',action:'comment.added',at:'2026-10-30T15:00:00Z',actor:'Статус'},
+      {id:'invalid',action:'item.updated',at:'not-a-date',actor:'Invalid actor'},
+    ]},
+    {...base,id:'descending',title:'Подразделения',workflow_history:[
+      {id:'latest',action:'cluster.merged',at:'2026-10-30T16:00:00Z',actor:{name:'Обращения'}},
+      {id:'fallback-date',action:'item.update',created_at:'2026-10-30T13:00:00Z',actor:'Статус'},
+      {id:'oldest',action:'item.updated',at:'2026-10-30T11:00:00Z',actor:'Old actor'},
+      {id:'undated',action:'item.updated',actor:'Undated actor'},
+    ]},
+    {...base,id:'private',is_private:true,title:'Private secret',workflow_history:[{id:'secret',action:'item.updated',at:'2026-10-30T17:00:00Z',actor:'Private actor'}]},
+  ];
+  const before=JSON.stringify(records),tree=parseHTML(qa.recentActivity(records));
+  assert.deepEqual(tree.querySelectorAll('time').map(node=>node.getAttribute('datetime')),['2026-10-30T16:00:00Z','2026-10-30T15:00:00Z','2026-10-30T13:00:00Z','2026-10-30T12:00:00Z']);
+  assert.deepEqual(tree.querySelectorAll('[data-item]').map(node=>node.getAttribute('data-item')),['descending','ascending','descending','ascending']);
+  const text=textNodes(tree).map(node=>node.nodeValue).join(' ');
+  for(const excluded of ['Private secret','Private actor','Invalid actor','Undated actor','Old actor'])assert.ok(!text.includes(excluded),excluded);
+  for(const language of ['en','kk','ru']){api.set(language);api.apply(tree);for(const original of ['Обзор','Подразделения','Статус','Обращения'])assert.ok(textNodes(tree).some(node=>node.nodeValue===original),'Activity rewrote authored text: '+original);}
+  assert.equal(JSON.stringify(records),before,'Activity rendering must not change stored histories');
+});
+check('Empty activity does not invent status or publication events',()=>{
+  const {api,qa}=setupApp();const item={...qa.state.data.items[0],status:'resolved',resolved_at:new Date().toISOString(),workflow_history:[],comments:[]};
+  for(const language of ['ru','kk','en']){api.set(language);const tree=parseHTML(qa.recentActivity([item]));api.apply(tree);assert.equal(tree.querySelectorAll('[data-item]').length,0);assert.equal(tree.querySelectorAll('time').length,0);const text=textNodes(tree).map(node=>node.nodeValue).join(' ');assert.ok(text.includes(api.text('История изменений пока пуста')));assert.ok(text.includes(api.text('Изменения статусов и комментарии появятся здесь.')));}
+});
+check('Collapsed filters retain every control and selected value when expanded',()=>{
+  const {qa}=setupApp();Object.assign(qa.state.filters,{department_id:'custom-department',source_id:'custom-source',district:'Подразделения',sentiment:'negative',priority:'high',status:'new',operational:'review',from:'2026-10-01',to:'2026-10-30'});
+  const expected=['department_id','source_id','district','sentiment','priority','status','operational','from','to'];
+  const before=JSON.stringify(qa.state.filters);
+  for(const expanded of [false,true]){
+    qa.state.more=expanded;const tree=parseHTML(qa.filterBar());const panel=tree.querySelectorAll('[id]').find(node=>node.getAttribute('id')==='additional-filters');
+    assert.ok(panel);assert.equal(panel.hasAttribute('hidden'),!expanded);
+    const toggle=tree.querySelectorAll('[data-action]').find(node=>node.getAttribute('data-action')==='more-filters');assert.equal(toggle.getAttribute('aria-expanded'),String(expanded));assert.equal(toggle.getAttribute('aria-controls'),'additional-filters');
+    const fields=panel.querySelectorAll('[data-filter]');assert.deepEqual(fields.map(node=>node.getAttribute('data-filter')),expected);
+    for(const field of fields){const key=field.getAttribute('data-filter'),value=field.tagName==='SELECT'?field.querySelectorAll('option').find(option=>option.hasAttribute('selected'))?.getAttribute('value'):field.value;assert.equal(value,qa.state.filters[key],key+' lost its selection');}
+    for(const action of ['save-filters','load-filters','reset-filters'])assert.ok(panel.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')===action),action+' missing');
+  }
+  assert.equal(JSON.stringify(qa.state.filters),before,'Toggling visibility must not reset filters');
+});
+check('Home has three actionable queue metrics without detailed charts and retains navigation and export',()=>{
+  const {qa}=setupApp();const base=qa.state.data.items[0],future=new Date(Date.now()+86400000).toISOString(),past=new Date(Date.now()-86400000).toISOString();
+  qa.state.data.items=[{...base,id:'review',needs_review:true,assignee_id:'',due_at:future},{...base,id:'overdue',status:'in_progress',assignee_id:'person',due_at:past},{...base,id:'done',status:'resolved',assignee_id:'',due_at:past}];qa.state.filters.operational='unassigned';
+  const tree=parseHTML(qa.overview()),cards=tree.querySelectorAll('[data-operational-queue]');assert.deepEqual(cards.map(node=>node.getAttribute('data-operational-queue')),['review','unassigned','overdue']);
+  assert.deepEqual(cards.map(node=>textNodes(node.querySelectorAll('strong')[0]).map(text=>text.nodeValue).join('')),['1','1','1']);
+  assert.equal(tree.querySelectorAll('[data-date]').length,0);assert.equal(tree.querySelectorAll('[data-drill]').length,0);
+  const classes=tree.querySelectorAll('[class]').flatMap(node=>node.getAttribute('class').split(/\s+/));for(const chart of ['chart-wrap','donut','metric-spark','kpi-grid'])assert.ok(!classes.includes(chart),'Detailed chart remains on home: '+chart);
+  assert.ok(tree.querySelectorAll('[data-nav]').some(node=>node.getAttribute('data-nav')==='analytics'));assert.ok(tree.querySelectorAll('[data-nav]').some(node=>node.getAttribute('data-nav')==='problems'));
+  for(const action of ['digest','export','load-filters'])assert.ok(tree.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')===action),action+' lost from home');
+});
+check('Analytics preserves the original metrics and all detailed drill-downs',()=>{
+  const {qa}=setupApp(),tree=parseHTML(qa.analyticsPage());
+  const hasClass=(node,name)=>node.getAttribute('class').split(/\s+/).includes(name);
+  assert.equal(tree.querySelectorAll('[class]').filter(node=>hasClass(node,'kpi-card')).length,4);
+  assert.ok(tree.querySelectorAll('[data-date]').length>0,'Timeline drill-down missing');
+  const drills=tree.querySelectorAll('[data-drill]');for(const dimension of ['department_id','source_id','status','sentiment','district'])assert.ok(drills.some(node=>node.getAttribute('data-drill')===dimension),dimension+' drill-down missing');
+  for(const status of ['new','in_progress','resolved'])assert.ok(drills.some(node=>node.getAttribute('data-drill')==='status'&&node.getAttribute('data-value')===status),status+' queue missing');
+  assert.ok(tree.querySelectorAll('[data-keyword]').length>0,'Topic drill-down missing');
+  assert.ok(tree.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')==='review-queue'),'Classification review missing');
+  for(const pin of ['timeline','sentiment','departments'])assert.ok(tree.querySelectorAll('[data-pin]').some(node=>node.getAttribute('data-pin')===pin),pin+' pin action missing');
 });
 console.log(`\n${checks} i18n checks passed.`);
