@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <pattern id="hwin" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="8" width="7" height="9" fill="#FFC72C" opacity="0.85"></rect></pattern>
+      <pattern id="hwin2" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="8" width="7" height="9" fill="#9BE0EE" opacity="0.55"></rect></pattern>
+    </defs>
+    <rect x="96" y="60" width="128" height="130" fill="#0A93AE"></rect><rect x="96" y="60" width="128" height="120" fill="url(#hwin2)"></rect>
+    <rect x="224" y="80" width="96" height="110" fill="#0A93AE"></rect><rect x="224" y="80" width="96" height="100" fill="url(#hwin2)"></rect>
+    <rect x="368" y="40" width="112" height="150" fill="#0A93AE"></rect><rect x="368" y="40" width="112" height="140" fill="url(#hwin2)"></rect>
+    <rect x="624" y="60" width="128" height="130" fill="#0A93AE"></rect><rect x="624" y="60" width="128" height="120" fill="url(#hwin2)"></rect>
+    <rect x="864" y="40" width="128" height="150" fill="#0A93AE"></rect><rect x="864" y="40" width="128" height="140" fill="url(#hwin2)"></rect>
+    <rect x="1072" y="60" width="96" height="130" fill="#0A93AE"></rect><rect x="1072" y="60" width="96" height="120" fill="url(#hwin2)"></rect>
+    <rect x="1216" y="40" width="128" height="150" fill="#0A93AE"></rect><rect x="1216" y="40" width="128" height="140" fill="url(#hwin2)"></rect>
+
+    <rect x="0" y="80" width="128" height="110" fill="#075A72"></rect><rect x="0" y="80" width="128" height="100" fill="url(#hwin)"></rect>
+    <rect x="144" y="40" width="96" height="150" fill="#075A72"></rect><rect x="144" y="40" width="96" height="140" fill="url(#hwin)"></rect>
+    <rect x="256" y="100" width="160" height="90" fill="#075A72"></rect><rect x="256" y="100" width="160" height="80" fill="url(#hwin)"></rect>
+    <rect x="432" y="20" width="80" height="170" fill="#075A72"></rect><rect x="432" y="20" width="80" height="160" fill="url(#hwin)"></rect><rect x="470" y="4" width="3" height="16" fill="#075A72"></rect>
+    <rect x="528" y="80" width="144" height="110" fill="#075A72"></rect><rect x="528" y="80" width="144" height="100" fill="url(#hwin)"></rect>
+    <rect x="688" y="60" width="96" height="130" fill="#075A72"></rect><rect x="688" y="60" width="96" height="120" fill="url(#hwin)"></rect>
+    <rect x="816" y="100" width="176" height="90" fill="#075A72"></rect><rect x="816" y="100" width="176" height="80" fill="url(#hwin)"></rect>
+    <rect x="1008" y="40" width="96" height="150" fill="#075A72"></rect><rect x="1008" y="40" width="96" height="140" fill="url(#hwin)"></rect>
+    <rect x="1120" y="80" width="144" height="110" fill="#075A72"></rect><rect x="1120" y="80" width="144" height="100" fill="url(#hwin)"></rect>
+    <rect x="1280" y="60" width="160" height="130" fill="#075A72"></rect><rect x="1280" y="60" width="160" height="120" fill="url(#hwin)"></rect>
+  </svg>

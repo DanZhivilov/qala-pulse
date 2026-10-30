@@ -46,8 +46,10 @@ jobs:
           node tests/test_workflow.js
           node tests/test_map.js
           node tests/test_map_controller.js
+          node tests/test_landing.js
+          node tests/test_landing_routes.js
       - name: Shared API and analysis tests
-        run: node --test tests/test_cloud.mjs tests/test_cloud_analysis.mjs tests/test_residents_cloud.mjs tests/test_profile_cloud.mjs
+        run: node --test tests/test_cloud.mjs tests/test_cloud_analysis.mjs tests/test_residents_cloud.mjs tests/test_profile_cloud.mjs tests/test_telegram_cloud.mjs tests/test_telegram_setup.mjs
       - name: Install web dependencies
         run: npm ci
       - name: Build with safe local binding configuration

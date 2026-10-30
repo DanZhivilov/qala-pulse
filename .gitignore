@@ -48,3 +48,4 @@ cloud/document.ts
 next-env.d.ts
 
 cloud/resident-document.ts
+cloud/landing-document.ts

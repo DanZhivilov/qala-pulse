@@ -5,6 +5,7 @@ import {fetchFeed} from './feed.mjs';
 import {analyzeText,chooseCluster,nearDuplicates,rankItems,topicMatches,canonicalTerms,extractLocation} from './analysis.mjs';
 import {isResidentPublicPath,isResidentAdminPath,handleResidentPublic,handleResidentAdmin,residentError} from './residents.mjs';
 import {handleProfile,ownProfile} from './profile.mjs';
+import {isTelegramPath,handleTelegram,notifyResidentTelegram,flushTelegram} from './telegram.mjs';
 
 const roles=['admin','analyst','department','viewer'],writers=['admin','analyst','department'];
 const statuses=['new','assigned','in_progress','resolved','closed'];
@@ -146,12 +147,15 @@ function summarize(items,{question='',period='week',lang='ru',query={}}={}){
 }
 export async function handleApi(request,env){try{
  const url=new URL(request.url),path=url.pathname,method=request.method,query=Object.fromEntries(url.searchParams);if(path==='/api/health')return json({ok:true,mode:'shared',data_kind:'public_news',configured:Boolean(env.DB&&typeof env.QALA_ADMIN_PASSWORD==='string'&&env.QALA_ADMIN_PASSWORD.length>=16)});
+ // Only the exact signed Telegram webhook bypasses browser Origin/session checks.
+ // The link endpoint validates the existing resident receipt and same-origin itself.
+ if(isTelegramPath(path))return await handleTelegram(request,env.DB?new Records(env.DB):null,env);
  const residentPath=isResidentPublicPath(path)||isResidentAdminPath(path);
- if(!env.DB)throw residentPath?residentError(503,'DB_UNAVAILABLE','База обращений ещё не подключена'):error(503,'Общая база ещё не подключена');const store=new Records(env.DB);const internal=path.startsWith('/api/internal/');if(internal){if(!env.QALA_COLLECTOR_TOKEN||!equal(request.headers.get('X-Qala-CollectorToken')||'',env.QALA_COLLECTOR_TOKEN))throw error(403,'Недопустимый служебный токен');await ensureCatalog(store);if(path==='/api/internal/collect'&&method==='POST'){const body=await bodyOf(request);return json(await collect(store,{id:'collector',username:'collector'},env,body.source_id))}if(path==='/api/internal/status'&&method==='GET')return json({ok:true,mode:'shared',data_kind:'public_news',count:(await store.all('item')).filter(i=>!i.is_private).length,sources:(await store.all('source')).map(s=>({id:s.id,name:s.name,last_collected:s.last_collected,last_error:s.last_error,enabled:s.enabled}))});throw error(404,'Маршрут не найден')}
+ if(!env.DB)throw residentPath?residentError(503,'DB_UNAVAILABLE','База обращений ещё не подключена'):error(503,'Общая база ещё не подключена');const store=new Records(env.DB);const internal=path.startsWith('/api/internal/');if(internal){if(!env.QALA_COLLECTOR_TOKEN||!equal(request.headers.get('X-Qala-CollectorToken')||'',env.QALA_COLLECTOR_TOKEN))throw error(403,'Недопустимый служебный токен');await ensureCatalog(store);if(path==='/api/internal/collect'&&method==='POST'){const body=await bodyOf(request);const collected=await collect(store,{id:'collector',username:'collector'},env,body.source_id);try{await flushTelegram(store,env)}catch{}return json(collected)}if(path==='/api/internal/status'&&method==='GET')return json({ok:true,mode:'shared',data_kind:'public_news',count:(await store.all('item')).filter(i=>!i.is_private).length,sources:(await store.all('source')).map(s=>({id:s.id,name:s.name,last_collected:s.last_collected,last_error:s.last_error,enabled:s.enabled}))});throw error(404,'Маршрут не найден')}
  if(['POST','PATCH','DELETE'].includes(method)&&!validOrigin(request))throw residentPath?residentError(403,'ORIGIN_FORBIDDEN','Недопустимый Origin'):error(403,'Недопустимый Origin');
  if(isResidentPublicPath(path))return await handleResidentPublic(request,store);
  await ensureCatalog(store);if(path==='/api/login'&&method==='POST')return await login(request,store,env,await bodyOf(request));const user=await currentUser(request,store);
- if(isResidentAdminPath(path))return await handleResidentAdmin(request,store,user,audit);
+ if(isResidentAdminPath(path))return await handleResidentAdmin(request,store,user,audit,record=>notifyResidentTelegram(store,env,record));
  if(path==='/api/profile')return await handleProfile(request,store,user,audit);
  if(!user)throw error(401,'Требуется вход');const body=['POST','PATCH'].includes(method)?await bodyOf(request):{};
  if(path==='/api/logout'&&method==='POST'){await store.db.prepare('DELETE FROM qala_sessions WHERE token_hash=?').bind(await sha(cookieToken(request))).run();return json({ok:true},200,{'Set-Cookie':sessionCookie('',request,true)})}
@@ -175,4 +179,4 @@ export async function handleApi(request,env){try{
  if(path==='/api/logs'&&method==='GET'){requireRole(user,['admin','analyst']);return json({logs:(await store.all('audit')).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,150)})}
  if(path==='/api/export'&&method==='GET'){if(query.format&&query.format!=='csv')throw error(501,'XLSX, DOCX и серверный PDF доступны в локальной версии. Здесь используйте CSV или печать в PDF.');const items=filters(await readItems(),query),columns=['id','published_at','source_name','department_id','text','url','status','priority'];const escapeCell=value=>{let v=String(value??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'};const csv='\ufeff'+[columns,...items.map(i=>columns.map(c=>i[c]))].map(row=>row.map(escapeCell).join(';')).join('\r\n');await audit(store,user,'export.csv',items.length);return new Response(csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="pavlodar-public-news.csv"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}
  throw error(404,'Маршрут не найден');
- }catch(exc){const resident=isResidentPublicPath(new URL(request.url).pathname)||isResidentAdminPath(new URL(request.url).pathname)||new URL(request.url).pathname==='/api/profile';return json({error:exc.status?exc.message:'Ошибка общей базы. Повторите запрос позднее.',...(resident?{code:exc.code||'INTERNAL_ERROR'}:{})},exc.status||500)}}
+ }catch(exc){const resident=isResidentPublicPath(new URL(request.url).pathname)||isResidentAdminPath(new URL(request.url).pathname)||new URL(request.url).pathname==='/api/profile'||isTelegramPath(new URL(request.url).pathname);return json({error:exc.status?exc.message:'Ошибка общей базы. Повторите запрос позднее.',...(resident?{code:exc.code||'INTERNAL_ERROR'}:{})},exc.status||500)}}

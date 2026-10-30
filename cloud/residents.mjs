@@ -83,7 +83,10 @@ export async function handleResidentPublic(request,store){
  const {requestId,accessCode}=identity(body,true);
  return json({request:projection(await authenticatedRecord(store,requestId,accessCode))});
 }
-export async function handleResidentAdmin(request,store,user,audit){
+// Shared authenticated primitives; Telegram never bypasses the submission validation/capacity check.
+export {bodyOf as readResidentBody,identity as residentIdentity,authenticatedRecord as authenticateResident,rateLimit as residentRateLimit};
+export const submitResidentInternal=(store,body)=>submit(null,store,body);
+export async function handleResidentAdmin(request,store,user,audit,onChanged){
  if(!user)throw residentError(401,'AUTH_REQUIRED','Требуется вход');
  if(user.role!=='admin')throw residentError(403,'FORBIDDEN','Обращения жителей доступны только администратору');
  const url=new URL(request.url),match=url.pathname.match(/^\/api\/resident-admin\/([^/]+)$/);
@@ -113,6 +116,7 @@ export async function handleResidentAdmin(request,store,user,audit){
  if(body.department_id!==undefined){if(body.department_id!==null&&(typeof body.department_id!=='string'||!await store.get('department',body.department_id)))throw residentError(400,'DEPARTMENT_NOT_FOUND','Неизвестное подразделение');patch.department_id=body.department_id;}
  if(!Object.keys(patch).length)throw invalid('Нет поддерживаемых изменений');
  if(['resolved','closed'].includes(patch.status??record.status)&&!(patch.public_response??record.public_response).trim())throw residentError(400,'RESPONSE_REQUIRED','Добавьте ответ жителю перед завершением обращения');
+ const notify=(patch.status!==undefined&&patch.status!==record.status)||(patch.public_response!==undefined&&patch.public_response!==record.public_response);
  const at=new Date().toISOString();Object.assign(record,patch,{updated_at:at});
  if(record.status==='assigned'&&!record.assigned_at)record.assigned_at=at;
  if(record.status==='resolved'&&!record.resolved_at)record.resolved_at=at;
@@ -120,5 +124,8 @@ export async function handleResidentAdmin(request,store,user,audit){
  try{await store.update(KIND,record)}catch(error){if(error.status===409)throw residentError(409,'REVISION_CONFLICT','Обращение изменено. Обновите данные');throw error}
  // Audit contains only the ID, never submitted text, tracking code, or its hash.
  if(audit)await audit(store,user,'resident.update',requestId);
- return json({request:projection(await store.get(KIND,requestId),true)});
+ const saved=await store.get(KIND,requestId);
+ // Delivery failure must never turn an already committed administrator update into a failed save.
+ if(notify&&onChanged)try{await onChanged(saved)}catch{}
+ return json({request:projection(saved,true)});
 }
