@@ -61,6 +61,17 @@ check('Cloud navigation opens the relocated demo while local Python mode keeps i
  assert.match(hosted.qa.workspaceLink(),/href="\/workspace\/"/);assert.match(hosted.qa.workspaceLink(),/href="\/resident\/"/);
  assert.equal(local.qa.workspaceLink(),'');
 });
+check('The workspace brand returns hosted visitors home and preserves the local overview route with a valid local logo',()=>{
+ for(const options of [{shared:true,hosted:false,api:true},{shared:false,hosted:true,api:false},{shared:false,hosted:false,api:true},{shared:false,hosted:false,api:false}]){
+  const env=setup(options);env.qa.renderUI();const brand=env.elements.get('#app').querySelectorAll('a').find(node=>(node.getAttribute('class')||'').split(/\s+/).includes('brand'));
+  assert.ok(brand);assert.equal(brand.getAttribute('href'),options.shared||options.hosted?'/':'#overview');assert.ok(textNodes(brand).some(node=>node.nodeValue.includes('Qala Pulse')));
+  const use=brand.querySelectorAll('use')[0];assert.ok(use,'Brand symbol is connected');const url=new URL(use.getAttribute('href'),'https://qala.test');assert.equal(url.origin,'https://qala.test');assert.equal(url.pathname,'/landing-icons.svg');assert.equal(url.hash,'#brand');assert.match(read(url.pathname.slice(1)),/<symbol\b[^>]*id="brand"/);
+  assert.equal(env.calls.length,0);
+ }
+ for(const filename of ['index.html','resident.html']){
+  const html=read(filename),use=html.match(/<use\b[^>]*href="([^"]+)"/);assert.ok(use,'Loading brand is connected in '+filename);const url=new URL(use[1],'https://qala.test');assert.equal(url.origin,'https://qala.test');assert.equal(url.pathname,'/landing-icons.svg');assert.equal(url.hash,'#brand');
+ }
+});
 
 check('Resident queue navigation and actions require a shared server administrator',async()=>{
  for(const shared of [false,true])for(const api of [false,true])for(const role of ['admin','analyst','department','viewer','citizen']){

@@ -1,0 +1,269 @@
+/* Resident portal: the landing's cyan, golden sun and outlined city cards.
+   This layer changes presentation only; form state, receipt guards and API flow remain in resident.js. */
+.resident-portal{
+  --rp-outline:#0b2b3d;--rp-offset:#0b2b3d;--rp-soft:#e3f5f9;--rp-warm:#fff4cc;
+  --rp-footer:#0b2b3d;--rp-footer-text:#d4e9f0;
+  background:var(--bg,#f6fbfc);color:var(--ink,#0b2b3d);font-family:var(--font-body,Onest,system-ui,sans-serif);
+}
+.resident-portal.dark{--rp-outline:#7599aa;--rp-offset:#020f18;--rp-soft:#173e50;--rp-warm:#453b20;--rp-footer:#061925;--rp-footer-text:#c5dce6}
+.resident-portal .rp-shell{max-width:1280px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
+.resident-portal .rp-header{min-height:98px;padding:23px 0;gap:22px;border-bottom:2px solid var(--line)}
+.resident-portal .rp-brand{font-size:27px;line-height:1.12;gap:12px;text-decoration:none}
+.resident-portal .rp-brand small{font-size:11px;line-height:1.65;margin-top:3px;color:var(--muted);letter-spacing:.045em}
+.resident-portal .rp-header-actions{gap:13px}
+.resident-portal .rp-header-actions>a{min-height:44px;display:inline-flex;align-items:center;padding:8px 4px;font-size:13px;font-weight:650;color:var(--ink);text-underline-offset:5px}
+.resident-portal .rp-header-actions>a:hover{text-decoration:underline}
+.resident-portal .rp-language{gap:8px}
+.resident-portal .rp-language>svg{color:var(--ink);width:19px;height:19px}
+.resident-portal .rp-language select,.resident-portal .rp-theme{min-height:44px;border:2px solid var(--rp-outline);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:650}
+.resident-portal .rp-language select{padding:8px 10px;font-size:13px}
+.resident-portal .rp-theme{width:44px;height:44px;flex-shrink:0}
+.resident-portal .rp-theme:hover{background:var(--rp-warm)}
+.resident-portal .rp-main{padding:30px 0 58px}
+
+/* City illustration is decorative, behind the hero content and outside its pointer area. */
+.resident-portal .rp-heading{
+  position:relative;isolation:isolate;overflow:hidden;max-width:none;margin:0 0 35px;
+  padding:39px 41px 112px;border:2px solid #0b2b3d;border-radius:25px;background:#00afca;color:#0b2b3d;
+}
+.resident-portal .rp-heading::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:320px;height:320px;right:-49px;top:-110px;border-radius:50%;background:#ffc72c;box-shadow:0 0 0 30px #ffffff50}
+.resident-portal .rp-heading::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;bottom:0;height:108px;background:url('/landing-city.svg') center bottom/auto 108px repeat-x}
+.resident-portal .rp-heading .rp-eyebrow{display:inline-flex;align-items:center;max-width:100%;padding:7px 12px;margin:0 0 18px;border:1.5px solid #0b2b3d;border-radius:999px;background:#ffffffa8;color:#0b2b3d;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.45}
+.resident-portal .rp-heading h1{position:relative;max-width:850px;margin:0;font-family:var(--font-display,Unbounded,Onest,sans-serif);font-size:clamp(32px,3.5vw,47px);font-weight:700;line-height:1.2;letter-spacing:-.045em;color:#0b2b3d;text-wrap:balance}
+.resident-portal .rp-heading>p{position:relative;max-width:780px;margin-top:19px;font-size:16px;font-weight:450;line-height:1.75;color:#0b2b3d}
+.resident-portal .rp-telegram-intro{position:relative;align-items:center;gap:12px 18px;margin-top:22px;max-width:940px}
+.resident-portal .rp-telegram-intro>a{min-height:44px;padding:10px 14px;border:2px solid #0b2b3d;border-radius:12px;background:#fff;color:#0b2b3d;box-shadow:0 3px 0 #0b2b3d;font-size:13px;font-weight:750;white-space:normal;line-height:1.5;text-decoration:none}
+.resident-portal .rp-telegram-intro>a:hover{background:#fff4cc}
+.resident-portal .rp-telegram-intro small{max-width:550px;color:#0b2b3d;font-size:12px;line-height:1.7}
+.resident-portal .rp-heading :focus-visible{outline-color:#0b2b3d}
+
+.resident-portal .rp-tabs{padding:5px;gap:5px;margin-bottom:28px;border:2px solid var(--rp-outline);border-radius:15px;background:var(--surface);box-shadow:0 3px 0 var(--rp-offset)}
+.resident-portal .rp-tabs button{min-height:46px;max-width:100%;padding:11px 19px;border:1.5px solid transparent;border-radius:10px;color:var(--muted);font-family:var(--font-body,Onest,sans-serif);font-size:14px;font-weight:650;line-height:1.4;white-space:normal;text-align:center}
+.resident-portal .rp-tabs button[aria-selected="true"]{background:#ffc72c;color:#0b2b3d;border-color:#0b2b3d;font-weight:800}
+.resident-portal .rp-tabs button:not([aria-selected="true"]):not(:disabled):hover{background:var(--rp-soft);color:var(--ink)}
+.resident-portal .rp-tabs button svg{width:18px;height:18px;flex-shrink:0}
+.resident-portal .rp-view-guard{margin:-5px 0 25px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--rp-warm);color:var(--ink);font-size:13px;line-height:1.65}
+.resident-portal .rp-grid{grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.resident-portal #rp-content{min-width:0;scroll-margin-top:22px}
+.resident-portal .rp-card{border:2px solid var(--rp-outline);border-radius:22px;background:var(--surface);box-shadow:6px 7px 0 var(--rp-offset);overflow:hidden}
+.resident-portal .rp-card-heading{padding:30px 31px 0}
+.resident-portal .rp-card-heading h2,.resident-portal .rp-success-heading h2{font-family:var(--font-display,Unbounded,Onest,sans-serif);font-size:24px;font-weight:650;line-height:1.4;letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
+.resident-portal .rp-card-heading>p{font-size:14px;line-height:1.8;margin-top:11px;color:var(--muted)}
+.resident-portal .rp-card-body{padding:28px 31px 32px}
+.resident-portal .rp-form{gap:24px}
+.resident-portal .rp-field{gap:9px;color:var(--ink);font-size:14px;font-weight:700;line-height:1.6}
+.resident-portal .rp-field input,.resident-portal .rp-field textarea{min-height:49px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-family:var(--font-body,Onest,sans-serif);font-size:15px;line-height:1.65}
+.resident-portal .rp-field textarea{min-height:170px}
+.resident-portal .rp-field input:hover,.resident-portal .rp-field textarea:hover{border-color:var(--rp-outline)}
+.resident-portal .rp-field input:focus,.resident-portal .rp-field textarea:focus{border-color:var(--accent)}
+.resident-portal .rp-field input:read-only,.resident-portal .rp-field textarea:read-only{background:var(--surface2);border-style:dashed}
+.resident-portal .rp-field small,.resident-portal .rp-field-note,.resident-portal .rp-optional{color:var(--muted);font-size:12px;line-height:1.75}
+.resident-portal .rp-count{padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--muted);font-size:11px;line-height:1.5}
+.resident-portal .rp-field-top{gap:10px;align-items:flex-start}
+.resident-portal .rp-check{gap:12px;color:var(--ink);font-size:13px;line-height:1.8}
+.resident-portal .rp-check input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex-shrink:0}
+.resident-portal .rp-check span{min-width:0;overflow-wrap:anywhere}
+.resident-portal .rp-form>.rp-check{padding:18px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface2)}
+.resident-portal .rp-actions{gap:13px;align-items:stretch;padding-bottom:4px}
+.resident-portal .rp-actions .btn{min-height:49px;max-width:100%;padding:12px 17px;font-size:14px;line-height:1.45;white-space:normal}
+.resident-portal .rp-actions .btn:not(.primary){border-color:var(--rp-outline)}
+.resident-portal .rp-inline-status{padding:11px 14px;border-radius:10px;background:var(--rp-soft);color:var(--accent);font-size:13px;font-weight:650;line-height:1.6}
+.resident-portal .rp-inline-status:empty{display:none}
+.resident-portal .rp-note{gap:12px;padding:18px;border:1.5px solid var(--rp-outline);border-left:5px solid #00afca;border-radius:13px;background:var(--rp-soft);color:var(--ink);font-size:13px;line-height:1.8}
+.resident-portal .rp-note>svg{width:20px;height:20px;color:var(--accent)}
+.resident-portal .rp-note strong{font-weight:800}
+.resident-portal .rp-alert{padding:17px 18px;border:1.5px solid var(--red);border-left:5px solid var(--red);border-radius:13px;background:var(--red-soft);color:var(--ink);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+
+/* Instructions share the landing's dark section; the remaining cards stay distinct. */
+.resident-portal .rp-side{padding:0;gap:20px}
+.resident-portal .rp-side-block{position:relative;overflow:hidden;padding:25px 23px;border:1.5px solid var(--line);border-radius:19px;background:var(--surface)}
+.resident-portal .rp-side-block:last-child{padding:23px;border:1.5px solid var(--line);background:var(--rp-warm)}
+.resident-portal .rp-side-block:first-child{border:2px solid #0b2b3d;background:#0b2b3d;color:#fff;box-shadow:4px 5px 0 #00afca}
+.resident-portal .rp-side-block>svg{display:block;width:27px;height:27px;margin-bottom:17px;color:var(--accent)}
+.resident-portal .rp-side-block:first-child>svg{color:#ffc72c}
+.resident-portal .rp-side h2{position:relative;font-size:18px;font-weight:800;line-height:1.45;color:var(--ink)}
+.resident-portal .rp-side p{position:relative;margin-top:11px;color:var(--muted);font-size:13px;line-height:1.85}
+.resident-portal .rp-side-block:first-child h2{color:#fff}
+.resident-portal .rp-side-block:first-child ol{counter-reset:rp-instructions;list-style:none;gap:19px;padding:0;margin-top:23px;color:#d5e8ef;font-size:13px;line-height:1.8}
+.resident-portal .rp-side-block:first-child li{position:relative;min-height:29px;padding-left:40px}
+.resident-portal .rp-side-block:first-child li::before{content:counter(rp-instructions);counter-increment:rp-instructions;position:absolute;left:0;top:0;display:grid;place-items:center;width:27px;height:27px;border:1px solid #ffc72c;border-radius:9px;background:#ffc72c;color:#0b2b3d;font-family:var(--font-body,Onest,sans-serif);font-weight:850;font-size:13px;line-height:1}
+
+/* A readable, printable private receipt: never ellipsize its number or code. */
+.resident-portal .rp-receipt{gap:24px}
+.resident-portal .rp-success-heading{gap:15px;align-items:flex-start}
+.resident-portal .rp-success-heading>svg{width:39px;height:39px;padding:8px;margin-top:1px;flex-shrink:0;border:1.5px solid #0b2b3d;border-radius:12px;background:#00afca;color:#0b2b3d}
+.resident-portal .rp-success-heading p{color:var(--muted);font-size:14px;line-height:1.75;margin-top:10px}
+.resident-portal .rp-code-panel{padding:23px;border:2px solid #0b2b3d;border-radius:16px;background:#0b2b3d;gap:22px}
+.resident-portal .rp-code-field{min-width:0}
+.resident-portal .rp-code-field label{font-size:12px;line-height:1.65;font-weight:750;letter-spacing:.02em;color:#d4e9f0;margin-bottom:10px}
+.resident-portal .rp-code-field input,.resident-portal .rp-code-field textarea{display:block;width:100%;min-width:0;padding:13px 14px;border:2px solid #bfdde6;border-radius:10px;background:#fff;color:#0b2b3d;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;font-weight:500;line-height:1.8;letter-spacing:.015em;overflow-wrap:anywhere;word-break:break-all;white-space:pre-wrap;resize:vertical}
+.resident-portal .rp-code-field textarea{min-height:86px;height:auto}
+.resident-portal .rp-code-field .btn{min-height:42px;margin-top:11px;border-color:#9cc1cf;background:#143d52;color:#fff;font-size:12px}
+.resident-portal .rp-code-field .btn:hover{border-color:#ffc72c;background:#22546b}
+.resident-portal .rp-code-panel :focus-visible{outline-color:#ffc72c}
+.resident-portal .rp-receipt-note{padding:15px 17px;border:1.5px solid var(--line);border-left:5px solid #ffc72c;border-radius:12px;background:var(--rp-warm);color:var(--ink);font-size:13px;line-height:1.8}
+.resident-portal .rp-receipt>.rp-check{padding-top:20px;border-color:var(--line)}
+.resident-portal .rp-receipt-number strong,.resident-portal .rp-telegram-number strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-word}
+.resident-portal.dark .rp-code-panel{background:#071f2d;border-color:#7396a7}
+.resident-portal.dark .rp-code-field input,.resident-portal.dark .rp-code-field textarea{background:#14384b;border-color:#5a8295;color:#f1fbff}
+
+.resident-portal .rp-tracking-card{margin-top:32px}
+.resident-portal .rp-track-top{gap:18px;align-items:flex-start}
+.resident-portal .rp-track-top>div{flex:1 1 250px;min-width:0}
+.resident-portal .rp-track-top h2{font-family:var(--font-body,Onest,sans-serif);font-size:21px;font-weight:800;line-height:1.5;letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--ink)}
+.resident-portal .rp-track-top>.btn{min-height:44px;max-width:100%;border-color:var(--rp-outline)}
+.resident-portal .rp-track-time{font-size:12px;line-height:1.75;color:var(--muted);margin-top:9px}
+.resident-portal .rp-tracking-card .status-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:26px 0 23px;padding:19px 0 25px;border-bottom:1.5px solid var(--line)}
+.resident-portal .rp-tracking-card .status-steps li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-height:0;min-width:0;color:var(--muted)}
+.resident-portal .rp-tracking-card .status-steps li:not(:last-child)::after{left:44px;right:0;top:18px;bottom:auto;width:auto;height:2px;background:var(--line)}
+.resident-portal .rp-tracking-card .status-steps .step-marker{position:relative;width:37px;height:37px;flex-shrink:0;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-family:var(--font-body,Onest,sans-serif);font-size:14px;font-weight:800;line-height:1;box-shadow:none}
+.resident-portal .rp-tracking-card .status-steps .step-marker svg{width:18px;height:18px}
+.resident-portal .rp-tracking-card .status-steps .step-label{max-width:100%;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.resident-portal .rp-tracking-card .status-steps .complete{color:var(--accent)}
+.resident-portal .rp-tracking-card .status-steps .complete .step-marker{border-color:#0b2b3d;background:#00afca;color:#0b2b3d}
+.resident-portal .rp-tracking-card .status-steps .complete::after{background:#00afca!important}
+.resident-portal .rp-tracking-card .status-steps .current{color:var(--ink);font-weight:800}
+.resident-portal .rp-tracking-card .status-steps .current .step-marker{border:2px solid #0b2b3d;background:#ffc72c;color:#0b2b3d;box-shadow:2px 3px 0 var(--rp-offset)}
+.resident-portal .rp-track-meta{gap:22px 25px;margin:24px 0;padding:19px 20px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface2)}
+.resident-portal .rp-track-meta dt{color:var(--muted);font-size:12px;font-weight:600;line-height:1.6;margin-bottom:5px}
+.resident-portal .rp-track-meta dd{color:var(--ink);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.resident-portal .rp-detail-section{margin-top:24px;padding-top:24px;border-top:1.5px solid var(--line)}
+.resident-portal .rp-detail-section h3,.resident-portal .rp-response h3{font-size:18px;font-weight:800;line-height:1.5;margin-bottom:12px}
+.resident-portal .rp-original{font-size:15px;line-height:1.85;color:var(--ink)}
+.resident-portal .rp-response{padding:22px 23px;margin-top:25px;border:1.5px solid var(--rp-outline);border-left:5px solid #00afca;border-radius:15px;background:var(--rp-soft)}
+.resident-portal .rp-response p{color:var(--ink);font-size:15px;line-height:1.85}
+.resident-portal .rp-wait-response{padding:16px 18px;margin-top:23px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:13px;line-height:1.8}
+.resident-portal .rp-auto{font-size:12px;color:var(--muted);margin-top:22px}
+
+.resident-portal .rp-telegram{padding-top:25px;border-top:1.5px solid var(--line);margin-top:26px}
+.resident-portal .rp-receipt>.rp-telegram{margin-top:0}
+.resident-portal .rp-telegram>.btn{border-color:var(--rp-outline);min-height:46px;font-size:13px;white-space:normal}
+.resident-portal .rp-telegram-panel{gap:17px}
+.resident-portal .rp-telegram-panel h3{font-size:20px;font-weight:800;line-height:1.45;color:var(--ink)}
+.resident-portal .rp-telegram-panel>p,.resident-portal .rp-telegram-ready>p{font-size:13px;line-height:1.85;color:var(--muted);overflow-wrap:anywhere}
+.resident-portal .rp-telegram-panel>.rp-check{padding:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2)}
+.resident-portal .rp-telegram-ready{padding:19px;border:1.5px solid var(--rp-outline);border-radius:14px;background:var(--rp-soft)}
+.resident-portal .rp-telegram-ready>a{min-height:48px;max-width:100%;padding:12px 16px;margin-top:13px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.resident-portal .rp-telegram-expired{padding:13px 15px;border:1.5px solid var(--line);border-left:4px solid #ffc72c;border-radius:11px;background:var(--rp-warm);color:var(--ink)!important}
+.resident-portal .rp-footer{position:relative;padding:28px 30px;margin-bottom:25px;border:0;border-radius:19px;background:var(--rp-footer);color:var(--rp-footer-text);font-size:12px;line-height:1.85;gap:18px 27px}
+.resident-portal .rp-footer p{max-width:720px;color:inherit}
+.resident-portal .rp-footer-links{gap:10px 22px}
+.resident-portal .rp-footer-links a{display:inline-flex;align-items:center;min-height:40px;color:#ffc72c;font-size:12px;font-weight:700;line-height:1.5;text-underline-offset:5px}
+.resident-portal .rp-footer-links a:hover{text-decoration:underline}
+.resident-portal .rp-footer :focus-visible{outline-color:#ffc72c}
+.resident-portal .rp-loading{min-height:80vh;background:var(--bg);gap:20px}
+.resident-portal .rp-loading .brand-mark{width:60px;height:60px}
+.resident-portal .rp-loading p{color:var(--muted);font-size:15px;line-height:1.7}
+.resident-portal button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.resident-portal button:disabled:hover{transform:none}
+
+html:lang(kk) .resident-portal .rp-heading h1,html:lang(kk) .resident-portal .rp-card-heading h2,html:lang(kk) .resident-portal .rp-success-heading h2{font-family:var(--font-body,Onest,sans-serif);font-weight:850;letter-spacing:-.025em}
+
+@media(max-width:1050px){
+  .resident-portal .rp-grid{grid-template-columns:minmax(0,1fr) 260px;gap:25px}
+  .resident-portal .rp-card-heading{padding:27px 25px 0}.resident-portal .rp-card-body{padding:25px}
+  .resident-portal .rp-side-block,.resident-portal .rp-side-block:last-child{padding:22px 20px}
+  .resident-portal .rp-card-heading h2,.resident-portal .rp-success-heading h2{font-size:21px}
+  .resident-portal .rp-heading{padding:33px 33px 108px}.resident-portal .rp-heading h1{font-size:39px}
+}
+@media(max-width:900px){
+  .resident-portal .rp-shell{max-width:840px}
+  .resident-portal .rp-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+  .resident-portal .rp-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px;padding:0}
+  .resident-portal .rp-side-block:first-child{grid-row:span 2}.resident-portal .rp-side-block:last-child{grid-column:auto}
+  .resident-portal .rp-card-heading{padding:29px 29px 0}.resident-portal .rp-card-body{padding:27px 29px 30px}
+  .resident-portal .rp-heading h1{max-width:630px;font-size:38px}.resident-portal .rp-heading>p{max-width:640px}
+  .resident-portal .rp-heading::before{width:250px;height:250px;right:-90px;top:-105px;box-shadow:0 0 0 24px #ffffff50}
+  .resident-portal .rp-header-actions>a{display:none}
+}
+@media(max-width:640px){
+  .resident-portal .rp-shell{padding-inline:20px}
+  .resident-portal .rp-header{padding:20px 0;min-height:88px;gap:16px;flex-wrap:wrap}
+  .resident-portal .rp-brand{font-size:24px;gap:10px}.resident-portal .rp-brand small{font-size:10px}
+  .resident-portal .rp-header-actions{gap:9px}.resident-portal .rp-language>svg{display:none}
+  .resident-portal .rp-language select{padding:8px;font-size:12px}.resident-portal .rp-theme{width:43px}
+  .resident-portal .rp-main{padding:24px 0 38px}
+  .resident-portal .rp-heading{padding:27px 25px 99px;margin-bottom:27px;border-radius:20px}
+  .resident-portal .rp-heading h1{font-size:31px;line-height:1.25;letter-spacing:-.04em}
+  .resident-portal .rp-heading .rp-eyebrow{font-size:10px;line-height:1.6;padding:6px 10px;margin-bottom:17px;letter-spacing:.055em}
+  .resident-portal .rp-heading>p{font-size:15px;line-height:1.75;margin-top:16px}
+  .resident-portal .rp-heading::after{height:85px;background-size:auto 85px}
+  .resident-portal .rp-heading::before{width:185px;height:185px;right:-109px;top:-82px;box-shadow:0 0 0 21px #ffffff50}
+  .resident-portal .rp-telegram-intro{gap:15px;margin-top:18px}.resident-portal .rp-telegram-intro small{font-size:11px;line-height:1.75}
+  .resident-portal .rp-telegram-intro>a{min-height:44px;font-size:12px;padding:10px 12px}
+  .resident-portal .rp-tabs{width:100%;gap:4px;padding:4px;border-radius:13px;margin-bottom:26px}
+  .resident-portal .rp-tabs button{flex:1 1 0;min-width:0;min-height:47px;font-size:12px;padding:10px 8px;gap:7px}
+  .resident-portal .rp-tabs button svg{width:16px;height:16px}
+  .resident-portal .rp-card{border-radius:18px;box-shadow:4px 5px 0 var(--rp-offset)}
+  .resident-portal .rp-card-heading{padding:24px 22px 0}.resident-portal .rp-card-body{padding:24px 22px}
+  .resident-portal .rp-card-heading h2,.resident-portal .rp-success-heading h2{font-size:20px;line-height:1.45}
+  .resident-portal .rp-card-heading>p,.resident-portal .rp-success-heading p{font-size:13px;line-height:1.8}
+  .resident-portal .rp-form{gap:23px}.resident-portal .rp-field{font-size:14px}
+  .resident-portal .rp-field input,.resident-portal .rp-field textarea{font-size:16px;min-height:49px;padding:12px}
+  .resident-portal .rp-field textarea{min-height:180px}.resident-portal .rp-field small{font-size:12px}
+  .resident-portal .rp-form>.rp-check,.resident-portal .rp-telegram-panel>.rp-check{padding:15px}
+  .resident-portal .rp-check{font-size:12px;gap:10px;line-height:1.85}
+  .resident-portal .rp-actions{gap:13px}.resident-portal .rp-actions .btn{flex:1 1 180px;min-height:48px;font-size:13px;padding:12px 14px}
+  .resident-portal .rp-side{grid-template-columns:1fr;gap:21px}.resident-portal .rp-side-block:first-child{grid-row:auto}
+  .resident-portal .rp-side-block,.resident-portal .rp-side-block:last-child{padding:24px}
+  .resident-portal .rp-side-block:first-child ol{gap:18px}.resident-portal .rp-side-block>svg{margin-bottom:13px}
+  .resident-portal .rp-note,.resident-portal .rp-alert{padding:15px;font-size:13px;line-height:1.8}
+  .resident-portal .rp-receipt{gap:21px}.resident-portal .rp-success-heading{gap:12px}
+  .resident-portal .rp-success-heading>svg{width:34px;height:34px;padding:7px;border-radius:10px}
+  .resident-portal .rp-code-panel{padding:17px;gap:20px}.resident-portal .rp-code-field input,.resident-portal .rp-code-field textarea{font-size:16px;padding:12px;line-height:1.65}
+  .resident-portal .rp-code-field textarea{min-height:140px}.resident-portal .rp-code-field .btn{min-height:44px}
+  .resident-portal .rp-receipt-note{padding:14px 15px;font-size:12px;line-height:1.85}
+  .resident-portal .rp-track-top h2{font-size:19px}.resident-portal .rp-track-top>div{flex-basis:100%}
+  .resident-portal .rp-tracking-card .status-steps{grid-template-columns:1fr;gap:17px;margin:24px 0;padding:17px 0 24px}
+  .resident-portal .rp-tracking-card .status-steps li{flex-direction:row;align-items:center;gap:14px;min-height:37px}
+  .resident-portal .rp-tracking-card .status-steps li:not(:last-child)::after{left:17px;top:42px;bottom:-12px;right:auto;width:2px;height:auto}
+  .resident-portal .rp-tracking-card .status-steps .step-label{font-size:13px;line-height:1.55}
+  .resident-portal .rp-track-meta{grid-template-columns:1fr;padding:18px;gap:19px;margin:23px 0}
+  .resident-portal .rp-original,.resident-portal .rp-response p{font-size:14px;line-height:1.85}
+  .resident-portal .rp-response{padding:18px}.resident-portal .rp-detail-section h3,.resident-portal .rp-response h3{font-size:17px}
+  .resident-portal .rp-telegram-panel h3{font-size:18px}.resident-portal .rp-telegram-ready{padding:16px}
+  .resident-portal .rp-telegram-ready>a{width:100%;font-size:13px;padding:12px}
+  .resident-portal .rp-footer{margin-bottom:20px;padding:24px;border-radius:17px;gap:18px;font-size:11px}
+  .resident-portal .rp-footer-links{width:100%;gap:10px 20px}.resident-portal .rp-footer-links a{font-size:12px}
+}
+@media(max-width:380px){
+  .resident-portal .rp-shell{padding-inline:16px}.resident-portal .rp-header{gap:16px 10px}
+  .resident-portal .rp-header-actions{width:100%;justify-content:flex-end}
+  .resident-portal .rp-heading{padding:24px 20px 94px}.resident-portal .rp-heading h1{font-size:27px;line-height:1.25}
+  .resident-portal .rp-heading>p{font-size:14px}.resident-portal .rp-heading .rp-eyebrow{font-size:9px;letter-spacing:.035em}
+  .resident-portal .rp-tabs button{padding:10px 6px;font-size:11px;gap:5px}
+  .resident-portal .rp-tabs button svg{width:15px;height:15px}
+  .resident-portal .rp-card-heading{padding:23px 18px 0}.resident-portal .rp-card-body{padding:23px 18px}
+  .resident-portal .rp-card-heading h2,.resident-portal .rp-success-heading h2{font-size:18px}
+  .resident-portal .rp-code-panel{padding:13px}.resident-portal .rp-code-field textarea{font-size:16px;min-height:140px}
+  .resident-portal .rp-field-top{flex-wrap:wrap;gap:5px}.resident-portal .rp-count{margin-left:auto}
+  .resident-portal .rp-side-block,.resident-portal .rp-side-block:last-child{padding:23px 20px}
+  .resident-portal .rp-footer{padding:23px 20px}
+}
+@media(prefers-reduced-motion:reduce){.resident-portal *{scroll-behavior:auto!important}.resident-portal .btn,.resident-portal button,.resident-portal a{transition:none!important}}
+
+/* Keep the existing receipt-only print controls hidden and preserve all private code characters. */
+@media print{
+  .resident-portal,.resident-portal.dark{--bg:#fff;--surface:#fff;--surface2:#fff;--ink:#0b2b3d;--muted:#3f5b6b;--line:#a9bbc4;--accent:#006478;--rp-outline:#a9bbc4;--rp-offset:transparent;background:#fff!important;color:#0b2b3d!important;color-scheme:light}
+  .resident-portal .rp-shell{max-width:none;padding:0}.resident-portal .rp-header{padding:0 0 14px;min-height:0}
+  .resident-portal .rp-header-actions,.resident-portal .rp-tabs,.resident-portal .rp-side,.resident-portal .rp-form,.resident-portal .rp-footer-links,.resident-portal .rp-actions,.resident-portal .rp-check,.resident-portal .rp-telegram,.resident-portal .rp-telegram-intro,.resident-portal .rp-view-guard,.resident-portal .rp-track-top>.btn,.resident-portal .rp-code-field>.btn{display:none!important}
+  .resident-portal .rp-heading{padding:16px 0;margin:0 0 18px;border:0;border-radius:0;background:#fff!important;color:#0b2b3d!important;overflow:visible}
+  .resident-portal .rp-heading::before,.resident-portal .rp-heading::after{display:none!important}
+  .resident-portal .rp-heading .rp-eyebrow{padding:0;border:0;background:none;color:#0b2b3d;font-size:10px;margin-bottom:8px}
+  .resident-portal .rp-heading h1{font-size:24px;max-width:none}.resident-portal .rp-heading>p{font-size:11px;line-height:1.6;margin-top:9px}
+  .resident-portal .rp-main{padding:15px 0}.resident-portal .rp-grid{display:block}.resident-portal .rp-card{border:0;border-radius:0;box-shadow:none!important;overflow:visible;background:#fff!important}
+  .resident-portal .rp-card-body{padding:0}.resident-portal .rp-card-heading{padding:0 0 14px}
+  .resident-portal .rp-success-heading h2,.resident-portal .rp-card-heading h2{font-size:19px;color:#0b2b3d}
+  .resident-portal .rp-success-heading>svg{background:#fff;color:#0b2b3d}
+  .resident-portal .rp-code-panel,.resident-portal.dark .rp-code-panel{padding:16px;border:1px solid #718795;background:#fff!important;break-inside:avoid;box-shadow:none}
+  .resident-portal .rp-code-field label{color:#0b2b3d;font-weight:750}
+  .resident-portal .rp-code-field input,.resident-portal .rp-code-field textarea,.resident-portal.dark .rp-code-field input,.resident-portal.dark .rp-code-field textarea{min-height:65px;background:#fff!important;color:#0b2b3d!important;border:1px solid #a9bbc4;box-shadow:none;font-size:12px;line-height:1.8;resize:none;overflow:visible;white-space:pre-wrap;word-break:break-all}
+  .resident-portal .rp-receipt-note,.resident-portal .rp-note,.resident-portal .rp-alert,.resident-portal .rp-track-meta,.resident-portal .rp-response,.resident-portal .rp-wait-response{background:#fff!important;color:#0b2b3d;border:1px solid #a9bbc4;box-shadow:none;break-inside:avoid}
+  .resident-portal .rp-track-meta{grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}
+  .resident-portal .rp-tracking-card{margin-top:20px}.resident-portal .rp-tracking-card .status-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;break-inside:avoid}
+  .resident-portal .rp-tracking-card .status-steps li{flex-direction:column;align-items:flex-start;gap:8px;min-height:0}
+  .resident-portal .rp-tracking-card .status-steps li:not(:last-child)::after{left:37px;right:0;top:15px;bottom:auto;width:auto;height:1px;background:#718795!important}
+  .resident-portal .rp-tracking-card .status-steps .step-marker{width:30px;height:30px;border:1px solid #718795;background:#fff!important;color:#0b2b3d;box-shadow:none!important}
+  .resident-portal .rp-tracking-card .status-steps .step-label{font-size:10px}.resident-portal .rp-tracking-card .status-steps .current .step-marker{border:2px solid #0b2b3d}
+  .resident-portal .rp-footer{padding:15px 0 0;margin:20px 0 0;border-top:1px solid #a9bbc4;border-radius:0;background:#fff!important;color:#3f5b6b;font-size:10px}
+}
