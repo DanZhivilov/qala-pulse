@@ -13,8 +13,8 @@
  function assignees(users,department){return users.filter(u=>u.enabled!==false&&['admin','analyst','department'].includes(u.role)&&(u.role!=='department'||same(u.department_id,department)))}
  function record(item,user,action,changes,now=new Date().toISOString()){normalise(item);item.workflow_history.unshift({id:id(),actor:user.name||user.username||user.id,actor_id:user.id,action,at:now,changes});item.workflow_history=item.workflow_history.slice(0,100)}
  function patch(item,changes,user,users=[],now=new Date().toISOString()){
+  if(!['admin','analyst','department'].includes(user.role))throw Error('Недостаточно прав');
   normalise(item);const before=clone(item);const update=clone(changes);
-  if(user.role==='viewer')throw Error('Недостаточно прав');
   if(user.role==='department'&&!(item.departments||[item.department_id]).some(v=>same(v,user.department_id)))throw Error('Недостаточно прав');
   if(update.status){const next=statuses.indexOf(update.status),previous=statuses.indexOf(item.status);if(next<0||next>previous+1)throw Error('Статусы меняются последовательно');}
   const dep=update.department_id||item.department_id;
@@ -31,7 +31,7 @@
   return item;
  }
  function comment(item,text,user,now=new Date().toISOString()){
-  if(user.role==='viewer')throw Error('Недостаточно прав');
+  if(!['admin','analyst','department'].includes(user.role))throw Error('Недостаточно прав');
   if(user.role==='department'&&!(item.departments||[item.department_id]).some(v=>same(v,user.department_id)))throw Error('Недостаточно прав');
   text=String(text||'').trim();if(!text||text.length>4000)throw Error('Комментарий должен содержать от 1 до 4000 символов');
   normalise(item);item.comments.push({id:id(),author_id:user.id,author_name:user.name||user.username,text,created_at:now});record(item,user,'comment.added',{},now);return item;

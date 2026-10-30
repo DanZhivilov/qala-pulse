@@ -951,3 +951,69 @@ svg{flex-shrink:0}
   .admin-department-card{padding:18px;break-inside:avoid}.admin-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .guide-steps>li{break-inside:avoid}.section-guide{gap:20px}
 }
+
+/* Resident demo: personal requests, a simple form, and clear next steps. */
+[data-role-department][hidden]{display:none!important}
+.resident-intro{padding:27px 30px;margin-bottom:26px;border-radius:14px;background:var(--surface);min-width:0}
+.resident-intro h2{font-size:23px;line-height:1.4;letter-spacing:-.4px}
+.resident-intro p{font-size:14px;line-height:1.85;color:var(--muted);max-width:800px;margin-top:10px}
+.resident-intro>.pill{margin-top:16px;max-width:100%;font-size:12px;line-height:1.65}
+.resident-intro>div>.pill{margin-bottom:12px;max-width:100%;font-size:12px;line-height:1.6}
+.resident-intro>svg{width:26px;height:26px;color:var(--accent);margin-bottom:14px}
+.resident-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px;margin-bottom:29px;min-width:0}
+.resident-summary>div{display:flex;flex-direction:column;gap:12px;padding:22px 25px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.resident-summary small{font-size:13px;line-height:1.65;color:var(--muted)}
+.resident-summary strong{font-size:31px;line-height:1.2;font-weight:650;letter-spacing:-.7px;color:var(--ink);font-variant-numeric:tabular-nums}
+.resident-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;min-width:0}
+.resident-card{display:flex;flex-direction:column;gap:19px;padding:27px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.resident-card>header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;min-width:0}
+.resident-card h3{font-size:18px;line-height:1.5;font-weight:600;letter-spacing:-.25px;overflow-wrap:anywhere}
+.resident-card>header .pill{font-size:12px;line-height:1.5;max-width:100%}
+.resident-card .resident-text{font-size:14px;line-height:1.85;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.resident-meta{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.75;color:var(--muted);min-width:0}
+.resident-meta>div,.resident-meta>span{display:flex;align-items:flex-start;gap:9px;min-width:0;overflow-wrap:anywhere}
+.resident-meta svg{height:17px;width:17px;color:var(--accent);flex-shrink:0;margin-top:3px}
+.resident-meta time{font-size:12px;line-height:1.7;color:var(--muted)}
+.resident-card>footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);padding-top:19px;margin-top:auto}
+.resident-card>footer .btn{min-height:42px;font-size:13px}.resident-card>footer button svg{width:17px;height:17px}
+.resident-card>footer>span{flex:1;min-width:120px;font-size:13px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+.resident-list>section.panel{grid-column:1/-1}.resident-list>section.panel>.empty{padding:36px 24px}
+.resident-list>.empty{grid-column:1/-1;padding:39px 24px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+.resident-list>.empty p{font-size:14px;line-height:1.8}.resident-list>.empty h3{font-size:19px}
+.resident-form{display:flex;flex-direction:column;gap:23px;min-width:0}
+.resident-form .form-grid{gap:23px}.resident-form .form-field{font-size:14px;line-height:1.65;gap:10px;min-width:0}
+.resident-form .form-field small,.resident-form>small{font-size:12px;line-height:1.8;color:var(--muted)}
+.resident-form .input{min-height:44px;font-size:14px}.resident-form textarea.input{min-height:155px;line-height:1.8;resize:vertical}
+.resident-form .button-row{gap:11px;margin:0}.resident-form .button-row .btn,.resident-form>button{min-height:44px;font-size:13px}
+.resident-form>p{font-size:13px;line-height:1.8;color:var(--muted)}
+.resident-form .info-note,.resident-confirmation .info-note,.resident-confirmation.info-note{display:flex;align-items:flex-start;gap:11px;padding:15px 17px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.8;color:var(--ink);margin:0}
+.resident-form .info-note>svg,.resident-confirmation .info-note>svg,.resident-confirmation.info-note>svg{width:19px;height:19px;flex-shrink:0;color:var(--accent);margin-top:3px}
+.resident-confirmation{font-size:14px;line-height:1.85;color:var(--ink);min-width:0}
+p.resident-confirmation{margin:0;padding:15px 17px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);color:var(--muted);font-size:13px;line-height:1.8}
+.resident-intro>.resident-confirmation{margin-top:18px}
+.resident-confirmation>svg{width:31px;height:31px;color:var(--accent);margin-bottom:15px}
+.resident-confirmation h2,.resident-confirmation h3{font-size:21px;line-height:1.45;margin-bottom:11px}
+.resident-confirmation p{font-size:14px;line-height:1.85;overflow-wrap:anywhere}.resident-confirmation p+p{margin-top:12px}
+.resident-confirmation .button-row{margin-top:22px;gap:11px}.resident-confirmation .btn{min-height:44px}
+@media(max-width:1050px){
+  .resident-list{grid-template-columns:1fr;gap:24px}.resident-card{padding:26px}
+  .resident-summary{grid-template-columns:1fr;gap:12px}.resident-summary>div{flex-direction:row;align-items:center;justify-content:space-between;gap:18px;padding:18px 23px}
+  .resident-summary small{font-size:14px;flex:1;min-width:0}.resident-summary strong{font-size:29px;flex-shrink:0}
+}
+@media(max-width:700px){
+  .resident-intro{padding:23px 22px;margin-bottom:23px}.resident-intro h2{font-size:21px}.resident-intro p{font-size:14px;line-height:1.8}
+  .resident-intro>.pill{font-size:12px;margin-top:15px}.resident-summary{margin-bottom:25px;gap:11px}
+  .resident-summary>div{padding:18px 21px}.resident-summary small{font-size:13px}.resident-summary strong{font-size:28px}
+  .resident-list{gap:22px}.resident-card{padding:23px 22px;gap:19px}.resident-card h3{font-size:17px}
+  .resident-card>header{gap:11px}.resident-card .resident-text{font-size:14px;line-height:1.85}.resident-meta{font-size:13px;gap:10px}
+  .resident-card>footer{padding-top:18px}.resident-card>footer .btn{width:100%;justify-content:space-between;min-height:44px}
+  .resident-list>.empty{padding:32px 22px}.resident-list>.empty h3{font-size:18px}
+  .resident-form{gap:22px}.resident-form .form-grid{grid-template-columns:1fr;gap:22px}.resident-form .input{font-size:16px;min-height:45px}
+  .resident-form textarea.input{min-height:150px}.resident-form .button-row .btn{flex:1;min-height:44px}
+  .resident-form .info-note,.resident-confirmation .info-note,.resident-confirmation.info-note{padding:14px 15px;font-size:13px;gap:10px}
+  .resident-confirmation h2,.resident-confirmation h3{font-size:20px}.resident-confirmation p{font-size:14px;line-height:1.8}
+}
+@media print{
+  .resident-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.resident-summary>div{padding:16px;flex-direction:column;align-items:flex-start}
+  .resident-list{grid-template-columns:1fr;gap:18px}.resident-card{padding:20px;break-inside:avoid}.resident-card>footer{display:none}
+}

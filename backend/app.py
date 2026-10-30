@@ -593,7 +593,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method=='DELETE':
                     self.require(['admin']); STORE.delete_item(ident); audit(user,'item.delete',ident); update_priorities(); return self.respond(200,{'ok':True})
             if path in ('/api/import','/api/import-file') and method=='POST':
-                self.require(['admin','analyst']); rows=body.get('rows',[])
+                self.require(['admin']); rows=body.get('rows',[])
                 if path.endswith('import-file'): rows=self.import_file(body)
                 return self.respond(200,batch_ingest(rows,user))
             if path=='/api/collect' and method=='POST':

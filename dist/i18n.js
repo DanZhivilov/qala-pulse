@@ -3,6 +3,39 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Житель|Тұрғын|Resident
+Демонстрация для жителя|Тұрғынға арналған демонстрация|Resident demonstration
+Сообщите о проблеме в городе|Қаладағы мәселе туралы хабарлаңыз|Report a problem in your city
+Опишите ситуацию и адрес. Здесь можно следить за статусом своих обращений.|Жағдайды сипаттап, мекенжайын көрсетіңіз. Мұнда өз өтініштеріңіздің мәртебесін қадағалай аласыз.|Describe the issue and its address. Track the status of your requests here.
+Это учебная демонстрация. Обращение сохранится только в этом браузере и не будет отправлено в акимат.|Бұл — оқу демонстрациясы. Өтініш тек осы браузерде сақталады, әкімдікке жіберілмейді.|This is a demo. Your request stays in this browser and is not sent to the akimat.
+Ожидают решения|Шешімін күтуде|Awaiting resolution
+Адрес не указан|Мекенжай көрсетілмеген|No address provided
+У вас пока нет обращений|Сізде әзірге өтініш жоқ|You have no requests yet
+Нажмите «Оставить обращение», чтобы попробовать подачу.|Өтініш беруді байқап көру үшін «Өтініш қалдыру» түймесін басыңыз.|Select “Submit a request” to try the submission process.
+Моё обращение|Менің өтінішім|My request
+Адрес|Мекенжай|Address
+Дата отправки|Жіберілген күні|Submitted on
+Подача доступна в демонстрации для жителя|Өтініш беру тұрғынға арналған демонстрацияда қолжетімді|Submission is available in the resident demo
+Опишите проблему: от 10 до 4000 символов|Мәселені 10–4000 таңбамен сипаттаңыз|Describe the problem in 10–4000 characters
+Укажите адрес: от 3 до 200 символов|Мекенжайды 3–200 таңбамен көрсетіңіз|Enter an address in 3–200 characters
+Название района слишком длинное|Аудан атауы тым ұзын|The district name is too long
+Такое обращение уже есть в вашем списке|Мұндай өтініш тізіміңізде бар|This request is already in your list
+Обращения жителей · демо|Тұрғындардың өтініштері · демо|Resident requests · demo
+Создано обращение жителя|Тұрғынның өтініші жасалды|Resident request created
+Оставить обращение|Өтініш қалдыру|Submit a request
+Улица, дом или городской ориентир|Көше, үй немесе қаладағы бағдар|Street, building or landmark
+Адрес хранится как текст. Точка на карте автоматически не создаётся.|Мекенжай мәтін ретінде сақталады. Картадағы нүкте автоматты түрде жасалмайды.|The address is stored as text. A map point is not created automatically.
+Район, если известен|Ауданы, белгілі болса|District, if known
+Что произошло?|Не болды?|What happened?
+Опишите проблему и что нужно исправить|Мәселені және нені түзету керегін сипаттаңыз|Describe the problem and what needs fixing
+Не указывайте ИИН, телефоны и другие личные данные.|ЖСН, телефон нөмірлерін және басқа жеке деректерді жазбаңыз.|Do not include ID numbers, phone numbers or other personal details.
+Отправить демообращение|Демоөтінішті жіберу|Submit demo request
+Демообращение добавлено в ваш список|Демоөтініш тізіміңізге қосылды|Demo request added to your list
+Мои обращения|Менің өтініштерім|My requests
+Ваши сообщения и ход их рассмотрения|Хабарламаларыңыз және олардың қаралу барысы|Your messages and their progress
+Панель городской обратной связи|Қалалық кері байланыс панелі|City feedback dashboard
+Добавление обращений доступно только администратору|Өтініштерді қосу тек әкімшіге қолжетімді|Only administrators can add requests
+Житель может оставить демообращение и увидеть его статус. Массовое добавление обращений доступно только администратору.|Тұрғын демоөтініш қалдырып, оның мәртебесін көре алады. Өтініштерді жаппай қосу тек әкімшіге қолжетімді.|Residents can submit a demo request and view its status. Only administrators can add requests in bulk.
 Город, обработка и сроки хранения|Қала, өңдеу және сақтау мерзімдері|City, processing and retention
 Тематики и ответственные|Тақырыптар мен жауаптылар|Topics and contacts
 Команда, роли и доступ|Команда, рөлдер және қолжетімділік|Team, roles and access
