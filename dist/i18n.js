@@ -3,6 +3,64 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Онлайн-приёмная|Онлайн қабылдау|Online reception
+Житель может открыть онлайн-приёмную и отправить обращение в общую базу. Массовое добавление обращений доступно только администратору.|Тұрғын онлайн қабылдауды ашып, өтінішті ортақ базаға жібере алады. Өтініштерді жаппай қосу тек әкімшіге қолжетімді.|Residents can open online reception and submit a request to the shared database. Only administrators can add requests in bulk.
+Обращения жителей|Тұрғындардың өтініштері|Resident requests
+Подача, рассмотрение и ответы в общей базе|Ортақ базада өтініш беру, қарау және жауап беру|Submissions, review and responses in the shared database
+Обращение увидит администратор|Өтінішті әкімші көреді|An administrator will receive your request
+Отправьте обращение в общую базу и сохраните номер с личным кодом. Они понадобятся для проверки статуса с любого устройства.|Өтінішті ортақ базаға жіберіп, нөмірі мен жеке кодын сақтаңыз. Кез келген құрылғыдан мәртебесін тексеру үшін олар қажет болады.|Submit your request to the shared database and save its number and private code. You will need them to check its status from any device.
+Проверить статус|Мәртебені тексеру|Check status
+Обращения из прежней демонстрации остаются только в этом браузере и автоматически не отправляются.|Бұрынғы демонстрациядағы өтініштер тек осы браузерде қалады және автоматты түрде жіберілмейді.|Requests from the earlier demo remain in this browser and are not submitted automatically.
+Нужен вход администратора|Әкімші ретінде кіру қажет|Administrator sign-in required
+Обращения жителей доступны в рабочей базе после входа администратора.|Тұрғындардың өтініштері жұмыс базасына әкімші ретінде кіргеннен кейін қолжетімді.|Resident requests are available in the workspace after an administrator signs in.
+Заявки из онлайн-приёмной|Онлайн қабылдаудан түскен өтініштер|Requests from online reception
+Ответы и статусы видны заявителям по номеру и личному коду. Демонстрационные записи и новости в этот список не входят.|Өтініш берушілер нөмірі мен жеке коды арқылы жауаптар мен мәртебелерді көре алады. Бұл тізімге демонстрациялық жазбалар мен жаңалықтар кірмейді.|Applicants can view responses and statuses using their request number and private code. Demo records and news are excluded from this list.
+Поиск по номеру, тексту или адресу|Нөмірі, мәтіні немесе мекенжайы бойынша іздеу|Search by number, text or address
+Статус обращения|Өтініш мәртебесі|Request status
+Все статусы|Барлық мәртебелер|All statuses
+Найти|Табу|Search
+В списке|Тізімде|Listed
+Показаны до 100 последних подходящих обращений.|Сұрауға сәйкес соңғы 100 өтінішке дейін көрсетілген.|Showing up to 100 latest matching requests.
+Загружаем обращения жителей…|Тұрғындардың өтініштері жүктелуде…|Loading resident requests…
+Не удалось загрузить обращения|Өтініштерді жүктеу мүмкін болмады|Could not load requests
+Подразделение не назначено|Бөлім тағайындалмаған|No department assigned
+Обращений пока нет|Әзірге өтініш жоқ|No requests yet
+Новые обращения появятся здесь после отправки через онлайн-приёмную.|Жаңа өтініштер онлайн қабылдау арқылы жіберілгеннен кейін осы жерде пайда болады.|New requests will appear here after they are submitted through online reception.
+Обращение из онлайн-приёмной|Онлайн қабылдаудан түскен өтініш|Request from online reception
+Последнее изменение|Соңғы өзгеріс|Last updated
+Не назначено|Тағайындалмаған|Unassigned
+Ответ заявителю|Өтініш берушіге жауап|Response to applicant
+Этот текст увидит житель. Для завершения обращения укажите результат.|Бұл мәтінді тұрғын көреді. Өтінішті аяқтау үшін нәтижесін жазыңыз.|The resident will see this text. Include the outcome when completing the request.
+Сохранить статус и ответ|Мәртебе мен жауапты сақтау|Save status and response
+Статус и ответ сохранены|Мәртебе мен жауап сақталды|Status and response saved
+Обращения жителей доступны только администратору|Тұрғындардың өтініштері тек әкімшіге қолжетімді|Only administrators can access resident requests
+Некорректные фильтры|Сүзгілер дұрыс емес|Invalid filters
+Для сохранения нужна версия обращения|Сақтау үшін өтініштің нұсқасы қажет|The request revision is required to save changes
+Обращение изменено. Обновите данные|Өтініш өзгертілген. Деректерді жаңартыңыз|The request has changed. Refresh the data
+Ответ жителю: до 3000 символов|Тұрғынға жауап: 3000 таңбаға дейін|Response to resident: up to 3000 characters
+Добавьте ответ жителю перед завершением обращения|Өтінішті аяқтамас бұрын тұрғынға жауап жазыңыз|Add a response to the resident before completing the request
+Номер обращения или код доступа неверен|Өтініш нөмірі немесе қолжетімділік коды дұрыс емес|The request number or access code is incorrect
+Запрос превышает 16 КБ|Сұрау көлемі 16 КБ-тан асады|The request exceeds 16 KB
+Требуется application/json|application/json қажет|application/json is required
+Ожидается JSON-объект|JSON нысаны қажет|A JSON object is required
+Некорректный JSON|JSON дұрыс емес|Invalid JSON
+Укажите номер обращения|Өтініш нөмірін көрсетіңіз|Enter the request number
+Некорректный номер обращения|Өтініш нөмірі дұрыс емес|Invalid request number
+Слишком много запросов. Повторите позже|Сұрау тым көп. Кейінірек қайталаңыз|Too many requests. Try again later
+Район: до 80 символов|Аудан: 80 таңбаға дейін|District: up to 80 characters
+Номер уже использован для другого обращения|Бұл нөмір басқа өтінішке қолданылған|This number has already been used for another request
+Приём обращений временно приостановлен: достигнут предел базы|База шегіне жеткендіктен, өтініш қабылдау уақытша тоқтатылды|Submissions are temporarily paused: the database limit has been reached
+Используйте POST|POST қолданыңыз|Use POST
+Недопустимый Origin|Origin рұқсат етілмеген|Origin is not allowed
+Передавайте данные только в JSON-теле запроса|Деректерді тек сұраудың JSON денесінде жіберіңіз|Send data only in the JSON request body
+Требуется вход|Кіру қажет|Sign-in required
+Используйте GET|GET қолданыңыз|Use GET
+Обращение не найдено|Өтініш табылмады|Request not found
+Метод не поддерживается|Бұл әдіс қолдау таппайды|Method not supported
+Неизвестное подразделение|Белгісіз бөлім|Unknown department
+Нет поддерживаемых изменений|Қолдау көрсетілетін өзгерістер жоқ|No supported changes
+Ошибка общей базы. Повторите запрос позднее.|Ортақ база қатесі. Сұрауды кейінірек қайталаңыз.|Shared database error. Try again later.
+База обращений ещё не подключена|Өтініштер базасы әлі қосылмаған|The request database is not connected yet
 Житель|Тұрғын|Resident
 Демонстрация для жителя|Тұрғынға арналған демонстрация|Resident demonstration
 Сообщите о проблеме в городе|Қаладағы мәселе туралы хабарлаңыз|Report a problem in your city

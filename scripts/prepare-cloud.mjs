@@ -13,3 +13,6 @@ for(const name of fs.readdirSync('dist')){
 const html=fs.readFileSync('dist/index.html','utf8');
 fs.writeFileSync('cloud/document.ts','export const documentHtml = '+JSON.stringify(html)+';\n');
 console.log('Prepared authored UI for cloud build');
+
+const residentHtml=fs.readFileSync('dist/resident.html','utf8');
+fs.writeFileSync('cloud/resident-document.ts','export const residentHtml = '+JSON.stringify(residentHtml)+';\n');

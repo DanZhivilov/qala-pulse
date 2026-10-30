@@ -12,19 +12,61 @@
         ['Откройте нужную очередь', 'Три показателя ведут к записям на проверку классификации, без исполнителя и с просроченным сроком. Эти группы могут пересекаться.'],
         ['Перейдите к проблеме', 'Нажмите на приоритетную проблему, чтобы увидеть её обращения. В «Последних изменениях» можно открыть запись из истории работы команды.'],
         ['Посмотрите подробности', '«Подробная аналитика» открывает графики и сравнения. Ниже также доступны дайджест, экспорт и загрузка сохранённых фильтров.']
-      ], 'В браузерной демонстрации события вымышлены, изменения сохраняются в этом браузере. Общая база Павлодара содержит открытые новости, а не выборку обращений жителей.'),
+      ], 'В браузерной демонстрации события вымышлены, изменения сохраняются в этом браузере. Основная лента общей базы Павлодара содержит открытые новости. Поступившие через форму обращения находятся в отдельном разделе администратора «Обращения жителей».'),
       kk: guide('Шолуды пайдалану', 'Алдымен жұмыс кезектері мен әрекет етуді қажет ететін мәселелерді қараңыз.', [
         ['Кезеңді таңдаңыз', 'Шолудың үстінен кезеңді таңдаңыз. «Сүзгілер» арқылы бөлімді, дереккөзді, ауданды және жұмыс күйін нақтылауға болады.'],
         ['Қажетті кезекті ашыңыз', 'Үш көрсеткіш жіктеуді тексеруді қажет ететін, орындаушысы жоқ және мерзімі өткен жазбаларға апарады. Бір жазба бірнеше топқа кіруі мүмкін.'],
         ['Мәселеге өтіңіз', 'Басым мәселені басып, оған қатысты өтініштерді ашыңыз. «Соңғы өзгерістер» бөлімінен команда жұмыс істеген жазбаны ашуға болады.'],
         ['Толық мәліметті қараңыз', '«Толық талдау» графиктер мен салыстыруларды ашады. Төменде дайджест, экспорт және сақталған сүзгілерді жүктеу әрекеттері бар.']
-      ], 'Браузердегі демонстрацияда оқиғалар ойдан шығарылған, өзгерістер осы браузерде сақталады. Павлодардың ортақ базасында тұрғындар өтініштерінің іріктемесі емес, ашық жаңалықтар бар.'),
+      ], 'Браузердегі демонстрацияда оқиғалар ойдан шығарылған, өзгерістер осы браузерде сақталады. Павлодардың ортақ базасының негізгі тізімінде ашық жаңалықтар бар. Пішін арқылы түскен өтініштер әкімшінің бөлек «Тұрғындардың өтініштері» бөлімінде орналасқан.'),
       en: guide('Using the overview', 'Start with the work queues and issues that need action.', [
         ['Choose a period', 'Set the period above the overview. Open Filters to narrow the department, source, district or operational state.'],
         ['Open a work queue', 'The three metrics lead to classification reviews, unassigned records and overdue records. These groups can overlap.'],
         ['Inspect an issue', 'Select a priority issue to open its requests. Recent changes lets you open a record from the team’s activity history.'],
         ['Explore the details', 'Detailed analytics opens charts and comparisons. The actions below also provide a digest, export and saved filters.']
-      ], 'Browser demo events are fictional and changes stay in this browser. The shared Pavlodar workspace contains public news, not a sample of resident requests.')
+      ], 'Browser demo events are fictional and changes stay in this browser. The main feed in the shared Pavlodar workspace contains public news. Form submissions are in the separate Resident requests section for administrators.')
+    },
+
+    residents: {
+      ru: guide('Работа с обращениями жителей', 'Здесь администратор обрабатывает обращения, отправленные через отдельную форму для жителей.', [
+        ['Загрузите актуальный список', 'Нажмите «Обновить», чтобы получить новые обращения и последние изменения из общей базы.'],
+        ['Откройте обращение', 'Прочитайте исходный текст и адрес, проверьте дату и текущее состояние. Эти записи не смешиваются с новостями RSS.'],
+        ['Обновите ход работы', 'Выберите подразделение и следующий статус. Статусы меняются последовательно; сохраните изменения после проверки.'],
+        ['Подготовьте ответ жителю', 'В поле ответа напишите результат или текущие действия. Сохранённый ответ увидит житель, открыв своё обращение с кодом доступа. Не включайте внутренние заметки в этот ответ.']
+      ], 'Раздел доступен администратору после входа в общую базу. Переключение демонстрационных ролей не даёт доступа. Записи и изменения хранятся на сервере и доступны с других устройств.'),
+      kk: guide('Тұрғындардың өтініштерімен жұмыс', 'Мұнда әкімші тұрғындарға арналған жеке пішін арқылы жіберілген өтініштерді өңдейді.', [
+        ['Ағымдағы тізімді жүктеңіз', 'Ортақ базадан жаңа өтініштер мен соңғы өзгерістерді алу үшін «Жаңарту» түймесін басыңыз.'],
+        ['Өтінішті ашыңыз', 'Бастапқы мәтін мен мекенжайды оқып, күні мен ағымдағы мәртебесін тексеріңіз. Бұл жазбалар RSS жаңалықтарымен араласпайды.'],
+        ['Жұмыс барысын жаңартыңыз', 'Бөлімді және келесі мәртебені таңдаңыз. Мәртебелер ретімен өзгереді; тексерген соң өзгерістерді сақтаңыз.'],
+        ['Тұрғынға жауап дайындаңыз', 'Жауап өрісіне нәтижені немесе атқарылып жатқан әрекеттерді жазыңыз. Тұрғын өтінішін қолжетімділік кодымен ашқанда сақталған жауапты көреді. Бұл жауапқа ішкі жазбаларды қоспаңыз.']
+      ], 'Бөлім ортақ базаға кірген әкімшіге ғана қолжетімді. Демонстрациялық рөлдерді ауыстыру оған қол жеткізуді қамтамасыз етпейді. Жазбалар мен өзгерістер серверде сақталып, басқа құрылғылардан да ашылады.'),
+      en: guide('Handling resident requests', 'Administrators process requests submitted through the separate resident form here.', [
+        ['Load the latest list', 'Select Refresh to retrieve new requests and recent changes from the shared database.'],
+        ['Open a request', 'Read the original text and address, then check its date and current status. These records stay separate from RSS news.'],
+        ['Update progress', 'Choose a department and the next status. Statuses advance in sequence; review and save your changes.'],
+        ['Prepare the resident response', 'Use the response field to explain the outcome or current actions. The resident can see the saved response when opening their request with its access code. Keep internal notes out of this response.']
+      ], 'Only an administrator signed in to the shared workspace can access this section. Switching demo roles does not grant access. Records and changes are stored on the server and are available from other devices.')
+    },
+
+    'resident-online': {
+      ru: guide('Подача и отслеживание обращения', 'Онлайн-приёмная сохраняет обращение в общей базе, где его увидит администратор проекта.', [
+        ['Откройте форму', 'Нажмите «Оставить обращение». Опишите проблему, укажите адрес и район, если он известен. Не добавляйте ИИН, телефоны и другие личные сведения.'],
+        ['Отправьте и дождитесь квитанции', 'Проверьте данные и отправьте форму. Если соединение прервалось, повторите отправку на этой же странице. Не закрывайте её до получения квитанции.'],
+        ['Сохраните номер и код', 'Скачайте квитанцию .txt или скопируйте ID и личный код. Убедитесь, что сохранили их: без кода обращение не открыть. Не публикуйте квитанцию и не отправляйте её в общий чат.'],
+        ['Проверьте статус', 'Откройте «Проверить статус» на этом или другом устройстве и введите данные из квитанции. Здесь появятся текущий статус и сохранённый ответ администратора.']
+      ], 'Вход через ChatGPT и SMS не требуются. Обращение получает команда Qala Pulse; форма не заменяет официальные каналы обращения в акимат. Старые браузерные демообращения автоматически не отправляются.'),
+      kk: guide('Өтініш беру және оны қадағалау', 'Онлайн қабылдау өтінішті ортақ базаға сақтайды, оны жоба әкімшісі көреді.', [
+        ['Пішінді ашыңыз', '«Өтініш қалдыру» түймесін басыңыз. Мәселені сипаттап, мекенжайын және белгілі болса ауданын көрсетіңіз. ЖСН, телефон нөмірлерін және басқа жеке мәліметтерді қоспаңыз.'],
+        ['Жіберіп, түбіртекті күтіңіз', 'Деректерді тексеріп, пішінді жіберіңіз. Байланыс үзілсе, осы бетте жіберуді қайталаңыз. Түбіртек алғанша бетті жаппаңыз.'],
+        ['Нөмір мен кодты сақтаңыз', '.txt түбіртегін жүктеңіз немесе ID мен жеке кодты көшіріңіз. Олардың сақталғанына көз жеткізіңіз: кодсыз өтініш ашылмайды. Түбіртекті жарияламаңыз және ортақ чатқа жібермеңіз.'],
+        ['Мәртебені тексеріңіз', 'Осы не басқа құрылғыдан «Мәртебені тексеру» бөлімін ашып, түбіртектегі деректерді енгізіңіз. Мұнда ағымдағы мәртебе мен әкімшінің сақталған жауабы көрсетіледі.']
+      ], 'ChatGPT арқылы кіру және SMS қажет емес. Өтініш Qala Pulse командасына түседі; пішін әкімдікке жүгінудің ресми арналарын алмастырмайды. Браузердегі бұрынғы демоөтініштер автоматты түрде жіберілмейді.'),
+      en: guide('Submitting and tracking a request', 'Online reception saves your request in the shared database for the project administrator to review.', [
+        ['Open the form', 'Select Submit a request. Describe the problem and enter its address and district if known. Do not include ID numbers, phone numbers or other personal information.'],
+        ['Submit and wait for the receipt', 'Check the details and submit the form. If the connection fails, retry on the same page. Do not close it before receiving your receipt.'],
+        ['Keep the number and code', 'Download the .txt receipt or copy its ID and private code. Make sure they are saved: you cannot open the request without the code. Do not publish the receipt or send it to a group chat.'],
+        ['Check progress', 'Open Check status on this or another device and enter the details from your receipt. You can view the current status and the administrator’s saved response here.']
+      ], 'No ChatGPT sign-in or SMS is required. Your request goes to the Qala Pulse team; this form does not replace official channels for contacting the akimat. Earlier browser demo requests are not submitted automatically.')
     },
 
     resident: {
