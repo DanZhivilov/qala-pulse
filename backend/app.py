@@ -552,7 +552,7 @@ class Handler(BaseHTTPRequestHandler):
                 asset=(ROOT/'dist'/path.lstrip('/')).resolve() if path!='/' else ROOT/'dist'/'index.html'
                 if not asset.is_relative_to((ROOT/'dist').resolve()) or not asset.is_file(): return self.respond(404,{'error':'Not found'})
                 content_type={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'}.get(asset.suffix,'application/octet-stream')
-                return self.respond(200,headers={'Content-Type':content_type,'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"},raw=asset.read_bytes())
+                return self.respond(200,headers={'Content-Type':content_type,'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'"},raw=asset.read_bytes())
             if method!='GET': self.origin_check()
             body=self.json_body() if method in ('POST','PATCH') else {}
             if path=='/api/health': return self.respond(200,{'ok':True,'mode':'demo' if DEMO else 'configured','version':'1.0'})
