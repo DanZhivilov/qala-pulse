@@ -141,7 +141,7 @@ check('Actual app templates preserve original messages and custom metadata',()=>
     [()=>qa.analyticsPage(),['Подразделения']],
     [()=>qa.chatMessage({role:'user',text:'Обзор',citations:[{id:'fixture-item',text:'Обзор'}]}),['Обзор']],
     [()=>qa.sourcesPage(),['Обращения']],
-    [()=>{qa.state.adminTab='departments';return qa.adminPage()},['Обзор','Приоритет, Статус','Пользователь']],
+    [()=>{qa.state.adminTab='departments';return qa.adminPage()},['Обзор','Приоритет','Статус','Пользователь']],
     [()=>{qa.state.adminTab='logs';return qa.adminPage()},['Изменения сохранены','Администратор','Статус']],
     [()=>qa.usersPanel(),['Индекс настроения']],
   ];
@@ -177,6 +177,15 @@ check('Rendered main views have no untranslated Russian interface text in Englis
     const tree=parseHTML(qa[view]());api.apply(tree);
     const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue.trim()).filter(Boolean);
     assert.deepEqual(leftovers,[],view+': untranslated interface text');
+  }
+});
+check('All administration tabs localize English captions, help text and input labels',()=>{
+  const {api,qa}=setupApp();api.set('en');
+  for(const tab of ['settings','departments','users','logs']){
+    qa.state.adminTab=tab;const tree=parseHTML(qa.adminPage());api.apply(tree);
+    const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);
+    for(const node of tree.querySelectorAll('[aria-label],[placeholder],[title]'))if(!node.closest('[data-original]'))for(const attribute of ['aria-label','placeholder','title'])if(/[А-Яа-яЁё]/.test(node.getAttribute(attribute)||''))leftovers.push(attribute+': '+node.getAttribute(attribute));
+    assert.deepEqual(leftovers,[],tab+': untranslated administration interface');
   }
 });
 check('Workflow comments, history and notes preserve authored data in every language',()=>{
