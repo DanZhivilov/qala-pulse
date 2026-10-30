@@ -44,8 +44,8 @@ function parseHTML(html){
 function setupApp(){
   const env=setup();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/workflow.js'),'utf8'),env.context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/map-data.js'),'utf8'),env.context);let app=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
   const boot=app.lastIndexOf('UI.apply(document.body);start()');assert.ok(boot>0,'App boot entry must be present');
-  app=app.slice(0,boot)+"window.__qa={state,preferences,normalizeData,clusters,departmentLabel,filterBar,pageHeading,overviewMetrics,recentActivity,overview,itemsPage,problemsPage,problemCards,mapIsDemo,mapModel,mapPlaceholder,problemMapView,mapSelection,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,explanationHtml,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
-  env.document.querySelector=selector=>['#department-form','#source-form','#user-edit-form'].includes(selector)?{}:null;
+  app=app.slice(0,boot)+"window.__qa={state,preferences,normalizeData,clusters,departmentLabel,filterBar,pageHeading,overviewMetrics,recentActivity,overview,itemsPage,residentPage,residentItem,residentModal,problemsPage,problemCards,mapIsDemo,mapModel,mapPlaceholder,problemMapView,mapSelection,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,explanationHtml,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
+  env.document.querySelector=selector=>['#department-form','#source-form','#user-edit-form','#resident-form'].includes(selector)?{}:null;
   vm.runInContext(app,env.context,{filename:'app.js'});
   const qa=env.context.window.__qa;const now=new Date().toISOString();
   qa.state.data={
@@ -186,6 +186,48 @@ check('All administration tabs localize English captions, help text and input la
     const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);
     for(const node of tree.querySelectorAll('[aria-label],[placeholder],[title]'))if(!node.closest('[data-original]'))for(const attribute of ['aria-label','placeholder','title'])if(/[А-Яа-яЁё]/.test(node.getAttribute(attribute)||''))leftovers.push(attribute+': '+node.getAttribute(attribute));
     assert.deepEqual(leftovers,[],tab+': untranslated administration interface');
+  }
+});
+check('Resident page and request dialog localize while preserving authored text, addresses and results',()=>{
+  const {api,qa,context}=setupApp();qa.state.api=false;qa.state.page='items';qa.state.data.user={id:'resident-1',role:'citizen',name:'Житель'};
+  const record=qa.state.data.items[0];Object.assign(record,{demo_citizen:true,submitted_by:'resident-1',request_number:'QP-TEST',status:'resolved',resolution_summary:'Приоритет',comments:[{id:'internal',text:'Служебный комментарий',created_at:record.created_at}]});
+  const before=JSON.stringify(qa.state.data);
+  for(const language of ['ru','kk','en']){
+    api.set(language);
+    const page=parseHTML(qa.pageHeading()+qa.residentPage());api.apply(page);
+    assert.ok(textNodes(page).some(node=>node.nodeValue===api.text('Мои обращения')));
+    assert.ok(textNodes(page).some(node=>node.nodeValue===api.text('Решено')));
+    qa.residentItem(record.id);const detail=parseHTML('<h2>'+context.window.__dialog.title+'</h2>'+context.window.__dialog.body);api.apply(detail);
+    assert.ok(textNodes(detail).some(node=>node.nodeValue===api.text('Моё обращение')));
+    for(const tree of [page,detail]){
+      const originals=textNodes(tree).filter(node=>node.parentElement.closest('[data-original]')).map(node=>node.nodeValue);
+      for(const value of ['QP-TEST','Обзор','Тональность'])assert.ok(originals.includes(value),'Resident UI changed original value: '+value);
+      assert.ok(!textNodes(tree).some(node=>node.nodeValue.includes('Служебный комментарий')));
+      if(language==='en'){const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);assert.deepEqual(leftovers,[],'Resident view has untranslated English interface text');}
+    }
+    assert.ok(textNodes(detail).some(node=>node.nodeValue==='Приоритет'&&node.parentElement.closest('[data-original]')),'Resolution text was translated');
+  }
+  assert.equal(JSON.stringify(qa.state.data),before,'Rendering the resident view changed stored data');
+});
+check('Resident empty state, submission prompts and validation messages support all three languages',()=>{
+  const {api,qa,context}=setupApp();qa.state.api=false;qa.state.page='items';qa.state.data.user={id:'resident-1',role:'citizen',name:'Житель'};
+  for(const language of ['ru','kk','en']){
+    api.set(language);const emptyState=parseHTML(qa.residentPage());api.apply(emptyState);
+    assert.ok(textNodes(emptyState).some(node=>node.nodeValue===api.text('У вас пока нет обращений')));
+    qa.residentModal();const form=parseHTML('<h2>'+context.window.__dialog.title+'</h2>'+context.window.__dialog.body);api.apply(form);
+    assert.ok(textNodes(form).some(node=>node.nodeValue===api.text('Оставить обращение')));
+    const address=form.querySelectorAll('input').find(node=>node.getAttribute('name')==='address'),text=form.querySelectorAll('textarea')[0];
+    address.value='Обзор';text.value='Приоритет';api.apply(form);assert.equal(address.value,'Обзор');assert.equal(text.value,'Приоритет');
+    assert.equal(address.getAttribute('placeholder'),api.text('Улица, дом или городской ориентир'));
+    assert.equal(text.getAttribute('placeholder'),api.text('Опишите проблему и что нужно исправить'));
+    if(language==='en')for(const tree of [emptyState,form]){
+      const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);
+      for(const node of tree.querySelectorAll('[aria-label],[placeholder],[title]'))for(const attribute of ['aria-label','placeholder','title'])if(/[А-Яа-яЁё]/.test(node.getAttribute(attribute)||''))leftovers.push(node.getAttribute(attribute));
+      assert.deepEqual(leftovers,[],'Resident prompts contain untranslated Russian');
+    }
+    for(const message of ['Житель','Опишите проблему: от 10 до 4000 символов','Укажите адрес: от 3 до 200 символов','Название района слишком длинное','Такое обращение уже есть в вашем списке','Демообращение добавлено в ваш список']){
+      assert.ok(api.dictionary[message],message);if(language!=='ru')assert.notEqual(api.text(message),message,'Resident feedback was not localized: '+message);
+    }
   }
 });
 check('Workflow comments, history and notes preserve authored data in every language',()=>{

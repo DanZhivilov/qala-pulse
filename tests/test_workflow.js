@@ -20,4 +20,21 @@ test('Resolution notes and comments retain exact authored content with audit ent
 test('Merge preserves identities, statuses and history, then split moves only selected records',()=>{const records=[item('a','one'),item('b','one'),item('c','two')];records[0].status='in_progress';records[0].comments.push({id:'comment',text:'Keep'});const result=W.clusterEdit(records,['one','two'],'Обзор',admin,'merge');assert.equal(result.items.length,3);assert.equal(new Set(records.map(x=>x.cluster_id)).size,1);assert.equal(records[0].id,'a');assert.equal(records[0].status,'in_progress');assert.equal(records[0].comments[0].text,'Keep');assert.equal(records[0].cluster_title,'Обзор');const merged=result.cluster_id;const split=W.clusterEdit(records,['a'],'Подразделения',admin,'split',merged);assert.notEqual(split.cluster_id,merged);assert.equal(records[1].cluster_id,merged);assert.equal(records[2].cluster_id,merged);assert.equal(records[0].workflow_history[0].action,'cluster.split')});
 test('Invalid, private-mixed and unauthorised cluster edits are atomic',()=>{const records=[item('a','one'),item('b','two',true)];assert.throws(()=>W.clusterEdit(records,['one','two'],'title',admin,'merge'));assert.equal(records[0].cluster_id,'one');assert.throws(()=>W.clusterEdit(records,['one'],'title',admin,'merge'));assert.throws(()=>W.clusterEdit(records,['a'],'title',admin,'split','one'));assert.throws(()=>W.clusterEdit(records,['one','two'],'title',staff,'merge'));assert.equal(records[1].cluster_id,'two')});
 test('Assignment clearing and changed department remove incompatible owners',()=>{const a=item();W.patch(a,{assignee_id:'staff'},admin,users,at);W.patch(a,{department_id:'education',departments:['education']},admin,users,at);assert.equal(a.assignee_id,'');assert.equal(a.assignee_name,'');W.patch(a,{assignee_id:'other'},admin,users,at);W.patch(a,{assignee_id:''},admin,users,at);assert.equal(a.assignee_id,'')});
+test('Citizen, viewer and unrecognised roles cannot modify or comment on requests',()=>{
+ for(const role of ['citizen','viewer','unknown',undefined]){
+  const a={id:'raw',department_id:'utilities',status:'new',text:'Original'},before=JSON.stringify(a);
+  const user={id:'reader',role,department_id:'utilities'};
+  assert.throws(()=>W.patch(a,{status:'assigned'},user,users,at),/Недостаточно прав/);
+  assert.equal(JSON.stringify(a),before,'Denied patch must not even normalise the record');
+  assert.throws(()=>W.comment(a,'Not permitted',user,at),/Недостаточно прав/);
+  assert.equal(JSON.stringify(a),before,'Denied comment must not change the record');
+ }
+});
+test('Admin, analyst and in-scope employee retain workflow and comment permissions',()=>{
+ for(const user of [admin,{id:'analyst',role:'analyst',name:'Analyst'},staff]){
+  const a=item();W.patch(a,{status:'assigned'},user,users,at);W.comment(a,'Operator note',user,at);
+  assert.equal(a.status,'assigned');assert.equal(a.comments[0].author_id,user.id);
+  assert.equal(a.workflow_history.length,2);
+ }
+});
 console.log(`\n${tests} workflow checks passed.`);

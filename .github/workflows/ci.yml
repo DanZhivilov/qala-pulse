@@ -39,6 +39,7 @@ jobs:
         run: |
           node tests/test_i18n.js
           node tests/test_admin_guides.js
+          node tests/test_roles.js
           node tests/test_workflow.js
           node tests/test_map.js
           node tests/test_map_controller.js

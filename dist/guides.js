@@ -27,25 +27,46 @@
       ], 'Browser demo events are fictional and changes stay in this browser. The shared Pavlodar workspace contains public news, not a sample of resident requests.')
     },
 
+    resident: {
+      ru: guide('Демонстрация для жителя', 'Попробуйте создать обращение и проследить, как оно появляется в работе команды.', [
+        ['Выберите роль жителя', 'В настройках профиля выберите демонстрационную роль «Житель». Откроется страница ваших обращений.'],
+        ['Заполните обращение', 'Нажмите «Оставить обращение». Опишите проблему, укажите адрес и район, если он известен, затем отправьте форму.'],
+        ['Следите за статусом', 'В списке своих обращений откройте созданную запись и посмотрите текущий статус. Служебные комментарии и администрирование жителю недоступны.'],
+        ['Проверьте путь обращения', 'Через профиль переключитесь на администратора и найдите эту запись в ленте. После изменения статуса вернитесь к роли жителя, чтобы увидеть результат.']
+      ], 'Это браузерная демонстрация. Отправка сохраняет учебную запись только в этом браузере и не передаёт её в акимат. Переключение ролей имитирует работу пользователей, а не создаёт реальные учётные записи.'),
+      kk: guide('Тұрғынға арналған демонстрация', 'Өтініш жасап, оның команда жұмысында қалай пайда болатынын байқап көріңіз.', [
+        ['Тұрғын рөлін таңдаңыз', 'Профиль баптауларынан «Тұрғын» демонстрациялық рөлін таңдаңыз. Өз өтініштеріңіздің беті ашылады.'],
+        ['Өтінішті толтырыңыз', '«Өтініш қалдыру» түймесін басыңыз. Мәселені сипаттап, мекенжайын және белгілі болса ауданын көрсетіңіз, содан кейін пішінді жіберіңіз.'],
+        ['Мәртебені қадағалаңыз', 'Өз өтініштеріңіз тізімінен жаңа жазбаны ашып, ағымдағы мәртебесін қараңыз. Тұрғынға қызметтік пікірлер мен әкімшілендіру қолжетімсіз.'],
+        ['Өтініштің жолын тексеріңіз', 'Профиль арқылы әкімші рөліне ауысып, осы жазбаны тізімнен табыңыз. Мәртебесін өзгерткен соң, нәтижені көру үшін тұрғын рөліне оралыңыз.']
+      ], 'Бұл — браузерлік демонстрация. Жіберу оқу жазбасын тек осы браузерде сақтайды, әкімдікке жолдамайды. Рөлдерді ауыстыру пайдаланушылардың жұмысын көрсетеді, нақты тіркелгілерді жасамайды.'),
+      en: guide('Resident demonstration', 'Try submitting a request and follow how it enters the team’s workflow.', [
+        ['Choose the resident role', 'In profile settings, select the Resident demo role. Your requests page will open.'],
+        ['Complete the request', 'Select Submit a request. Describe the problem, enter its address and district if known, then submit the form.'],
+        ['Track its status', 'Open the new record in your requests list and check its current status. Internal comments and administration are unavailable to residents.'],
+        ['Follow the request through', 'Switch to Administrator through the profile and find the same record in the feed. After changing its status, return to Resident to see the result.']
+      ], 'This is a browser demo. Submission saves a sample record only in this browser and does not send it to the akimat. Switching roles simulates users; it does not create real accounts.')
+    },
+
     items: {
       ru: guide('Работа с лентой', 'Найдите запись, проверьте анализ и зафиксируйте решение сотрудника.', [
         ['Найдите нужное', 'Используйте поиск по тексту, период и фильтры. Сортировка по приоритету или уверенности помогает выбрать порядок проверки.'],
         ['Проверьте исходные данные', 'Откройте строку. Сравните текст и источник с предложенными подразделением, тональностью и объяснением системы. Кнопка «На проверку» оставляет очередь ручной проверки.'],
         ['Назначьте следующий шаг', 'При наличии прав выберите исполнителя, срок и статус. Статусы продвигаются последовательно; при завершении укажите результат работы.'],
         ['Сохраните и обсудите', 'Нажмите «Сохранить изменения». Комментарии команды добавляются отдельно; предыдущие действия видны в истории обращения.']
-      ], 'Экспорт учитывает фильтры и исключает Direct. В демо доступны CSV и печать в PDF; XLSX и DOCX требуют локального сервера. В общей базе импорт файлов недоступен.'),
+      ], 'Массовое добавление и импорт доступны только администратору; в общей базе импорт файлов недоступен. Экспорт учитывает фильтры и исключает Direct. В демо есть CSV и печать в PDF; XLSX и DOCX требуют локального сервера.'),
       kk: guide('Өтініштер тізімімен жұмыс', 'Жазбаны тауып, талдауды тексеріңіз және қызметкердің шешімін сақтаңыз.', [
         ['Қажетті жазбаны табыңыз', 'Мәтін бойынша іздеуді, кезеңді және сүзгілерді пайдаланыңыз. Басымдық не сенімділік бойынша сұрыптау тексеру ретін таңдауға көмектеседі.'],
         ['Бастапқы деректерді тексеріңіз', 'Жолды ашыңыз. Мәтін мен дереккөзді ұсынылған бөліммен, эмоциялық реңкпен және жүйе түсіндірмесімен салыстырыңыз. «Тексеруге» түймесі қолмен тексерілетін жазбаларды көрсетеді.'],
         ['Келесі әрекетті белгілеңіз', 'Құқығыңыз болса, орындаушыны, мерзімді және мәртебені таңдаңыз. Мәртебелер ретімен өзгереді; аяқтаған кезде жұмыс нәтижесін жазыңыз.'],
         ['Сақтап, пікір қосыңыз', '«Өзгерістерді сақтау» түймесін басыңыз. Команда пікірлері бөлек қосылады; бұрынғы әрекеттер өтініш тарихында көрінеді.']
-      ], 'Экспорт сүзгілерді ескереді және Direct мәтіндерін қоспайды. Демода CSV мен PDF-ке басып шығару бар; XLSX пен DOCX үшін жергілікті сервер қажет. Ортақ базада файл импорттау қолжетімсіз.'),
+      ], 'Жаппай қосу мен импорт тек әкімшіге қолжетімді; ортақ базада файл импорттау қолжетімсіз. Экспорт сүзгілерді ескереді және Direct мәтіндерін қоспайды. Демода CSV мен PDF-ке басып шығару бар; XLSX пен DOCX үшін жергілікті сервер қажет.'),
       en: guide('Working with the feed', 'Find a record, check the analysis and save the staff decision.', [
         ['Find a record', 'Use text search, the period and filters. Sort by priority or model confidence to choose what to review first.'],
         ['Check the evidence', 'Open a row. Compare its text and source with the suggested department, sentiment and explanation. Needs review narrows the feed to the manual review queue.'],
         ['Set the next action', 'With editing rights, choose an assignee, deadline and status. Statuses advance in sequence; record the outcome when completing the work.'],
         ['Save and discuss', 'Select Save changes. Team comments are added separately, and earlier actions appear in the request history.']
-      ], 'Exports use the current filters and exclude Direct text. The demo supports CSV and print to PDF; XLSX and DOCX require the local server. File import is unavailable in the shared workspace.')
+      ], 'Only administrators can add records in bulk or import files; file import is unavailable in the shared workspace. Exports use current filters and exclude Direct text. The demo supports CSV and print to PDF; XLSX and DOCX require the local server.')
     },
 
     problems: {
@@ -193,19 +214,19 @@
       ru: guide('Пользователи и права', 'Проверьте, кому доступна система и с каким объёмом полномочий.', [
         ['Посмотрите текущий доступ', 'Найдите человека по имени, логину или роли. В таблице указаны подразделение и активность; блок «Что разрешено каждой роли» объясняет полномочия.'],
         ['Создайте пользователя', 'Нажмите «Добавить пользователя», задайте имя, логин, пароль и роль. Требования к паролю указаны в форме.'],
-        ['Ограничьте область работы', 'Для роли «Сотрудник отдела» обязательно выберите подразделение. Роль «Просмотр» предназначена для чтения без изменения записей.'],
+        ['Ограничьте область работы', 'Для роли «Сотрудник отдела» обязательно выберите подразделение. Роль «Просмотр» предназначена для чтения. Аналитик и сотрудник отдела не выполняют массовое добавление и импорт.'],
         ['Обновите доступ', 'Через «Изменить» можно поменять имя, роль, подразделение или отключить учётную запись. Сохраните доступ после проверки полей.']
       ], 'В браузерном демо роли имитируются, а создание пользователя не создаёт серверный вход. В серверных версиях доступ проверяется на сервере; изменение роли или отключение завершает действующие сессии пользователя.'),
       kk: guide('Пайдаланушылар мен құқықтар', 'Жүйеге кімнің кіре алатынын және қандай өкілеттігі бар екенін тексеріңіз.', [
         ['Ағымдағы қолжетімділікті қараңыз', 'Аты, логині немесе рөлі бойынша іздеңіз. Кестеде бөлім мен белсенділік көрсетілген; «Әр рөлге не рұқсат етілген» блогы өкілеттіктерді түсіндіреді.'],
         ['Пайдаланушыны қосыңыз', '«Пайдаланушы қосу» түймесін басып, атын, логинін, құпиясөзін және рөлін енгізіңіз. Құпиясөз талаптары пішінде берілген.'],
-        ['Жұмыс аясын белгілеңіз', '«Бөлім қызметкері» рөлі үшін бөлімді міндетті түрде таңдаңыз. «Қарау» рөлі жазбаларды өзгертпей оқуға арналған.'],
+        ['Жұмыс аясын белгілеңіз', '«Бөлім қызметкері» рөлі үшін бөлімді міндетті түрде таңдаңыз. «Қарау» рөлі оқуға арналған. Талдаушы мен бөлім қызметкері жаппай қосу мен импортты орындай алмайды.'],
         ['Қолжетімділікті жаңартыңыз', '«Өзгерту» арқылы атын, рөлін, бөлімін өзгертуге немесе тіркелгіні өшіруге болады. Өрістерді тексеріп, қолжетімділікті сақтаңыз.']
       ], 'Браузерлік демода рөлдер тек имитацияланады, пайдаланушы қосу серверге кіру тіркелгісін жасамайды. Серверлік нұсқаларда қолжетімділікті сервер тексереді; рөлді өзгерту немесе тіркелгіні өшіру пайдаланушының белсенді сеанстарын аяқтайды.'),
       en: guide('Users and permissions', 'Check who can access the system and what they are allowed to do.', [
         ['Review current access', 'Search by name, username or role. The table shows the department and account status; What each role can do explains the permissions.'],
         ['Create a user', 'Select Add user and enter a name, username, password and role. The form shows the password requirements.'],
-        ['Set the working scope', 'Department staff must have a department selected. Viewer is for reading records without changing them.'],
+        ['Set the working scope', 'Department staff must have a department selected. Viewer is for reading records. Analysts and department staff cannot add records in bulk or import files.'],
         ['Update access', 'Use Edit to change a name, role or department, or disable the account. Check the fields and save access.']
       ], 'The browser demo simulates roles; creating a user does not create a server login. Server versions enforce access on the server, and role changes or disabling an account end its active sessions.')
     },

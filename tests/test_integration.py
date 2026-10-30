@@ -146,6 +146,27 @@ class IntegrationTests(unittest.TestCase):
         parsed=list(csv.reader(io.StringIO(raw.decode('utf-8-sig')),delimiter=';'))
         for row in parsed:
             for cell in row: self.assertFalse(cell.startswith(('=','+','@')),cell)
+    def test_06b_import_routes_require_admin(self):
+        source=next(s for s in self.bootstrap()['sources'] if s['type']!='direct')
+        rows=[{'text':'Тест полномочий импорта JSON QXRole827: не работает освещение.','source_id':source['id']}]
+        csv_data=io.StringIO()
+        writer=csv.DictWriter(csv_data,fieldnames=['text','source_id'])
+        writer.writeheader(); writer.writerow({'text':'Тест полномочий импорта CSV QXRole828: требуется ремонт тротуара.','source_id':source['id']})
+        routes=[('/api/import',{'rows':rows}),('/api/import-file',{
+            'filename':'permissions.csv','content_base64':base64.b64encode(csv_data.getvalue().encode('utf-8')).decode()})]
+        before={item['id'] for item in self.bootstrap()['items']}
+        for role in ['analyst','department','viewer']:
+            client=Client(self.base); client.login(role)
+            for route,payload in routes:
+                with self.subTest(role=role,route=route):
+                    status,result=client.call(route,'POST',payload)
+                    self.assertEqual(status,403,result)
+        self.assertEqual({item['id'] for item in self.bootstrap()['items']},before)
+        for route,payload in routes:
+            with self.subTest(role='admin',route=route):
+                status,result=self.admin.call(route,'POST',payload)
+                self.assertEqual(status,200,result); self.assertEqual(result['created'],1,result)
+
     def test_07_admin_settings_and_users(self):
         status,result=self.admin.call('/api/settings','PATCH',{'city':'Демо город','confidence_threshold':0.65})
         self.assertEqual(status,200,result)
