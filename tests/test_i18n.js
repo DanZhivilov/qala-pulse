@@ -257,6 +257,54 @@ check('Analytics preserves the original metrics and all detailed drill-downs',()
   for(const status of ['new','in_progress','resolved'])assert.ok(drills.some(node=>node.getAttribute('data-drill')==='status'&&node.getAttribute('data-value')===status),status+' queue missing');
   assert.ok(tree.querySelectorAll('[data-keyword]').length>0,'Topic drill-down missing');
   assert.ok(tree.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')==='review-queue'),'Classification review missing');
-  for(const pin of ['timeline','sentiment','departments'])assert.ok(tree.querySelectorAll('[data-pin]').some(node=>node.getAttribute('data-pin')===pin),pin+' pin action missing');
+  for(const pin of ['timeline','sentiment','departments'])assert.equal(tree.querySelectorAll('[data-pin]').filter(node=>node.getAttribute('data-pin')===pin).length,1,pin+' pin must remain available without duplicate controls');
+});
+check('Department roster retains every department and computes operational metrics without double-counting the summary',()=>{
+  const {api,qa}=setupApp(),base=qa.state.data.items[0],past=new Date(Date.now()-86400000).toISOString(),future=new Date(Date.now()+86400000).toISOString();
+  qa.state.data.departments.push({id:'empty',name:'Empty team',responsible:'No data owner',keywords:[]});
+  qa.state.data.items=[
+    {...base,id:'active',status:'in_progress',published_at:'2026-10-20T10:00:00Z',assigned_at:'2026-10-20T12:00:00Z',due_at:past},
+    {...base,id:'shared',departments:['custom-department','utilities'],status:'resolved',sentiment:'positive',published_at:'2026-10-20T10:00:00Z',assigned_at:'2026-10-20T14:00:00Z',due_at:past},
+    {...base,id:'second',department_id:'utilities',departments:['utilities'],status:'assigned',sentiment:'neutral',published_at:'2026-10-20T10:00:00Z',assigned_at:'invalid-date',due_at:future},
+    {...base,id:'closed',status:'closed',published_at:'2026-10-20T10:00:00Z',assigned_at:'2026-10-20T09:00:00Z',due_at:past},
+  ];
+  const before=JSON.stringify(qa.state.data);
+  for(const language of ['ru','kk','en']){
+    api.set(language);const tree=parseHTML(qa.departmentsPage());qa.applyUI(tree);
+    const buttons=tree.querySelectorAll('[data-drill]');assert.deepEqual(buttons.map(node=>node.getAttribute('data-value')),['custom-department','utilities','empty']);assert.ok(buttons.every(node=>node.getAttribute('data-drill')==='department_id'));
+    const expected=[{total:'3',open:'1',overdue:'1',negative:'67%',response:'3.0 '+api.text('ч'),resolved:'2',max:'3'},{total:'2',open:'1',overdue:'0',negative:'0%',response:'4.0 '+api.text('ч'),resolved:'1',max:'2'},{total:'0',open:'0',overdue:'0',negative:'0%',response:'—',resolved:'0',max:'1'}];
+    buttons.forEach((button,index)=>{
+      const record=button.closest('section'),wanted=expected[index];
+      const valueFor=label=>{const caption=record.querySelectorAll('small').find(node=>textNodes(node).map(text=>text.nodeValue).join('')===api.text(label));assert.ok(caption,'Department metric missing: '+label);return textNodes(caption.parentElement.querySelectorAll('strong')[0]).map(text=>text.nodeValue).join('');};
+      assert.equal(valueFor('обращений'),wanted.total);assert.equal(valueFor('Открыто'),wanted.open);assert.equal(valueFor('Срок нарушен'),wanted.overdue);assert.equal(valueFor('Доля негатива'),wanted.negative);assert.equal(valueFor('Среднее время до передачи'),wanted.response);
+      const progress=record.querySelectorAll('[role]').find(node=>node.getAttribute('role')==='progressbar');assert.ok(progress);assert.equal(progress.getAttribute('aria-valuenow'),wanted.resolved);assert.equal(progress.getAttribute('aria-valuemax'),wanted.max);
+      assert.ok(textNodes(record).some(node=>node.nodeValue===(index===2?'No data owner':'Пользователь')),'Responsible person was translated or removed');
+    });
+    for(const [label,value]of [['Подразделений','3'],['Открытых обращений','2'],['Просроченных','1']]){const caption=tree.querySelectorAll('span').find(node=>textNodes(node).map(text=>text.nodeValue).join('')===api.text(label));assert.ok(caption,label+' summary missing');assert.equal(textNodes(caption.parentElement.querySelectorAll('strong')[0]).map(text=>text.nodeValue).join(''),value);}
+  }
+  assert.equal(JSON.stringify(qa.state.data),before,'Department rendering mutated data');
+});
+check('Analytics keeps source drill-down visible and all workload actions within a native disclosure',()=>{
+  const {api,qa}=setupApp();
+  for(const language of ['ru','kk','en']){
+    qa.state.analyticsDetails=false;api.set(language);const tree=parseHTML(qa.analyticsPage());qa.applyUI(tree);const details=tree.querySelectorAll('details');assert.equal(details.length,1);const disclosure=details[0];assert.equal(disclosure.hasAttribute('open'),false);
+    const summary=disclosure.querySelectorAll('summary')[0];assert.ok(summary);const summaryText=textNodes(summary).map(node=>node.nodeValue).join(' ');assert.ok(summaryText.includes(api.text('Нагрузка и рабочие очереди')));assert.ok(summaryText.includes(api.text('Открыть показатели подразделений и команды')));
+    const sourceLinks=tree.querySelectorAll('[data-drill]').filter(node=>node.getAttribute('data-drill')==='source_id');assert.equal(sourceLinks.length,1);assert.equal(sourceLinks[0].getAttribute('data-value'),'custom-source');assert.equal(sourceLinks[0].closest('details'),null,'Source drill-down was hidden in extra metrics');
+    assert.ok(disclosure.querySelectorAll('[data-drill]').some(node=>node.getAttribute('data-drill')==='department_id'));assert.ok(disclosure.querySelectorAll('[data-nav]').some(node=>node.getAttribute('data-nav')==='departments'));
+    for(const status of ['new','in_progress','resolved'])assert.ok(disclosure.querySelectorAll('[data-drill]').some(node=>node.getAttribute('data-drill')==='status'&&node.getAttribute('data-value')===status));
+    for(const action of ['review-queue','digest'])assert.ok(disclosure.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')===action),action+' action missing from disclosure');
+    const headings=tree.querySelectorAll('h2').map(node=>textNodes(node).map(text=>text.nodeValue).join(''));for(const heading of ['Динамика и настроение','География обращений','Темы и контекст'])assert.ok(headings.includes(api.text(heading)),heading+' is missing or untranslated');
+    qa.state.analyticsDetails=true;const reopened=parseHTML(qa.analyticsPage());qa.applyUI(reopened);assert.equal(reopened.querySelectorAll('details')[0].hasAttribute('open'),true,'Rerender lost expanded workload details');assert.equal(qa.state.analyticsDetails,true);
+  }
+});
+check('New department and analytics labels use publication terminology in the shared news workspace',()=>{
+  const {api,qa}=setupApp();qa.state.data.data_kind='public_news';qa.state.data.mode='shared';qa.state.api=true;
+  const expected={ru:['Открытых публикаций','География публикаций'],kk:['Ашық жарияланымдар','Жарияланымдар географиясы'],en:['Open publications','Publication geography']};
+  for(const language of ['ru','kk','en']){
+    api.set(language);const tree=parseHTML(qa.departmentsPage()+qa.analyticsPage());qa.applyUI(tree);const interfaceText=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')).map(node=>node.nodeValue).join(' ');
+    for(const label of expected[language])assert.ok(interfaceText.includes(label),'News terminology missing: '+label);
+    if(language==='en')assert.ok(!/[А-Яа-яЁё]/.test(interfaceText),'Untranslated Russian interface text in shared news views');
+    assert.ok(textNodes(tree).some(node=>node.nodeValue==='Обращения'&&node.parentElement.closest('[data-original]')),'Source name was relabelled');
+  }
 });
 console.log(`\n${checks} i18n checks passed.`);
