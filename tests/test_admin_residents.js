@@ -40,7 +40,7 @@ function setup({shared=true,api=true,role='admin',hosted=!shared,fetcher}={}){
  const context=vm.createContext({window,document,location:{hash:'#residents'},URL,URLSearchParams,Intl,console,NodeFilter:{SHOW_TEXT:4},FormData:FormDataMock,localStorage:{getItem:()=>null,setItem(){}},fetch:async(url,options)=>{calls.push({url,options});if(!fetcher)throw Error('Unexpected network request');return fetcher(url,options);}});
  for(const name of ['i18n.js','workflow.js','guides.js'])vm.runInContext(read(name),context,{filename:name});
  let app=read('app.js');const boot=app.lastIndexOf('UI.apply(document.body);start()');assert.ok(boot>0);
- app=app.slice(0,boot)+`window.__qa={state,canManageResidents,residentAdminPage,loadResidentQueue,openServerResident,bindResidentQueue,pageActions,pageHeading,pageContent,newsPresentation,applyUI,help,accountModal,loginView,onlineResidentIntro,renderUI:render};
+ app=app.slice(0,boot)+`window.__qa={state,canManageResidents,residentAdminPage,loadResidentQueue,openServerResident,bindResidentQueue,pageActions,pageHeading,pageContent,newsPresentation,applyUI,help,accountModal,loginView,onlineResidentIntro,workspaceLink,renderUI:render};
  modal=(title,body,footer)=>{window.__dialog={title,body,footer};};closeModal=()=>{window.__closed=true;};
  render=()=>{window.__renders=(window.__renders||0)+1;};refresh=async()=>{window.__refreshedPage=state.page;};bindLocalEvents=()=>{};mountProblemMap=()=>{};toast=message=>{window.__toast=message;};})();`;
  vm.runInContext(app,context,{filename:'app.js'});const qa=window.__qa;
@@ -54,6 +54,13 @@ function editForm(env,values={status:'assigned',department_id:'utilities',public
  env.elements.set('#server-resident-form',form);return{form,button,feedback};
 }
 const tests=[];function check(name,run){tests.push({name,run});}
+
+check('Cloud navigation opens the relocated demo while local Python mode keeps its existing navigation',()=>{
+ const shared=setup({shared:true,hosted:false}),hosted=setup({shared:false,hosted:true}),local=setup({shared:false,hosted:false});
+ assert.match(shared.qa.workspaceLink(),/href="\/demo\/"/);assert.doesNotMatch(shared.qa.workspaceLink(),/href="\/"/);
+ assert.match(hosted.qa.workspaceLink(),/href="\/workspace\/"/);assert.match(hosted.qa.workspaceLink(),/href="\/resident\/"/);
+ assert.equal(local.qa.workspaceLink(),'');
+});
 
 check('Resident queue navigation and actions require a shared server administrator',async()=>{
  for(const shared of [false,true])for(const api of [false,true])for(const role of ['admin','analyst','department','viewer','citizen']){

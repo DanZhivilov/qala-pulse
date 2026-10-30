@@ -112,7 +112,7 @@ check('App profiles do not change demo roles, citizen ownership or account ident
  assert.match(q.profileAvatarButton(),/<button type="button"/);assert.match(q.profileAvatarButton(),/data-action="account"/);assert.match(q.profileAvatarButton(),/aria-label="Настройки профиля"/);
  const form=q.profileForm({...base,display_name:'<img src=x onerror=alert(1)>',phone:'+77000000000'});assert.match(form,/&lt;img/);assert.doesNotMatch(form,/<img src=x/);
  for(const lang of ['kk','en'])for(const entry of ['Редактировать профиль','Фотография профиля','Имя в интерфейсе','Сохранить профиль','Телефон: укажите международный номер с + и 8–15 цифрами'])assert.notEqual(window.QalaI18n.text(entry,lang),entry);
- assert.ok(read('index.html').includes('/profile.js?v=17'));
+ assert.ok(read('index.html').includes('/profile.js?v=18'));
  q.state.api=true;q.state.data.user={id:'user-a',name:'Account A',username:'a',role:'admin'};q.state.data.profile=foreign;assert.equal(q.currentProfile().phone,'');assert.equal(q.profileName(),'Account A');
  const ownProfile={...base,display_name:'Owner A nickname',_owner_id:'user-a'};q.state.data.profile=ownProfile;await q.editProfileModal();assert.equal(q.state.data.profile,ownProfile);assert.ok(!JSON.stringify(window.dialog).includes(foreign.display_name));assert.ok(!JSON.stringify(window.dialog).includes(foreign.phone));assert.match(window.dialog.footer,/data-action="profile-reload"/);
  q.state.data.data_kind='public_news';
