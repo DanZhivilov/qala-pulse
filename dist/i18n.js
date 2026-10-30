@@ -3,6 +3,27 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Работа подразделений|Бөлімдердің жұмысы|Department operations
+Команды, ответственные и сроки — в одном списке.|Командалар, жауаптылар мен мерзімдер — бір тізімде.|Teams, owners and deadlines in one list.
+Подразделений|Бөлімдер|Departments
+Открытых обращений|Ашық өтініштер|Open requests
+Просроченных|Мерзімі өткен|Overdue
+Открыто|Ашық|Open
+Срок нарушен|Мерзімі өтті|Deadline missed
+Доля негатива|Теріс реңктің үлесі|Negative share
+Среднее время до передачи|Тағайындауға дейінгі орташа уақыт|Average time to assignment
+Результат обработки|Өңдеу нәтижесі|Processing outcome
+Динамика и настроение|Динамика және эмоциялық реңк|Trends and sentiment
+Как меняется поток обращений и его тональность.|Өтініштер ағыны мен олардың эмоциялық реңкі қалай өзгереді.|How request volume and sentiment change over time.
+География обращений|Өтініштер географиясы|Request geography
+Сравните районы по объёму и доле негатива.|Аудандарды өтініштер саны мен теріс реңк үлесі бойынша салыстырыңыз.|Compare districts by volume and negative share.
+Темы и контекст|Тақырыптар мен контекст|Topics and context
+Частые темы и дополнительные показатели работы.|Жиі кездесетін тақырыптар мен қосымша жұмыс көрсеткіштері.|Common topics and additional operational metrics.
+Нагрузка и рабочие очереди|Жүктеме және жұмыс кезектері|Workload and work queues
+Открыть показатели подразделений и команды|Бөлімдер мен команда көрсеткіштерін ашу|Show department and team metrics
+01 / Динамика|01 / Динамика|01 / Trends
+02 / Районы|02 / Аудандар|02 / Districts
+03 / Темы|03 / Тақырыптар|03 / Topics
 Главные задачи команды — в одном месте.|Команданың негізгі міндеттері бір жерде.|The team's key tasks in one place.
 Проверка классификации|Жіктеуді тексеру|Classification review
 Открытые обращения без исполнителя|Орындаушысы жоқ ашық өтініштер|Open requests without an assignee
