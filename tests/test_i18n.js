@@ -42,9 +42,9 @@ function parseHTML(html){
   return root;
 }
 function setupApp(){
-  const env=setup();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/workflow.js'),'utf8'),env.context);let app=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
+  const env=setup();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/workflow.js'),'utf8'),env.context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/map-data.js'),'utf8'),env.context);let app=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
   const boot=app.lastIndexOf('UI.apply(document.body);start()');assert.ok(boot>0,'App boot entry must be present');
-  app=app.slice(0,boot)+"window.__qa={state,departmentLabel,filterBar,pageHeading,overviewMetrics,recentActivity,overview,itemsPage,problemsPage,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
+  app=app.slice(0,boot)+"window.__qa={state,preferences,normalizeData,clusters,departmentLabel,filterBar,pageHeading,overviewMetrics,recentActivity,overview,itemsPage,problemsPage,problemCards,mapIsDemo,mapModel,mapPlaceholder,problemMapView,mapSelection,departmentsPage,analyticsPage,chatPage,chatMessage,sourcesPage,adminPage,usersPanel,settingsForm,showItem,departmentModal,sourceModal,editUserModal,workflowFields,workflowPanel,explanationHtml,newsPresentation,applyUI,kpis,clusterTitle,districtLabel};modal=(title,body,footer)=>{window.__dialog={title,body,footer};};})();";
   env.document.querySelector=selector=>['#department-form','#source-form','#user-edit-form'].includes(selector)?{}:null;
   vm.runInContext(app,env.context,{filename:'app.js'});
   const qa=env.context.window.__qa;const now=new Date().toISOString();
@@ -306,5 +306,75 @@ check('New department and analytics labels use publication terminology in the sh
     if(language==='en')assert.ok(!/[А-Яа-яЁё]/.test(interfaceText),'Untranslated Russian interface text in shared news views');
     assert.ok(textNodes(tree).some(node=>node.nodeValue==='Обращения'&&node.parentElement.closest('[data-original]')),'Source name was relabelled');
   }
+});
+check('Map and card selectors localize and demo controls stay restricted to synthetic browser data',()=>{
+  const {api,qa}=setupApp();
+  for(const language of ['ru','kk','en'])for(const synthetic of [false,true])for(const view of ['cards','map']){
+    api.set(language);qa.state.data.synthetic=synthetic;qa.preferences.problemsView=view;const tree=parseHTML(qa.problemsPage());qa.applyUI(tree);
+    const switches=tree.querySelectorAll('[data-problems-view]');assert.deepEqual(switches.map(node=>node.getAttribute('data-problems-view')),['cards','map']);
+    for(const button of switches){const value=button.getAttribute('data-problems-view');assert.equal(button.getAttribute('aria-pressed'),String(value===view));assert.ok(textNodes(button).map(node=>node.nodeValue).join('').includes(api.text(value==='cards'?'Карточки':'Карта')));}
+    assert.equal(tree.querySelectorAll('[data-map-demo]').length,view==='map'&&synthetic?1:0);
+    if(language==='en'){const leftovers=textNodes(tree).filter(node=>!node.parentElement.closest('[data-original],script,style,[data-language-select]')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);assert.deepEqual(leftovers,[],'Map/card English interface leftovers');}
+  }
+  qa.preferences.problemsView='map';qa.state.data.synthetic=true;qa.state.api=true;assert.equal(qa.mapIsDemo(),false);assert.equal(parseHTML(qa.problemsPage()).querySelectorAll('[data-map-demo]').length,0);
+  qa.state.api=false;qa.state.data.data_kind='public_news';assert.equal(qa.mapIsDemo(),false);assert.equal(parseHTML(qa.problemsPage()).querySelectorAll('[data-map-demo]').length,0);
+  delete qa.state.data.data_kind;qa.preferences.mapDemo=false;assert.equal(parseHTML(qa.problemsPage()).querySelectorAll('[data-map-demo]')[0].hasAttribute('checked'),false);
+});
+check('The original 38 groups survive switching between cards and map without changing filters or selections',()=>{
+  const {qa}=setupApp();qa.state.data=qa.normalizeData(JSON.parse(fs.readFileSync(path.join(__dirname,'../dist/demo-data.json'),'utf8')));qa.state.filters.period='';
+  const originalIds=Array.from(qa.clusters(),cluster=>cluster.id).sort();assert.equal(originalIds.length,38,'Original seed groups unexpectedly changed');qa.state.selectedClusters=originalIds.slice(0,2);
+  const before=JSON.stringify({data:qa.state.data,filters:qa.state.filters,selection:qa.state.selectedClusters});
+  for(const view of ['cards','map','cards']){
+    qa.preferences.problemsView=view;const tree=parseHTML(qa.problemsPage());
+    assert.deepEqual(Array.from(qa.clusters(),cluster=>cluster.id).sort(),originalIds);
+    if(view==='cards'){assert.deepEqual(tree.querySelectorAll('[data-cluster]').map(node=>node.getAttribute('data-cluster')).sort(),originalIds);assert.equal(tree.querySelectorAll('[data-select-cluster]').filter(node=>node.hasAttribute('checked')).length,2);}
+    else{const model=qa.mapModel();assert.deepEqual(Array.from(new Set([...model.points.map(point=>point.clusterId),...model.unlocated.map(cluster=>cluster.id)])).sort(),originalIds,'Map omitted groups without coordinates');}
+    assert.ok(tree.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')==='merge-problems'&&!node.hasAttribute('disabled')));
+  }
+  assert.equal(JSON.stringify({data:qa.state.data,filters:qa.state.filters,selection:qa.state.selectedClusters}),before);
+});
+check('Map respects current filters and department scope while excluding private coordinates',()=>{
+  const {qa}=setupApp(),base=qa.state.data.items[0];
+  qa.state.data.items=[
+    {...base,id:'visible',cluster_id:'visible-cluster',latitude:52.2873,longitude:76.9674,location_verified:true,location_source:'https://example.org/location'},
+    {...base,id:'private',cluster_id:'private-cluster',is_private:true,latitude:52.288,longitude:76.968,location_verified:true},
+    {...base,id:'other',cluster_id:'other-cluster',department_id:'utilities',departments:['utilities'],latitude:52.289,longitude:76.969,location_verified:true,location_source:'https://example.org/location'},
+  ];
+  qa.state.data.user={id:'staff',name:'Team member',role:'department',department_id:'custom-department'};
+  let model=qa.mapModel();assert.deepEqual(Array.from(model.points,point=>point.clusterId),['visible-cluster']);assert.ok(!model.points.some(point=>point.itemIds.includes('private')));
+  qa.state.data.user.role='admin';qa.state.filters.department_id='utilities';model=qa.mapModel();assert.deepEqual(Array.from(model.points,point=>point.clusterId),['other-cluster']);
+  const filters=JSON.stringify(qa.state.filters);qa.preferences.problemsView='map';qa.problemsPage();assert.equal(JSON.stringify(qa.state.filters),filters);
+  qa.state.filters.department_id='';qa.state.data.user.role='viewer';model=qa.mapModel();assert.deepEqual(Array.from(model.points,point=>point.clusterId).sort(),['other-cluster','visible-cluster']);
+  const tree=parseHTML(qa.problemsPage());assert.equal(tree.querySelectorAll('[data-select-cluster]').length,0);assert.ok(!tree.querySelectorAll('[data-action]').some(node=>node.getAttribute('data-action')==='merge-problems'));
+});
+check('Map selection preserves original addresses and escapes authored markup and unsafe links',()=>{
+  const {api,qa,document}=setupApp(),base=qa.state.data.items[0],address='Обзор <img src=x onerror=alert(1)>',title='Статус <script>alert(1)</script>',text='Обращения <img src=x onerror=alert(2)>';
+  qa.state.data.synthetic=true;qa.state.data.items=[{...base,id:'point-a',city:'Павлодар',cluster_id:'map-cluster',cluster_title:title,address,text,synthetic:true,location_source:'https://example.org/place?name=%22test%22'},{...base,id:'point-b',city:'Павлодар',cluster_id:'map-cluster',cluster_title:title,address,text,synthetic:true}];
+  const container=new Element('div'),originalQuery=document.querySelector;let rendered='';
+  Object.defineProperty(container,'innerHTML',{get(){return rendered},set(value){rendered=value;container.children=[];for(const child of parseHTML(value).children)container.append(child)}});
+  document.querySelector=selector=>selector==='#map-selection'?container:originalQuery(selector);
+  const points=[{clusterId:'map-cluster',itemIds:['point-a'],example:true}];
+  for(const language of ['ru','kk','en']){
+    api.set(language);qa.mapSelection(['map-cluster'],points);assert.equal(container.querySelectorAll('script').length,0);assert.equal(container.querySelectorAll('img').length,0);
+    const originals=textNodes(container).filter(node=>node.parentElement.closest('[data-original]')).map(node=>node.nodeValue);for(const value of ['Павлодар, '+address,title,text])assert.ok(originals.includes(value),'Map changed original data: '+value);
+    const sourceLink=container.querySelectorAll('a')[0];assert.equal(sourceLink.getAttribute('href'),'https://example.org/place?name=%22test%22');assert.equal(sourceLink.getAttribute('rel'),'noopener noreferrer');assert.ok(textNodes(sourceLink).map(node=>node.nodeValue).join('').includes(api.text('Источник адреса и координат')));
+    assert.ok(textNodes(container).some(node=>node.nodeValue===api.text('Реальный адрес · вымышленное событие')));
+    if(language==='en'){const leftovers=textNodes(container).filter(node=>!node.parentElement.closest('[data-original],script,style')&&/[А-Яа-яЁё]/.test(node.nodeValue)).map(node=>node.nodeValue);assert.deepEqual(leftovers,[]);}
+  }
+  qa.state.data.items[0].location_source='javascript:alert(1)';qa.mapSelection(['map-cluster'],points);assert.ok(container.querySelectorAll('a').every(node=>!/^javascript:/i.test(node.getAttribute('href')||'')));assert.ok(!rendered.includes('href="javascript:'));
+  qa.state.data.user.role='viewer';qa.mapSelection(['map-cluster'],points);assert.equal(container.querySelectorAll('[data-select-cluster]').length,0);assert.equal(container.querySelectorAll('[data-assign-cluster]').length,0);assert.equal(container.querySelectorAll('[data-split-cluster]').length,0);assert.equal(container.querySelectorAll('[data-cluster]').length,1);
+});
+check('Pavlodar demo classification explanations localize without altering authored requests',()=>{
+  const {api,qa,context}=setupApp();vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/pavlodar-demo.js'),'utf8'),context);
+  const demo=context.window.QalaPavlodarDemo.apply({synthetic:true,mode:'demo',sources:[{id:'demo-portal',type:'portal'}],items:[],settings:{}},Date.parse('2026-10-30T12:00:00Z'));
+  assert.equal(demo.items.length,15);const original=JSON.stringify(demo.items);
+  for(const language of ['ru','kk','en'])for(const item of demo.items){
+    api.set(language);const tree=parseHTML('<p>'+qa.explanationHtml(item.explanation)+'</p><p>'+qa.explanationHtml(item.priority_explanation)+'</p>');api.apply(tree);const rendered=textNodes(tree).map(node=>node.nodeValue).join(' ');
+    for(const phrase of [item.explanation,item.priority_explanation].flatMap(value=>value.split(';').map(part=>part.trim())))assert.ok(rendered.includes(api.text(phrase)),'Untranslated explanation: '+phrase);
+    if(language==='en')assert.ok(!/[А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһ]/u.test(rendered),'Untranslated demo classification explanation');
+    assert.ok(rendered.includes(api.text('ситуация вымышлена.')));assert.ok(rendered.includes(api.text('это не оценка реального состояния объекта.')));
+    const created=item.workflow_history.find(event=>event.action==='item.created');assert.ok(created);const activity=parseHTML(qa.recentActivity([{...item,workflow_history:[created]}]));api.apply(activity);assert.ok(textNodes(activity).some(node=>node.nodeValue===api.text('Создано обращение')),'Created event was mislabelled as an update');
+  }
+  assert.equal(JSON.stringify(demo.items),original,'Explanation rendering changed original request data');
 });
 console.log(`\n${checks} i18n checks passed.`);
