@@ -3,6 +3,16 @@
    imported keywords and generated server answers are marked data-original. */
 (() => {
 const entries = `
+Голос города|Қала үні|Voice of the city
+От сообщения|Хабарламадан|From a message
+к решению|шешімге дейін|to a solution
+Находите главное, назначайте ответственных и следите за результатом.|Маңызды мәселелерді анықтап, жауаптыларды тағайындаңыз және нәтижені қадағалаңыз.|Find what matters, assign owners and track the outcome.
+Посмотреть проблемы|Мәселелерді қарау|View issues
+Темы города|Қала тақырыптары|City topics
+Все темы|Барлық тақырыптар|All topics
+Этап обработки|Өңдеу кезеңі|Processing stage
+Обработка завершена|Өңдеу аяқталды|Processing complete
+Обработано|Өңделді|Processed
 Общая картина|Жалпы көрініс|Overview
 Обзор|Шолу|Overview
 Лента обращений|Өтініштер тізімі|Request feed
