@@ -835,3 +835,5 @@ curl -s http://127.0.0.1:8765/api/telegram/status      # {"enabled": true, "bot_
 ## 24. Команда
 
 Команда **team-legion** — Pavlodar AI Hackathon Fest 2026, трек «Городская обратная связь».
+
+**Документация:** [сценарий демонстрации для жюри](docs/JURY_GUIDE.md) · [соответствие ТЗ](ACCEPTANCE.md) · [Telegram-бот](docs/TELEGRAM.md) · [эксплуатация](docs/OPERATIONS.md) · [API](CONTRACT.md)

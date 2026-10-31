@@ -1,5 +1,8 @@
 # API and data contract — Qala Pulse MVP
 
+> **Частично устарело.** Основные маршруты актуальны; с 31.10.2026 добавлены `/api/resident/*`, `/api/resident-admin`, `/api/telegram/*`, `/api/ai/reanalyze`, ИИ-поля записей (`ai_status`, `ai_result`, `analysis_engine`), координаты (`latitude`, `longitude`, `location_precision`) и поля обращений жителей (`category`, `title`, `telegram_user_id`, `sentiment`, `urgency`). Сводка — [README → Архитектура](README.md#16-архитектура).
+
+
 The reference below describes the local Python API unless stated otherwise. The interface supports Russian, Kazakh and English. The local demo contains synthetic citizen messages; the separate cloud API accepts public news only. Python uses the standard library HTTP server and SQLite, with cryptography/openpyxl/python-docx/reportlab for encryption and exports. Frontend assets are in dist/; the local backend is in backend/; the Worker/D1 implementation is in cloud/. See README.md and docs/OPERATIONS.md for the three delivery modes.
 
 GET /api/bootstrap -> {user,items,departments,sources,logs,settings,mode}. GET /api/health -> {ok:true}. POST /api/login {username,password} -> {user}; POST /api/logout. Demo users admin, analyst, department, viewer with password demo-2026 only in DEMO_MODE. Production must require configured credentials.
