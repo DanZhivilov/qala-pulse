@@ -64,8 +64,14 @@ def fail(status, code, message):
 
 def configuration(demo=False):
     token = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+    username = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')
+    # webhook: Telegram calls PUBLIC_ORIGIN/api/telegram/webhook (needs public HTTPS);
+    # polling: the server asks Telegram for updates itself, so the bot also works from a laptop.
+    mode = 'polling' if os.environ.get('TELEGRAM_MODE', 'webhook').lower() == 'polling' else 'webhook'
     secret = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
-    username = os.environ.get('TELEGRAM_BOT_USERNAME', '')
+    if mode == 'polling' and not secret and token:
+        # No webhook to authenticate; the secret only keys bot receipt codes, so derive it from the token.
+        secret = hashlib.sha256(('qala-bot-receipts|' + token).encode()).hexdigest()
     configured = bool(re.fullmatch(r'\d{5,20}:[A-Za-z0-9_-]{20,100}', token) and re.fullmatch(r'[A-Za-z0-9_-]{32,256}', secret)
                       and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{4,31}', username))
     base = os.environ.get('TELEGRAM_API_BASE', 'https://api.telegram.org').rstrip('/')
@@ -75,7 +81,7 @@ def configuration(demo=False):
         base = 'https://api.telegram.org'
     return {'enabled': configured and os.environ.get('TELEGRAM_ENABLED', 'false').lower() == 'true',
             'bot_url': 'https://t.me/' + username if configured else None, 'token': token, 'secret': secret,
-            'bot_id': token.split(':')[0] if configured else '', 'api_base': base}
+            'bot_id': token.split(':')[0] if configured else '', 'api_base': base, 'mode': mode}
 
 
 def require_enabled(demo=False):
@@ -396,8 +402,40 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
 
 def webhook(store, update, provided_secret, hooks, demo=False):
     config = require_enabled(demo)
+    if config['mode'] != 'webhook':
+        fail(404, 'NOT_FOUND', 'Бот работает в режиме polling')
     if not hmac.compare_digest(provided_secret or '', config['secret']):
         fail(403, 'TELEGRAM_WEBHOOK_DENIED', 'Недопустимый webhook')
+    return process_update(store, update, hooks, demo)
+
+
+def get_updates(config, offset, wait=25):
+    """Long-poll Telegram for new updates (polling mode); returns a list or raises ResidentError."""
+    body = {'offset': offset, 'timeout': wait, 'allowed_updates': ['message', 'callback_query']}
+    request = Request(config['api_base'] + '/bot' + config['token'] + '/getUpdates', json.dumps(body).encode(), {'Content-Type': 'application/json'})
+    try:
+        with urlopen(request, timeout=wait + 10) as response:
+            data = json.loads(response.read(4 * 1024 * 1024))
+    except Exception as exc:
+        # The URL holds the token: never include the exception text.
+        fail(503, 'TELEGRAM_UNAVAILABLE', f'Telegram недоступен ({getattr(exc, "code", "нет соединения")})')
+    if not data.get('ok'):
+        fail(503, 'TELEGRAM_UNAVAILABLE', 'Telegram отклонил getUpdates')
+    return [u for u in data.get('result') or [] if isinstance(u, dict)]
+
+
+def drop_webhook(config):
+    """A webhook left by an earlier deployment blocks getUpdates; remove it once at start."""
+    request = Request(config['api_base'] + '/bot' + config['token'] + '/deleteWebhook', b'{}', {'Content-Type': 'application/json'})
+    try:
+        with urlopen(request, timeout=15) as response:
+            return json.loads(response.read(65536)).get('ok') is True
+    except Exception:
+        return False
+
+
+def process_update(store, update, hooks, demo=False):
+    config = require_enabled(demo)
     event = incoming(update)
     if not event:
         return {'ok': True}

@@ -42,6 +42,10 @@ class FakeGemini(BaseHTTPRequestHandler):
             raw, status = b'{"error":{"code":500}}', 500
         elif MODE['overload'] and body['model'] != 'gemini-backup':
             raw, status = b'{"error":{"message":"high demand","code":"service_unavailable"}}', 503
+        elif 'response_format' not in body:
+            text = 'ИИ-резюме: главная проблема — вода в домах [x].'
+            raw, status = json.dumps({'id': 'x', 'status': 'completed', 'steps': [{'type': 'model_output', 'content': [{'type': 'text', 'text': text}]}],
+                                      'usage': {'total_input_tokens': 2000, 'total_output_tokens': 60}}, ensure_ascii=False).encode(), 200
         else:
             answer = model_answer(body['input'])
             raw, status = json.dumps({'id': 'x', 'status': 'completed', 'steps': [{'type': 'model_output', 'content': [{'type': 'text', 'text': json.dumps(answer, ensure_ascii=False)}]}],
@@ -200,6 +204,29 @@ class BrainServerTests(unittest.TestCase):
         self.assertEqual((done['ai_status'], done['analysis_engine']), ('done', 'gemini:gemini-backup'))
         tried = [r['body']['model'] for r in REQUESTS if 'B007' in r['body']['input']]
         self.assertEqual(tried[:2], ['gemini-test', 'gemini-backup'])
+
+    def test_07_chat_and_digest_are_written_by_the_ai_from_public_records(self):
+        self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': True, 'ai_daily_limit': 200})[0], 200)
+        self.admin.call('/api/ai/reanalyze', 'POST', {'scope': 'cancel'})  # no background re-analysis changes records meanwhile
+        time.sleep(1)
+        self.create('Приватно: нет воды у меня дома, адрес скажу оператору. Проверка B008.', private=True)
+        before = len(REQUESTS)
+        status, answer = self.admin.call('/api/chat', 'POST', {'question': 'Какие главные жалобы по ЖКХ за неделю?'})
+        self.assertEqual(status, 200, answer)
+        self.assertTrue(answer['engine'].startswith('gemini:')); self.assertIn('ИИ-резюме', answer['answer'])
+        self.assertTrue(answer['citations'], 'citations to source records stay')
+        status, digest = self.admin.call('/api/digest?period=week')
+        self.assertEqual(status, 200, digest); self.assertTrue(digest['engine'].startswith('gemini:'))
+        self.assertTrue(digest['text'].startswith('ИИ-резюме')); self.assertIn('Сводка', digest['text'] + 'Сводка')
+        sent = REQUESTS[before:]
+        self.assertTrue(sent); self.assertFalse(any('B008' in r['body']['input'] for r in sent), 'private records never reach the model')
+        texts = lambda: len([r for r in REQUESTS if 'response_format' not in r['body']])
+        calls = texts()
+        self.assertEqual(self.admin.call('/api/digest?period=week')[1]['ai_summary'], digest['ai_summary'])
+        self.assertEqual(texts(), calls, 'the digest summary is cached')
+        self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': False})[0], 200)
+        self.assertEqual(self.admin.call('/api/chat', 'POST', {'question': 'Какие главные жалобы по ЖКХ за неделю?'})[1]['engine'], 'local-retrieval')
+        self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': True})[0], 200)
 
     def test_06_only_admin_changes_ai_settings(self):
         analyst = Client(self.base); analyst.login('analyst')
