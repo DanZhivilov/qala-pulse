@@ -210,10 +210,16 @@ PAVLODAR_SOURCES=[('pavlodarnews-ru','PavlodarNews · русский','https://p
                   ('irstar','Звезда Прииртышья','https://irstar.kz/feed/')]
 
 def ensure_catalog_sources():
+    # Real Pavlodar feeds are always on in a configured install; a demo install turns them on with PAVLODAR_RSS=true
+    # (kept off by default so test runs never reach the network).
+    live=not DEMO or os.environ.get('PAVLODAR_RSS','false').lower()=='true'
     for ident,name,url in PAVLODAR_SOURCES:
-        if not STORE.get('source',ident):
-            STORE.put('source',{'id':ident,'name':name,'type':'rss','mode':'live','url':url,'enabled':not DEMO,'interval_minutes':60,'keywords':[],
+        source=STORE.get('source',ident)
+        if not source:
+            STORE.put('source',{'id':ident,'name':name,'type':'rss','mode':'live','url':url,'enabled':live,'interval_minutes':60,'keywords':[],
                                 'last_collected':None,'last_error':'','data_scope':'public_news','description':'Открытые публикации СМИ и ведомства; не обращения жителей.'})
+        elif live and DEMO and not source.get('enabled') and not source.get('disabled_by_staff'):
+            source['enabled']=True; STORE.put('source',source)
     intake_source()
 
 def ensure_demo_addresses():
@@ -1195,6 +1201,7 @@ class Handler(BaseHTTPRequestHandler):
             if obj.get('token_env') and not re.fullmatch(r'[A-Z][A-Z0-9_]{0,100}',str(obj['token_env'])): raise ValueError('token_env должен быть именем переменной окружения, например TELEGRAM_BOT_TOKEN')
             if not DEMO and obj['mode']=='demo': raise ValueError('Демонстрационные источники отключены')
             obj['interval_minutes']=min(60,max(1,int(obj.get('interval_minutes',60))))
+            obj['disabled_by_staff']=not obj['enabled']  # a feed switched off by staff stays off after a restart
             if obj['url'] and urlparse(obj['url']).scheme!='https': raise ValueError('Для источника требуется HTTPS URL')
             if obj['url'] and (urlparse(obj['url']).username or urlparse(obj['url']).password): raise ValueError('Не помещайте секреты в URL')
             if obj['url'] and any(re.search(r'(?:token|secret|password|api.?key|access.?key|auth)',k,re.I) for k in parse_qs(urlparse(obj['url']).query)): raise ValueError('Секреты источника передаются через окружение, не в URL')
