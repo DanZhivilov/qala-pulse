@@ -4,7 +4,7 @@
 (() => {
  let active=null;
  function destroy(){if(active){active.map.remove();active=null;}}
- function mount({element,points,center,bounds,view,translate,onSelect,onViewChange,onError}){
+ function mount({element,points,heat=[],layerMode='points',center,bounds,view,translate,onSelect,onViewChange,onError}){
   destroy();
   const L=window.L,T=translate||((s)=>s);
   if(!L||!element){onError?.('library');return false;}
@@ -25,8 +25,19 @@
    tile.on('loading',()=>{failures=0;});
    tile.on('tileerror',()=>{failures++;onError?.('tiles');});
    tile.on('load',()=>{if(!failures)onError?.(null);});
+   function drawHeat(){
+    // Density circles: size grows with the number of records, colour shows the negative share.
+    for(const cell of heat){
+     const share=cell.count?cell.negative/cell.count:0;
+     const color=share>=.6?'#d64545':share>=.3?'#e8902a':'#3a9d5d';
+     const circle=L.circle([cell.lat,cell.lng],{radius:140+90*Math.sqrt(cell.count),color,weight:1,opacity:.7,fillColor:color,
+      fillOpacity:Math.min(.65,.22+.07*cell.count),interactive:true}).addTo(layer);
+     circle.bindTooltip(T('Обращений')+': '+cell.count+' · '+T('негатив')+' '+Math.round(share*100)+'% · '+T('не решено')+': '+cell.open,{direction:'top'});
+    }
+   }
    function draw(){
     layer.clearLayers();
+    if(layerMode==='heat'){drawHeat();return;}
     // Group nearby screen positions; the original, verified positions remain
     // in each group and are restored as users zoom in.
     const groups=[];
@@ -53,7 +64,7 @@
    map.on('zoomend',draw);
    map.on('moveend',()=>onViewChange?.({center:[map.getCenter().lat,map.getCenter().lng],zoom:map.getZoom()}));
    if(view)map.setView(view.center,view.zoom,{animate:false});
-   else if(points.length)map.fitBounds(points.map(p=>[p.lat,p.lng]),{padding:[34,34],maxZoom:14,animate:false});
+   else if((layerMode==='heat'?heat:points).length)map.fitBounds((layerMode==='heat'?heat:points).map(p=>[p.lat,p.lng]),{padding:[34,34],maxZoom:14,animate:false});
    else map.setView(center,13,{animate:false});
    tile.addTo(map);draw();map.invalidateSize({pan:false});
    return true;

@@ -13,14 +13,14 @@ from xml.sax.saxutils import escape
 from cryptography.fernet import Fernet
 from storage import Store
 from nlp import analyze, mask_pii, normalize_text, is_spam, DEPARTMENTS
-from seed import make_seed
+from seed import make_seed, RENAMED_ADDRESSES
 from connectors import collect_source
 import localization as loc
 import workflow
 import profile as user_profile
 import residents
 import telegram_bot as bot
-import brain
+import brain, geo
 from retrieval import choose_cluster, reconcile_clusters, find_near_duplicates, rank_items
 
 # python.org builds for macOS ship without a CA bundle; fall back to the system one so
@@ -147,7 +147,7 @@ def initialise():
         dept='utilities' if 'utilities' in dep_ids else next(iter(dep_ids),'')
         for username,role in ([('admin','admin'),('analyst','analyst'),('department','department'),('viewer','viewer')] if DEMO else [('admin','admin')]):
             STORE.put('user',{'id':username,'username':username,'name':{'admin':'Администратор','analyst':'Аналитик','department':'Сотрудник подразделения','viewer':'Наблюдатель'}[username],'role':role,'department_id':dept if role=='department' else None,'password_hash':password_hash('demo-2026' if DEMO else os.environ['ADMIN_PASSWORD'])})
-    if DEMO: ensure_demo_staff()
+    if DEMO: ensure_demo_staff(); ensure_demo_addresses()
     audit('system','server.start','demo' if DEMO else 'configured')
 
 def ingest(row,user,source_override=None,recompute=True):
@@ -215,6 +215,15 @@ def ensure_catalog_sources():
             STORE.put('source',{'id':ident,'name':name,'type':'rss','mode':'live','url':url,'enabled':not DEMO,'interval_minutes':60,'keywords':[],
                                 'last_collected':None,'last_error':'','data_scope':'public_news','description':'Открытые публикации СМИ и ведомства; не обращения жителей.'})
     intake_source()
+
+def ensure_demo_addresses():
+    # Demo databases created before the seed used real Pavlodar addresses: rename once so the map can place them.
+    with MUTATION_LOCK:
+        for item in STORE.items():
+            new=RENAMED_ADDRESSES.get(item.get('address',''))
+            if item.get('synthetic') and new:
+                old=item['address']; item['address']=new; item['text']=item['text'].replace(old,new); item.pop('geo_status',None)
+                STORE.update_item(item)
 
 def ensure_demo_staff():
     """Demo only: one staff account per department (login = department code) to walk the full lifecycle."""
@@ -402,6 +411,39 @@ def ai_worker():
             if processed>=10: update_priorities(); processed=0
         except Exception as exc:
             audit('system','ai.worker_error',type(exc).__name__); time.sleep(30)
+
+def geo_target(item):
+    """(query, private): a public record's own address; for a private request only the street of the resident's address."""
+    if item.get('is_private'):
+        record=STORE.resident_get(item['resident_request_id']) if item.get('resident_request_id') else None
+        return geo.query((record or {}).get('address',''),True),True
+    return geo.query(item.get('address') or item.get('object') or ''),False
+
+def geo_worker():
+    """Background geocoding for the map (dashboard 4): newest first, one Nominatim request per second at most."""
+    while True:
+        try:
+            config=geo.configuration(DEMO)
+            if not config['enabled']: time.sleep(60); continue
+            item=next((i for i in sorted(STORE.items(),key=lambda r:r.get('created_at',''),reverse=True) if 'geo_status' not in i),None)
+            if not item: time.sleep(10); continue
+            text,private=geo_target(item)
+            hit=None
+            if text:
+                try: hit=geo.locate(STORE,text,config)
+                except Exception: time.sleep(60); continue  # offline: retry later, nothing cached
+            with MUTATION_LOCK:
+                latest=STORE.item(item['id'])
+                if not latest: continue
+                if hit:
+                    # A private request is shown only as street-level density, rounded to about 100 m.
+                    lat,lng=(round(hit['lat'],3),round(hit['lng'],3)) if private else (hit['lat'],hit['lng'])
+                    latest.update(latitude=lat,longitude=lng,location_verified=True,location_precision='area' if private else hit['precision'],
+                                  location_source='OpenStreetMap',geo_status='done')
+                else: latest['geo_status']='none'
+                STORE.update_item(latest)
+        except Exception as exc:
+            audit('system','geo.worker_error',type(exc).__name__); time.sleep(30)
 
 def update_priorities():
     with MUTATION_LOCK:
@@ -1239,6 +1281,7 @@ def main():
     update_priorities()
     threading.Thread(target=scheduler,daemon=True,name='source-scheduler').start()
     threading.Thread(target=ai_worker,daemon=True,name='ai-worker').start()
+    threading.Thread(target=geo_worker,daemon=True,name='geo-worker').start()
     threading.Thread(target=telegram_polling,daemon=True,name='telegram-polling').start()
     server=ThreadingHTTPServer((HOST,PORT),Handler)
     print(f'Akimat Assistant: http://{HOST}:{PORT} | mode={"demo" if DEMO else "configured"}',flush=True)

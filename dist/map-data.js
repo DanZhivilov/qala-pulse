@@ -56,7 +56,24 @@
   return {points,unlocated,mappedClusterCount:mappedClusters.size,unlocatedItemCount,privateItemCount,
    exampleCount:points.filter(point=>point.example).length};
  }
- const api=Object.freeze({center,bounds,build});
+ // Density for the heat layer: every located record (private ones only street-level, rounded on the server)
+ // is counted in a ~400 m cell; only counts and the negative share leave this function, never text.
+ function heat(items,options={}){
+  const cells=new Map();
+  for(const item of Array.isArray(items)?items:[]){
+   if(!item||typeof item!=='object')continue;
+   const point=position(item,options||{});
+   if(!point)continue;
+   const key=Math.round(point.lat/.004)+':'+Math.round(point.lng/.006);
+   if(!cells.has(key))cells.set(key,{lat:0,lng:0,count:0,negative:0,open:0});
+   const cell=cells.get(key);
+   cell.lat+=point.lat;cell.lng+=point.lng;cell.count++;
+   if(item.sentiment==='negative')cell.negative++;
+   if(!done.has(item.status))cell.open++;
+  }
+  return [...cells.values()].map(c=>({lat:c.lat/c.count,lng:c.lng/c.count,count:c.count,negative:c.negative,open:c.open}));
+ }
+ const api=Object.freeze({center,bounds,build,heat});
  if(typeof window!=='undefined')window.QalaMapData=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
