@@ -100,8 +100,14 @@ def usage(store):
     return store.get('ai_usage', today()) or {'id': today(), 'requests': 0, 'errors': 0, 'input_tokens': 0, 'output_tokens': 0, 'thought_tokens': 0}
 
 
-def within_limit(store, settings):
-    return usage(store)['requests'] < int(settings.get('ai_daily_limit', 200))
+def reserve(settings):
+    """Requests kept for staff (chat, digests): background analysis never spends the last quarter of the daily limit."""
+    return max(1, int(settings.get('ai_daily_limit', 200)) // 4)
+
+
+def within_limit(store, settings, interactive=True):
+    limit = int(settings.get('ai_daily_limit', 200))
+    return usage(store)['requests'] < (limit if interactive else limit - reserve(settings))
 
 
 def status(store, settings, demo=False, pending=0):

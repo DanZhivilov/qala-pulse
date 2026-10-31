@@ -57,6 +57,8 @@ Telegram ID|Telegram ID|Telegram ID
 Безопасность и бродячие животные|Қауіпсіздік және қаңғыбас жануарлар|Safety and stray animals
 Социальная помощь|Әлеуметтік көмек|Social support
 Другое|Басқа|Other
+Инструкция к системе|Жүйе нұсқаулығы|System guide
+ИИ|ЖИ|AI
 Онлайн-приёмная|Онлайн қабылдау|Online reception
 Житель может открыть онлайн-приёмную и отправить обращение в общую базу. Массовое добавление обращений доступно только администратору.|Тұрғын онлайн қабылдауды ашып, өтінішті ортақ базаға жібере алады. Өтініштерді жаппай қосу тек әкімшіге қолжетімді.|Residents can open online reception and submit a request to the shared database. Only administrators can add requests in bulk.
 Обращения жителей|Тұрғындардың өтініштері|Resident requests

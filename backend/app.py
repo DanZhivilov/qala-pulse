@@ -20,7 +20,7 @@ import workflow
 import profile as user_profile
 import residents
 import telegram_bot as bot
-import brain, geo
+import brain, geo, guide
 from retrieval import choose_cluster, reconcile_clusters, find_near_duplicates, rank_items
 
 # python.org builds for macOS ship without a CA bundle; fall back to the system one so
@@ -385,7 +385,7 @@ def ai_worker():
     while True:
         try:
             config=settings()
-            if not brain.ready(config,DEMO) or not brain.within_limit(STORE,config): time.sleep(15); continue
+            if not brain.ready(config,DEMO) or not brain.within_limit(STORE,config,interactive=False): time.sleep(15); continue
             # Fresh requests go before a re-analysed backlog.
             item=next((i for i in sorted(STORE.items(),key=lambda r:r.get('created_at',''),reverse=True) if i.get('ai_status')=='pending'),None)
             if not item:
@@ -712,10 +712,24 @@ def llm_answer(question,rows,fallback,lang='ru'):
         audit('system','llm.fallback','provider unavailable')
         return fallback+' '+loc.text('llm_unavailable',lang),'local-retrieval'
 
+def help_answer(q,user,lang,no_records=False):
+    """How-to answers from the interface manual (guide.py), AI-written when available; nothing from the data leaves the host."""
+    role=user.get('role','viewer')
+    instruction=(f'Ты — помощник сотрудника акимата в системе Qala Pulse и сопровождаешь его по сайту. Отвечай на {AI_LANGUAGE[lang]} языке коротко: '
+                 'нумерованные шаги с точными названиями разделов и кнопок из инструкции, в кавычках «». Используй только инструкцию, не придумывай кнопки и функции. '
+                 'Учитывай роль пользователя: если действие ей недоступно, скажи, кто может это сделать. Если в инструкции ответа нет, посоветуй обратиться к администратору системы.'
+                 +(' Подходящих записей в данных не найдено: если вопрос о данных, предложи изменить период или формулировку.' if no_records else ''))
+    ai=ai_text(instruction,{'question':mask_pii(q),'role':role,'manual':guide.manual(role)})
+    if ai: answer,engine=ai
+    elif no_records and not guide.is_help(q): answer,engine=loc.text('empty',lang),'local-retrieval'
+    else: answer,engine=guide.local_answer(q,role),'local-guide'
+    return {'answer':answer,'citations':[],'events':[],'comparison':None,'engine':engine,'lang':lang,'mode':'help'}
+
 def assistant(question,user,filters=None,lang='ru'):
     lang=loc.language(lang)
     q=str(question).strip()[:2000]
     if not q: raise ValueError('Введите вопрос')
+    if guide.is_help(q): return help_answer(q,user,lang)
     query_filters=dict(filters or {})
     start_filter=query_filters.pop('from',None); end_filter=query_filters.pop('to',None)
     rows=filtered(visible_items(user,public_only=True),query_filters)
@@ -741,7 +755,7 @@ def assistant(question,user,filters=None,lang='ru'):
     comparison=compare_periods(rows,start,end) if start and start<end else None
     rows=[r for r in rows if (not start or parse_date(r['published_at'])>=start) and parse_date(r['published_at'])<end]
     rows=sorted(rows,key=lambda r:r.get('priority_score',0),reverse=True)
-    if not rows: return {'answer':loc.text('empty',lang),'citations':[],'events':[],'comparison':comparison,'engine':'local-retrieval','lang':lang}
+    if not rows: return {**help_answer(q,user,lang,no_records=True),'comparison':comparison}
     groups=Counter(r.get('problem_type','Прочее') for r in rows)
     top='; '.join(f'{loc.topic_name(topic,lang)} — {count}' for topic,count in groups.most_common(4))
     answer=loc.text('answer',lang,count=len(rows),topics=top,high=sum(r['priority']=='high' for r in rows))

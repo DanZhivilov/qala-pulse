@@ -60,6 +60,14 @@ class FakeGemini(BaseHTTPRequestHandler):
 class BrainUnitTests(unittest.TestCase):
     departments = [{'id': 'utilities', 'name': 'ЖКХ'}, {'id': 'other', 'name': 'Прочее'}]
 
+    def test_background_analysis_leaves_a_reserve_for_staff(self):
+        class Store:
+            def get(self, kind, ident): return {'id': ident, 'requests': 30}
+        settings = {'ai_daily_limit': 40}
+        self.assertEqual(brain.reserve(settings), 10)
+        self.assertFalse(brain.within_limit(Store(), settings, interactive=False), 'background stops at 30 of 40')
+        self.assertTrue(brain.within_limit(Store(), settings), 'chat and digests may use the rest')
+
     def test_clean_clamps_and_rejects_unknown_departments(self):
         result = brain._clean({**model_answer('нет воды'), 'confidence': 4, 'sentiment_score': -9, 'kind': 'rant', 'additional_department_ids': ['utilities', 'mars']}, self.departments)
         self.assertEqual((result['confidence'], result['sentiment_score'], result['kind'], result['departments']), (1.0, -1.0, 'information', ['utilities']))
@@ -204,6 +212,22 @@ class BrainServerTests(unittest.TestCase):
         self.assertEqual((done['ai_status'], done['analysis_engine']), ('done', 'gemini:gemini-backup'))
         tried = [r['body']['model'] for r in REQUESTS if 'B007' in r['body']['input']]
         self.assertEqual(tried[:2], ['gemini-test', 'gemini-backup'])
+
+    def test_06b_how_to_questions_are_answered_from_the_interface_manual(self):
+        self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': True, 'ai_daily_limit': 200})[0], 200)
+        before = len(REQUESTS)
+        status, answer = self.admin.call('/api/chat', 'POST', {'question': 'Как мне передать задание подразделению?'})
+        self.assertEqual(status, 200, answer)
+        self.assertEqual(answer['mode'], 'help'); self.assertTrue(answer['engine'].startswith('gemini:'))
+        # The background worker may analyse records meanwhile; the help call is the one free-text request.
+        sent = [r for r in REQUESTS[before:] if 'response_format' not in r['body']]
+        self.assertEqual(len(sent), 1)
+        payload = json.loads(sent[0]['body']['input'])
+        self.assertIn('Передать в подразделение', payload['manual']); self.assertEqual(payload['role'], 'admin')
+        self.assertNotIn('public_records', payload, 'how-to help sends no records')
+        self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': False})[0], 200)
+        status, local = self.admin.call('/api/chat', 'POST', {'question': 'Как выгрузить отчёт в Excel?'})
+        self.assertEqual((status, local['engine']), (200, 'local-guide')); self.assertIn('Экспорт', local['answer'])
 
     def test_07_chat_and_digest_are_written_by_the_ai_from_public_records(self):
         self.assertEqual(self.admin.call('/api/settings', 'PATCH', {'ai_enabled': True, 'ai_daily_limit': 200})[0], 200)
