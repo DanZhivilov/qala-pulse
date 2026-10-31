@@ -13,7 +13,13 @@ else {
     & $runtimePython -m pip install -r requirements.txt
     if ($LASTEXITCODE -ne 0) { throw 'Could not install dependencies.' }
 }
-Write-Host 'Qala Pulse: http://127.0.0.1:8765'
-Write-Host 'Demo account: admin / demo-2026. Synthetic data only.'
+# Load KEY=value lines from .env (keys, bot token, feature switches) into this process.
+$envFile = Join-Path $PSScriptRoot '.env'
+if (-not (Test-Path -LiteralPath $envFile)) { $envFile = Join-Path $PSScriptRoot '.env.example' }
+foreach ($line in Get-Content -LiteralPath $envFile -Encoding UTF8) {
+    if ($line -match '^\s*([A-Z][A-Z0-9_]*)=(.*)$') { Set-Item -Path ("env:" + $Matches[1]) -Value $Matches[2].Trim() }
+}
+Write-Host 'Qala Pulse: http://127.0.0.1:8765/workspace/'
+Write-Host 'Sign in: admin / demo-2026'
 Write-Host 'Keep this window open. Ctrl+C stops the server.'
 & $runtimePython backend/app.py
