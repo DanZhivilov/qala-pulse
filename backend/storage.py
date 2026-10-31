@@ -19,6 +19,8 @@ class Store:
             CREATE INDEX IF NOT EXISTS item_date ON items(published_at);
             CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT, action TEXT, target TEXT, at TEXT);
+            CREATE TABLE IF NOT EXISTS resident_requests (id TEXT PRIMARY KEY, data TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL);
             ''')
 
     @contextmanager
@@ -125,3 +127,45 @@ class Store:
     def delete_user_sessions(self, user_id):
         with self.connect() as db:
             db.execute('DELETE FROM sessions WHERE user_id=?', (str(user_id),))
+
+    # Resident requests contain addresses and free text addressed to the akimat,
+    # so they are always encrypted, like Direct.
+    def _resident(self, row):
+        return {**json.loads(self.fernet.decrypt(row['data'].encode()).decode()), '_revision': row['revision']} if row else None
+
+    def resident_get(self, ident):
+        with self.connect() as db:
+            return self._resident(db.execute('SELECT * FROM resident_requests WHERE id=?', (str(ident),)).fetchone())
+
+    def resident_all(self):
+        with self.connect() as db:
+            return [self._resident(r) for r in db.execute('SELECT * FROM resident_requests ORDER BY created_at DESC, id DESC')]
+
+    def resident_insert(self, record, capacity):
+        """Insert unless the ID exists or the capacity is reached; returns True when inserted."""
+        data = {k: v for k, v in record.items() if k != '_revision'}
+        with self.lock, self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT 1 FROM resident_requests WHERE id=?', (str(record['id']),)).fetchone(): return False
+            if db.execute('SELECT count(*) FROM resident_requests').fetchone()[0] >= capacity: return False
+            db.execute('INSERT INTO resident_requests VALUES (?,?,0,?)', (str(record['id']), self.fernet.encrypt(json.dumps(data, ensure_ascii=False).encode()).decode(), record['created_at']))
+            return True
+
+    def resident_update(self, record, expected_revision):
+        """Compare-and-save; returns False when another writer changed the record first."""
+        data = {k: v for k, v in record.items() if k != '_revision'}
+        with self.connect() as db:
+            cursor = db.execute('UPDATE resident_requests SET data=?, revision=revision+1 WHERE id=? AND revision=?',
+                                (self.fernet.encrypt(json.dumps(data, ensure_ascii=False).encode()).decode(), str(record['id']), int(expected_revision)))
+            return cursor.rowcount == 1
+
+    def rate_hit(self, key, limit, window_seconds, now):
+        """Count one attempt in a fixed window; returns False when the limit is already reached."""
+        with self.lock, self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute('DELETE FROM rate_limits WHERE until<=?', (now,))
+            row = db.execute('SELECT count FROM rate_limits WHERE key=?', (key,)).fetchone()
+            if row and row['count'] >= limit: return False
+            if row: db.execute('UPDATE rate_limits SET count=count+1 WHERE key=?', (key,))
+            else: db.execute('INSERT INTO rate_limits VALUES (?,1,?)', (key, now + window_seconds))
+            return True

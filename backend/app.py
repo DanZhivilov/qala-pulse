@@ -1,6 +1,6 @@
 """Runnable local MVP. Use a TLS reverse proxy and deployment review for external access."""
 from __future__ import annotations
-import base64, csv, hashlib, hmac, io, json, os, re, secrets, sqlite3, threading, time, traceback
+import base64, csv, hashlib, hmac, io, json, os, re, secrets, sqlite3, ssl, threading, time, traceback
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
@@ -18,7 +18,14 @@ from connectors import collect_source
 import localization as loc
 import workflow
 import profile as user_profile
+import residents
+import telegram_bot as bot
 from retrieval import choose_cluster, reconcile_clusters, find_near_duplicates, rank_items
+
+# python.org builds for macOS ship without a CA bundle; fall back to the system one so
+# RSS and Telegram keep verifying TLS instead of failing every connection.
+if not os.environ.get('SSL_CERT_FILE') and not Path(ssl.get_default_verify_paths().openssl_cafile).exists() and Path('/etc/ssl/cert.pem').exists():
+    os.environ['SSL_CERT_FILE']='/etc/ssl/cert.pem'
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = os.environ.get('DEMO_MODE','true').lower() == 'true'
@@ -131,6 +138,7 @@ def initialise():
             workflow.ensure_fields(item,float(settings()['sla_hours']))
             try: STORE.insert_item(item,fingerprint(item['text'],item.get('is_private')))
             except sqlite3.IntegrityError: pass
+    ensure_catalog_sources()
     if not STORE.list('user'):
         dep_ids={d['id'] for d in STORE.list('department')}
         dept='utilities' if 'utilities' in dep_ids else next(iter(dep_ids),'')
@@ -175,6 +183,60 @@ def ingest(row,user,source_override=None,recompute=True):
     audit(user,'item.ingest',ident)
     if recompute: update_priorities()
     return {'item':display(STORE.item(ident))}
+
+# Resident requests (web intake and the bot) and plain messages to the bot are
+# requests addressed to the akimat: they enter the private Direct pipeline.
+INTAKE_SOURCE={'id':'resident-intake','name':'Обращения жителей: приёмная и Telegram-бот','type':'direct','mode':'intake','enabled':True,'interval_minutes':60,'keywords':[],
+               'description':'Онлайн-приёмная и официальный Telegram-бот. Приватные обращения: шифрование, маскирование, ограниченный доступ.'}
+
+# Verified public RSS feeds of Pavlodar (same list as cloud/catalog.mjs). These are media and
+# government news, not resident complaints. Demo databases get them disabled so real news is
+# never mixed with synthetic records unless an administrator enables them.
+PAVLODAR_SOURCES=[('pavlodarnews-ru','PavlodarNews · русский','https://pavlodarnews.kz/ru/rss/latest-posts'),
+                  ('pavlodarnews-kk','PavlodarNews · қазақша','https://pavlodarnews.kz/rss/latest-posts'),
+                  ('pavlodar-akimat','Акимат Павлодарской области','https://www.gov.kz/api/v1/public/rss/pavlodar/news/ru'),
+                  ('irstar','Звезда Прииртышья','https://irstar.kz/feed/')]
+
+def ensure_catalog_sources():
+    for ident,name,url in PAVLODAR_SOURCES:
+        if not STORE.get('source',ident):
+            STORE.put('source',{'id':ident,'name':name,'type':'rss','mode':'live','url':url,'enabled':not DEMO,'interval_minutes':60,'keywords':[],
+                                'last_collected':None,'last_error':'','data_scope':'public_news','description':'Открытые публикации СМИ и ведомства; не обращения жителей.'})
+    intake_source()
+
+def intake_source():
+    source=STORE.get('source',INTAKE_SOURCE['id'])
+    if not source:
+        source=dict(INTAKE_SOURCE); STORE.put('source',source)
+    return source
+
+def resident_submit(body,channel='web'):
+    status,payload,record=residents.submit(STORE,body,channel)
+    if record:
+        try:
+            result=ingest({'text':record['text']+'\nАдрес: '+record['address'],'source_id':INTAKE_SOURCE['id'],'is_private':True,'published_at':record['created_at'],
+                           'author':'resident:'+record['id'],'district':record.get('district') or ''},{'username':'resident-intake','role':'admin'},intake_source())
+            item_id=(result.get('item') or {}).get('id')
+            if item_id:
+                item=STORE.item(item_id); item['resident_request_id']=record['id']; STORE.update_item(item)
+                record['item_id']=item_id; STORE.resident_update(record,record['_revision'])
+        except Exception as exc:
+            # The resident already has a receipt; analysis failure must not lose the request.
+            audit('system','resident.analysis_failed',type(exc).__name__)
+    return status,payload,record
+
+def telegram_direct(text,chat_key,date=None):
+    stamp=datetime.fromtimestamp(date,tz=timezone.utc).isoformat() if isinstance(date,int) and not isinstance(date,bool) else now()
+    ingest({'text':text,'source_id':INTAKE_SOURCE['id'],'is_private':True,'published_at':stamp,'author':'telegram:'+chat_key},{'username':'telegram-bot','role':'admin'},intake_source())
+
+def sync_resident_item(record,user):
+    item=STORE.item(record['item_id']) if record.get('item_id') else None
+    if not item or item.get('status')==record['status']: return
+    changes={'status':record['status']}
+    if record['status']=='assigned' and not item.get('assigned_at'): changes['assigned_at']=now()
+    if record['status'] in ('resolved','closed') and not item.get('resolved_at'): changes['resolved_at']=now()
+    workflow.apply_changes(item,changes,user,now(),'resident.status')
+    STORE.update_item(item)
 
 def update_priorities():
     with MUTATION_LOCK:
@@ -227,7 +289,7 @@ def collect(user,source_id=None):
     try:
         for source in STORE.list('source'):
             if source_id and source['id']!=source_id: continue
-            if not source.get('enabled',True): continue
+            if not source.get('enabled',True) or source.get('mode')=='intake': continue
             try:
                 if source.get('mode','demo')=='demo':
                     if not DEMO: raise ValueError('Демонстрационный источник запрещён вне деморежима')
@@ -273,8 +335,10 @@ def scheduler():
         try:
             retention()
             weekly_reports()
+            with bot.LOCK: bot.cleanup(STORE)
+            bot.flush(STORE,DEMO)
             for source in STORE.list('source'):
-                if not source.get('enabled',True) or source.get('mode','demo')=='demo': continue
+                if not source.get('enabled',True) or source.get('mode','demo') in ('demo','intake'): continue
                 if source.get('type')=='direct' and os.environ.get('TELEGRAM_WEBHOOK_SECRET'): continue
                 last=source.get('last_collected')
                 if not last or datetime.now(timezone.utc)-parse_date(last)>=timedelta(minutes=min(60,max(1,int(source.get('interval_minutes',60))))):
@@ -470,7 +534,8 @@ def export_file(rows,fmt):
         from reportlab.lib.enums import TA_LEFT
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
-        font_candidates=[ROOT/'assets'/'DejaVuSans.ttf',Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),Path('C:/Windows/Fonts/arial.ttf')]
+        font_candidates=[ROOT/'assets'/'DejaVuSans.ttf',Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),Path('C:/Windows/Fonts/arial.ttf'),
+                         Path('/System/Library/Fonts/Supplemental/Arial Unicode.ttf'),Path('/Library/Fonts/Arial Unicode.ttf'),Path('/System/Library/Fonts/Supplemental/Arial.ttf')]
         font=next((p for p in font_candidates if p.exists()),None)
         if not font: raise ValueError('Для PDF необходим Unicode-шрифт DejaVu Sans или Arial')
         if 'ReportUnicode' not in pdfmetrics.getRegisteredFontNames(): pdfmetrics.registerFont(TTFont('ReportUnicode',str(font)))
@@ -550,10 +615,19 @@ class Handler(BaseHTTPRequestHandler):
             parsed=urlparse(self.path); path=unquote(parsed.path); query={k:v[-1] for k,v in parse_qs(parsed.query).items()}
             if not path.startswith('/api/'):
                 if method!='GET': return self.respond(405,{'error':'Method not allowed'})
-                asset=(ROOT/'dist'/path.lstrip('/')).resolve() if path!='/' else ROOT/'dist'/'index.html'
+                csp="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+                if path in ('/workspace','/demo','/resident'): return self.respond(308,headers={'Location':path+'/'+('?'+parsed.query if parsed.query else '')},raw=b'')
+                # Same public URLs as the cloud build: landing, staff workspace, browser-only demo, resident intake.
+                if path=='/__qala/public-demo.js': return self.respond(200,headers={'Content-Type':'application/javascript; charset=utf-8','Content-Security-Policy':csp},raw=b'window.__QALA_PUBLIC_DEMO__=true;\n')
+                page={'/':'landing.html','/workspace/':'index.html','/demo/':'index.html','/resident/':'resident.html'}.get(path)
+                asset=(ROOT/'dist'/page) if page else (ROOT/'dist'/path.lstrip('/')).resolve()
                 if not asset.is_relative_to((ROOT/'dist').resolve()) or not asset.is_file(): return self.respond(404,{'error':'Not found'})
-                content_type={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'}.get(asset.suffix,'application/octet-stream')
-                return self.respond(200,headers={'Content-Type':content_type,'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'"},raw=asset.read_bytes())
+                raw=asset.read_bytes()
+                # A same-origin script file keeps script-src 'self'; an inline flag would need a weaker CSP.
+                if path=='/demo/': raw=raw.replace(b'</head>',b'<script src="/__qala/public-demo.js"></script></head>',1)
+                content_type={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'}.get(asset.suffix,'application/octet-stream')
+                return self.respond(200,headers={'Content-Type':content_type,'Content-Security-Policy':csp},raw=raw)
+            if residents.is_public_path(path) or path=='/api/resident/telegram-link': return self.resident_public(path,method)
             if method!='GET': self.origin_check()
             if path=='/api/profile':
                 user=self.require()
@@ -564,6 +638,11 @@ class Handler(BaseHTTPRequestHandler):
                 profile=user_profile.update_profile(STORE,user,user_profile.read_body(self.headers,self.rfile))
                 audit(user,'profile.update',user['id'])
                 return self.respond(200,{'profile':profile})
+            if residents.is_admin_path(path): return self.resident_admin(path,method,query)
+            if path=='/api/telegram/status':
+                if method!='GET': raise residents.ResidentError(405,'METHOD_NOT_ALLOWED','Используйте GET')
+                return self.respond(200,{'enabled':bot.configuration()['enabled'],'bot_url':bot.configuration()['bot_url'] if bot.configuration()['enabled'] else None})
+            if path=='/api/telegram/webhook': return self.telegram_bot(method)
             body=self.json_body() if method in ('POST','PATCH') else {}
             if path=='/api/health': return self.respond(200,{'ok':True,'mode':'demo' if DEMO else 'configured','version':'1.0'})
             if path=='/api/login' and method=='POST': return self.login(body)
@@ -576,7 +655,8 @@ class Handler(BaseHTTPRequestHandler):
                 rows=visible_items(user,access_log=True)
                 deps=STORE.list('department')
                 if user['role']=='department': deps=[d for d in deps if d['id']==user.get('department_id')]
-                return self.respond(200,{'user':public_user(user),'profile':user_profile.own_profile(STORE,user),'items':rows,'departments':deps,'sources':self.public_sources(user),'logs':STORE.logs(60) if user['role'] in ('admin','analyst') else [],'settings':settings(),'mode':'demo' if DEMO else 'configured'})
+                return self.respond(200,{'user':public_user(user),'profile':user_profile.own_profile(STORE,user),'items':rows,'departments':deps,'sources':self.public_sources(user),'logs':STORE.logs(60) if user['role'] in ('admin','analyst') else [],'settings':settings(),'mode':'demo' if DEMO else 'configured',
+                                         'features':{'residents':True,'telegram':bot.configuration()['enabled']}})
             if path=='/api/items' and method=='GET': return self.respond(200,{'items':filtered(visible_items(user,access_log=True),query)})
             if path=='/api/items' and method=='POST':
                 self.require(['admin','analyst','department']); return self.respond(201,ingest(body,user))
@@ -660,6 +740,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.edit_catalog('department',path,body,user,method)
             return self.respond(404,{'error':'Маршрут не найден'})
         except user_profile.ProfileError as exc: self.respond(exc.status,{'error':str(exc),'code':exc.code})
+        except residents.ResidentError as exc: self.respond(exc.status,{'error':str(exc),'code':exc.code})
         except AuthError: self.respond(401,{'error':'Требуется вход'})
         except PermissionError as exc: self.respond(403,{'error':str(exc)})
         except (ValueError,TypeError,KeyError,json.JSONDecodeError) as exc: self.respond(400,{'error':str(exc)[:300]})
@@ -667,8 +748,61 @@ class Handler(BaseHTTPRequestHandler):
             audit('system','request.error',type(exc).__name__)
             self.respond(500,{'error':'Ошибка обработки запроса. Проверьте настройки и журналы.'})
 
+    def client_network(self):
+        # Behind the HTTPS reverse proxy every request comes from 127.0.0.1; trust its header only when configured.
+        if os.environ.get('TRUST_PROXY','false').lower()=='true':
+            forwarded=self.headers.get('X-Forwarded-For','').split(',')[-1].strip() or self.headers.get('X-Real-IP','').strip()
+            if forwarded: return forwarded
+        return self.client_address[0]
+    def strict_origin(self):
+        origin=self.headers.get('Origin')
+        expected=os.environ.get('PUBLIC_ORIGIN') or 'http://'+self.headers.get('Host','')
+        if not origin or origin.rstrip('/')!=expected.rstrip('/'): raise residents.ResidentError(403,'ORIGIN_FORBIDDEN','Недопустимый Origin')
+    def resident_public(self,path,method):
+        operation='telegram-link' if path=='/api/resident/telegram-link' else path.rsplit('/',1)[-1]
+        if operation=='telegram-link': bot.require_enabled(DEMO)
+        if method!='POST': raise residents.ResidentError(405,'METHOD_NOT_ALLOWED','Используйте POST')
+        self.strict_origin()
+        if urlparse(self.path).query: raise residents.ResidentError(400,'INVALID_REQUEST','Передавайте данные только в JSON-теле запроса')
+        residents.rate_limit(STORE,operation,self.client_network(),time.time())
+        body=residents.read_body(self.headers,self.rfile)
+        if operation=='submit':
+            status,payload,_=resident_submit(body,'web'); return self.respond(status,payload)
+        if operation=='track': return self.respond(200,residents.track(STORE,body))
+        request_id,code=residents.identity(body,True); residents.authenticated(STORE,request_id,code)
+        return self.respond(200,bot.link_resident(STORE,request_id,body.get('language'),DEMO))
+    def resident_admin(self,path,method,query):
+        user=self.user()
+        if not user: raise residents.ResidentError(401,'AUTH_REQUIRED','Требуется вход')
+        if user['role']!='admin': raise residents.ResidentError(403,'FORBIDDEN','Обращения жителей доступны только администратору')
+        if path=='/api/resident-admin':
+            if method!='GET': raise residents.ResidentError(405,'METHOD_NOT_ALLOWED','Используйте GET')
+            return self.respond(200,residents.admin_list(STORE,query))
+        ident=path[len('/api/resident-admin/'):]
+        if not residents.UUID.match(ident): raise residents.ResidentError(404,'NOT_FOUND','Обращение не найдено')
+        if method=='GET': return self.respond(200,{'request':residents.projection(residents.admin_get(STORE,ident),True)})
+        if method!='PATCH': raise residents.ResidentError(405,'METHOD_NOT_ALLOWED','Метод не поддерживается')
+        self.strict_origin()
+        saved,notify=residents.admin_patch(STORE,ident,residents.read_body(self.headers,self.rfile),lambda dep: bool(STORE.get('department',dep)))
+        # The audit entry holds only the ID, never the resident's text or receipt code.
+        audit(user,'resident.update',saved['id'])
+        sync_resident_item(saved,user)
+        if notify:
+            # A delivery problem must not turn a committed update into a failed save.
+            try: bot.notify(STORE,saved,DEMO)
+            except Exception: audit('system','telegram.notify_failed',saved['id'])
+        return self.respond(200,{'request':residents.projection(saved,True)})
+    def telegram_bot(self,method):
+        config=bot.require_enabled(DEMO)
+        if method!='POST': raise residents.ResidentError(405,'METHOD_NOT_ALLOWED','Используйте POST')
+        if urlparse(self.path).query: raise residents.ResidentError(400,'INVALID_REQUEST','Параметры URL не поддерживаются')
+        provided=self.headers.get('X-Telegram-Bot-Api-Secret-Token','')
+        if not hmac.compare_digest(provided,config['secret']): raise residents.ResidentError(403,'TELEGRAM_WEBHOOK_DENIED','Недопустимый webhook')
+        update=residents.read_body(self.headers,self.rfile,limit=32*1024)
+        result=bot.webhook(STORE,update,provided,{'submit':lambda body: resident_submit(body,'telegram'),'direct':telegram_direct},DEMO)
+        return self.respond(200,result)
     def login(self,body):
-        addr=self.client_address[0]; recent=[t for t in LOGIN_ATTEMPTS[addr] if t>time.time()-300]; LOGIN_ATTEMPTS[addr]=recent
+        addr=self.client_network(); recent=[t for t in LOGIN_ATTEMPTS[addr] if t>time.time()-300]; LOGIN_ATTEMPTS[addr]=recent
         if len(recent)>=10: return self.respond(429,{'error':'Слишком много попыток. Повторите через 5 минут.'})
         username=str(body.get('username','')); user=next((u for u in STORE.list('user') if u['username']==username),None)
         if not user or not user.get('enabled',True) or not check_password(str(body.get('password','')),user['password_hash']):

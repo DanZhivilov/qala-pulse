@@ -1,0 +1,167 @@
+{
+ "words": {
+  "welcome": [
+   "Qala Pulse — обращения команды проекта, не официальный канал акимата и не экстренная служба. Выберите язык.",
+   "Qala Pulse — жоба командасына өтініштер. Бұл әкімдіктің ресми арнасы немесе шұғыл көмек қызметі емес. Тілді таңдаңыз.",
+   "Qala Pulse receives requests for the project team. It is not an official government or emergency channel. Choose a language."
+  ],
+  "menu": [
+   "/new — новое обращение\n/my — мои обращения\n/status — статус и ответ\n/language — язык\n/cancel — отменить черновик\n/stop — отключить уведомления",
+   "/new — жаңа өтініш\n/my — менің өтініштерім\n/status — мәртебе және жауап\n/language — тіл\n/cancel — нобайды жою\n/stop — хабарламаларды өшіру",
+   "/new — new request\n/my — my requests\n/status — status and response\n/language — language\n/cancel — discard draft\n/stop — stop notifications"
+  ],
+  "consent": [
+   "Обращение и адрес сохранятся в общей базе проекта и будут доступны администратору. Telegram передаёт сообщения боту. Не отправляйте ИИН, документы, телефон или другие лишние персональные данные. Изменения статуса придут в этот чат. Продолжить?",
+   "Өтініш пен мекенжай жобаның ортақ базасында сақталып, әкімшіге қолжетімді болады. Telegram хабарламаларды ботқа береді. ЖСН, құжаттар, телефон немесе басқа артық жеке деректерді жібермеңіз. Мәртебе өзгерістері осы чатқа келеді. Жалғастыру керек пе?",
+   "Your request and address will be stored in the project database and available to its administrator. Telegram passes messages to the bot. Do not send identity numbers, documents, phone numbers or unnecessary personal data. Status updates will arrive in this chat. Continue?"
+  ],
+  "agree": [
+   "Согласен, продолжить",
+   "Келісемін, жалғастыру",
+   "Agree and continue"
+  ],
+  "cancel": [
+   "Отменить",
+   "Бас тарту",
+   "Cancel"
+  ],
+  "send": [
+   "Отправить",
+   "Жіберу",
+   "Submit"
+  ],
+  "address": [
+   "Введите адрес в Павлодаре (3–200 символов). Координаты не определяются автоматически.",
+   "Павлодардағы мекенжайды енгізіңіз (3–200 таңба). Координаттар автоматты түрде анықталмайды.",
+   "Enter an address in Pavlodar (3–200 characters). Coordinates are not determined automatically."
+  ],
+  "text": [
+   "Опишите проблему (10–4000 символов). Сейчас поддерживается только текст.",
+   "Мәселені сипаттаңыз (10–4000 таңба). Қазір тек мәтін қолданылады.",
+   "Describe the issue (10–4000 characters). Only text is supported at present."
+  ],
+  "review": [
+   "Проверьте обращение перед отправкой:",
+   "Жібермес бұрын өтінішті тексеріңіз:",
+   "Review your request before submitting:"
+  ],
+  "created": [
+   "Обращение сохранено. Его увидит администратор проекта. Статус и ответ доступны через /my.",
+   "Өтініш сақталды. Оны жоба әкімшісі көреді. Мәртебе мен жауап /my арқылы қолжетімді.",
+   "Your request was saved for the project administrator. Use /my to check its status and response."
+  ],
+  "cancelled": [
+   "Черновик отменён. Сохранённые обращения не удалены.",
+   "Нобай жойылды. Сақталған өтініштер өшірілген жоқ.",
+   "Draft cancelled. Saved requests have not been deleted."
+  ],
+  "expired": [
+   "Кнопка или черновик устарели. Начните заново: /new или /my.",
+   "Батырманың немесе нобайдың мерзімі өтті. /new немесе /my арқылы қайта бастаңыз.",
+   "This button or draft has expired. Start again with /new or /my."
+  ],
+  "bind": [
+   "Подключить уведомления по этому обращению к данному приватному чату? После подтверждения здесь будут доступны статус и публичный ответ. Продолжайте только если это ваше обращение.",
+   "Осы өтініштің хабарламаларын осы жеке чатқа қосу керек пе? Растағаннан кейін мәртебе мен ашық жауап осында қолжетімді болады. Бұл сіздің өтінішіңіз болса ғана жалғастырыңыз.",
+   "Connect this request to this private chat? After confirmation, its status and public response will be accessible here. Continue only if this is your request."
+  ],
+  "confirmBind": [
+   "Подтвердить привязку",
+   "Байланыстыруды растау",
+   "Confirm connection"
+  ],
+  "bound": [
+   "Уведомления подключены. Посмотреть обращение: /my.",
+   "Хабарламалар қосылды. Өтінішті қарау: /my.",
+   "Notifications connected. View your request with /my."
+  ],
+  "invalidLink": [
+   "Ссылка недействительна или уже использована. Создайте новую на сайте после проверки номера и кода.",
+   "Сілтеме жарамсыз немесе пайдаланылған. Сайтта нөмір мен кодты тексергеннен кейін жаңасын жасаңыз.",
+   "This link is invalid or has already been used. Create a new link on the website after checking your number and code."
+  ],
+  "empty": [
+   "Связанных обращений пока нет. Создать: /new. Обращение с сайта подключается по номеру и коду в онлайн-приёмной.",
+   "Әзірге байланыстырылған өтініштер жоқ. Құру: /new. Сайттағы өтінішті онлайн қабылдау бөлімінде нөмір мен код арқылы қосуға болады.",
+   "No linked requests yet. Create one with /new. Website requests can be linked using their number and code in the resident portal."
+  ],
+  "my": [
+   "Ваши последние обращения:",
+   "Соңғы өтініштеріңіз:",
+   "Your recent requests:"
+  ],
+  "stopped": [
+   "Уведомления отключены, подписки, ссылки и черновик удалены. Обращения не удалены. Созданные в боте обращения останутся доступны через /start и /my; для этого сохраняется хеш владения, без номера телефона. Уведомления по старым обращениям сами не включатся.",
+   "Хабарламалар өшірілді, жазылымдар, сілтемелер мен нобай жойылды. Өтініштер өшірілген жоқ. Ботта жасалған өтініштер /start және /my арқылы қолжетімді болады; бұл үшін телефон нөмірінсіз иелік хеші сақталады. Ескі өтініштердің хабарламалары өздігінен қосылмайды.",
+   "Notifications stopped; subscriptions, links and drafts removed. Requests have not been deleted. Bot-created requests remain accessible via /start and /my using a stored ownership hash, without a phone number. Old notifications will not restart automatically."
+  ],
+  "unavailable": [
+   "Обращение недоступно в этом чате.",
+   "Өтініш бұл чатта қолжетімсіз.",
+   "This request is not available in this chat."
+  ],
+  "response": [
+   "Ответ команды:",
+   "Команданың жауабы:",
+   "Team response:"
+  ],
+  "none": [
+   "Ответ ещё не опубликован.",
+   "Жауап әлі жарияланған жоқ.",
+   "No response has been published yet."
+  ],
+  "subscribe": [
+   "Включить уведомления",
+   "Хабарламаларды қосу",
+   "Enable notifications"
+  ],
+  "changed": [
+   "Обновление обращения. Статус и ответ: /my.",
+   "Өтініш жаңартылды. Мәртебе мен жауап: /my.",
+   "Request updated. Use /my for its status and response."
+  ],
+  "full": [
+   "Приём временно приостановлен: достигнут лимит базы. Черновик сохранён.",
+   "База шегіне жетті: қабылдау уақытша тоқтатылды. Нобай сақталды.",
+   "Submissions are temporarily paused: database capacity reached. Your draft is retained."
+  ],
+  "rate": [
+   "Слишком много действий. Повторите через минуту.",
+   "Әрекеттер тым көп. Бір минуттан кейін қайталаңыз.",
+   "Too many actions. Try again in a minute."
+  ],
+  "direct": [
+   "Сообщение получено и передано на рассмотрение. Чтобы получить номер обращения и следить за статусом, используйте /new.",
+   "Хабарлама қабылданып, қарауға жіберілді. Өтініш нөмірін алу және мәртебесін бақылау үшін /new пәрменін пайдаланыңыз.",
+   "Message received and passed on for review. To get a request number and track its status, use /new."
+  ]
+ },
+ "status": {
+  "new": [
+   "Принято",
+   "Қабылданды",
+   "Received"
+  ],
+  "assigned": [
+   "Назначено",
+   "Тағайындалды",
+   "Assigned"
+  ],
+  "in_progress": [
+   "В работе",
+   "Орындалуда",
+   "In progress"
+  ],
+  "resolved": [
+   "Выполнено",
+   "Орындалды",
+   "Resolved"
+  ],
+  "closed": [
+   "Закрыто",
+   "Жабылды",
+   "Closed"
+  ]
+ },
+ "_source": "Extracted from cloud/telegram.mjs (words, statusWords); key direct added for Direct acknowledgements."
+}
