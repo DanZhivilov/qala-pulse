@@ -37,6 +37,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Interface translations and workflow tests
         run: |
+          node tests/test_lifecycle_ui.js
           node tests/test_i18n.js
           node tests/test_admin_guides.js
           node tests/test_admin_residents.js

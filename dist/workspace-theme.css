@@ -289,3 +289,13 @@ body.dark{--ws-frame:#557a8c;--ws-shadow:4px 4px 0 #020f19;--ws-small-shadow:2px
  .page-heading h1,.page-heading .subtitle,.department-overview h2,.department-overview p,.department-summary strong,.department-summary small,.department-summary span,.overview-focus .panel-head h2,.overview-focus .panel-head p,.map-panel-heading h2,.map-panel-heading h3,.map-panel-heading p{color:#0b2b3d!important}
  .data-table th{background:#e9f1f5!important;color:#0b2b3d!important}.login-brand{min-height:0}.sidebar,.topbar{display:none!important}
 }
+
+/* Request lifecycle: next-step block in the card and the task board above the feed. */
+.next-step{border:1px solid var(--line);background:var(--accent-soft);border-radius:14px;padding:18px 20px;margin:20px 0;display:flex;flex-direction:column;gap:12px}
+.next-step h3{margin:0}.next-step p{margin:0;color:var(--ink);line-height:1.6}.next-step .form-grid{margin:0}.next-step .btn{align-self:flex-start}
+.work-board{margin:0 0 18px;display:flex;flex-direction:column;gap:12px}.work-board h2{font-size:16px;margin:0}
+.work-board-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.work-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.work-card strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.work-card span{font-weight:600}.work-card small{color:var(--muted);font-size:11px}
+.work-card:hover,.work-card:focus-visible{border-color:var(--accent)}.work-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.work-board>.btn{align-self:flex-start}

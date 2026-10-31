@@ -189,6 +189,27 @@ class ResidentTests(unittest.TestCase):
         self.assertEqual(item['status'], 'resolved')
         self.assertTrue(any(log['action'] == 'resident.update' and log['target'] == request_id for log in self.admin.call('/api/logs')[1]['logs']))
 
+    def test_04b_feed_card_work_reaches_the_resident(self):
+        request_id, code, _ = self.submit('В доме по улице Сатпаева холодные батареи, отопление не работает.', 'ул. Сатпаева, 7')
+        item = next(i for i in self.admin.call('/api/bootstrap')[1]['items'] if i.get('resident_request_id') == request_id)
+        status, saved = self.admin.call('/api/items/' + item['id'], 'PATCH', {'assignee_id': 'department'})
+        self.assertEqual(status, 200, saved); self.assertEqual(saved['item']['status'], 'assigned')
+        track = lambda: self.public.call('/api/resident/track', 'POST', {'request_id': request_id, 'access_code': code})[1]['request']
+        self.assertEqual((track()['status'], track()['department_id']), ('assigned', 'utilities'))
+        self.assertEqual(self.admin.call('/api/items/' + item['id'] + '/comments', 'POST', {'text': 'Внутренняя заметка: бригада 3'})[0], 201)
+        status, saved = self.admin.call('/api/items/' + item['id'], 'PATCH', {'status': 'in_progress', 'resolution_summary': 'Бригада выехала, отопление проверяют.'})
+        self.assertEqual(status, 200, saved)
+        tracked = track()
+        self.assertEqual((tracked['status'], tracked['public_response']), ('in_progress', 'Бригада выехала, отопление проверяют.'))
+        self.assertNotIn('бригада 3', json.dumps(tracked, ensure_ascii=False))
+        other_id, other_code, _ = self.submit('На остановке у дома сломана скамейка, сидеть невозможно.', 'ул. Торайгырова, 60')
+        other = next(i for i in self.admin.call('/api/bootstrap')[1]['items'] if i.get('resident_request_id') == other_id)
+        for status_name in ('assigned', 'in_progress'):
+            self.assertEqual(self.admin.call('/api/items/' + other['id'], 'PATCH', {'status': status_name})[0], 200)
+        status, refused = self.admin.call('/api/items/' + other['id'], 'PATCH', {'status': 'resolved'})
+        self.assertEqual(status, 400); self.assertIn('Результат решения', refused['error'])
+        self.assertEqual(self.public.call('/api/resident/track', 'POST', {'request_id': other_id, 'access_code': other_code})[1]['request']['status'], 'in_progress')
+
     def test_05_bot_intake_flow_and_status_notice(self):
         self.assertTrue(json.loads(self.raw('/api/telegram/status')[1])['enabled'])
         self.assertEqual(self.webhook('/start', secret='x' * 40)[0], 403)

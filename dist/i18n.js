@@ -539,6 +539,42 @@ Direct не используется в цитатах и текстовых с�
 Закрыть|Жабу|Close
 Карточка обращения|Өтініш карточкасы|Request details
 Нужна проверка|Тексеру қажет|Review needed
+Следующий шаг|Келесі қадам|Next step
+Проверьте подразделение и передайте обращение. Исполнителя можно выбрать сразу или оставить выбор подразделению.|Бөлімді тексеріп, өтінішті жіберіңіз. Орындаушыны бірден таңдауға немесе бөлімге қалдыруға болады.|Check the department and hand the request over. Choose an assignee now or leave it to the department.
+Передать в подразделение|Бөлімге жіберу|Hand over to department
+Обращение относится к вашему подразделению и ещё не распределено.|Өтініш сіздің бөліміңізге қатысты және әлі бөлінбеген.|This request belongs to your department and has not been distributed yet.
+Принять в подразделение|Бөлімге қабылдау|Accept into department
+Новая задача вашего подразделения.|Бөліміңіздің жаңа тапсырмасы.|A new task for your department.
+Передано в подразделение. Ожидает, пока сотрудник возьмёт в работу.|Бөлімге жіберілді. Қызметкердің жұмысқа алуын күтуде.|Handed over to the department. Waiting for a staff member to start work.
+Взять в работу|Жұмысқа алу|Start work
+Результат решения — его увидит житель|Шешім нәтижесі — оны тұрғын көреді|Resolution — the resident will see it
+Отметить решённым|Шешілді деп белгілеу|Mark as resolved
+Подразделение отметило обращение решённым. Проверьте результат и закройте обращение.|Бөлім өтінішті шешілді деп белгіледі. Нәтижені тексеріп, өтінішті жабыңыз.|The department marked the request as resolved. Check the result and close the request.
+Закрыть обращение|Өтінішті жабу|Close request
+Вернуть в работу|Жұмысқа қайтару|Return to work
+Решено. Ожидает проверки и закрытия администратором.|Шешілді. Әкімшінің тексеруі мен жабуын күтуде.|Resolved. Waiting for the administrator to check and close it.
+Обращение закрыто.|Өтініш жабылды.|The request is closed.
+Принято в подразделение|Бөлімге қабылданды|Accepted into the department
+Взято в работу|Жұмысқа алынды|Work started
+Отмечено решённым|Шешілді деп белгіленді|Marked as resolved
+Обращение закрыто|Өтініш жабылды|Request closed
+Возвращено в работу|Жұмысқа қайтарылды|Returned to work
+Опишите результат решения: его увидит житель|Шешім нәтижесін сипаттаңыз: оны тұрғын көреді|Describe the resolution: the resident will see it
+Задачи подразделения|Бөлім тапсырмалары|Department tasks
+Распределение обращений|Өтініштерді бөлу|Request distribution
+Переданы нам|Бізге жіберілді|Handed to us
+Новые задачи подразделения|Бөлімнің жаңа тапсырмалары|New department tasks
+Выполняются сейчас|Қазір орындалуда|Being worked on now
+Ждут закрытия|Жабуды күтуде|Awaiting closure
+Решены, проверяет администратор|Шешілді, әкімші тексереді|Resolved, the administrator is checking
+Распределить|Бөлу|To distribute
+Новые, ещё не переданы|Жаңа, әлі жіберілмеген|New, not yet handed over
+Переданы|Жіберілді|Handed over
+Ждут, пока возьмут в работу|Жұмысқа алуды күтуде|Waiting to be started
+Выполняются подразделениями|Бөлімдер орындауда|Being handled by departments
+Решены, проверьте и закройте|Шешілді, тексеріп жабыңыз|Resolved, check and close
+Показать все статусы|Барлық мәртебелерді көрсету|Show all statuses
+Заполните «Результат решения»: житель увидит его как ответ на своё обращение|«Шешім нәтижесін» толтырыңыз: тұрғын оны өз өтінішіне жауап ретінде көреді|Fill in the resolution: the resident will see it as the answer to their request
 Приватное обращение Direct. Персональные данные скрыты. Доступ ограничен вашей ролью и записывается в журнал.|Жеке Direct өтініші. Дербес деректер жасырылған. Қолжетімділік рөліңізбен шектеледі және журналға жазылады.|Private Direct request. Personal data is hidden. Access is limited by your role and logged.
 Источник и дата|Дереккөз және күн|Source and date
 Район и объект|Аудан және нысан|District and location
@@ -617,6 +653,10 @@ URL источника|Дереккөз URL мекенжайы|Source URL
 Ваш профиль|Сіздің профиліңіз|Your profile
 Доступ в рамках назначенной роли|Тағайындалған рөл аясындағы қолжетімділік|Access within the assigned role
 Выйти|Шығу|Sign out
+Выйти и сменить пользователя|Шығу және пайдаланушыны ауыстыру|Sign out and switch user
+Изменение роли, пароля или отключение завершает действующие серверные сессии пользователя.|Рөлді, құпиясөзді өзгерту немесе өшіру пайдаланушының ағымдағы сервер сессияларын аяқтайды.|Changing the role or password, or disabling the account, ends the user's active server sessions.
+Новый пароль|Жаңа құпиясөз|New password
+Оставьте пустым, чтобы не менять|Өзгертпеу үшін бос қалдырыңыз|Leave empty to keep the current one
 Демонстрация ролей|Рөлдер демонстрациясы|Role demonstration
 Переключение имитирует ограничения интерфейса. Реальная аутентификация и проверка доступа работают в серверной версии.|Ауыстыру интерфейс шектеулерін еліктейді. Нақты аутентификация мен қолжетімділікті тексеру серверлік нұсқада жұмыс істейді.|Switching simulates interface restrictions. Real authentication and access checks run in the server version.
 Подразделение сотрудника|Қызметкердің бөлімі|Staff department
@@ -643,6 +683,7 @@ URL источника|Дереккөз URL мекенжайы|Source URL
 Обращения, городские проблемы и работа подразделений — в одной панели.|Өтініштер, қала мәселелері және бөлімдер жұмысы бір панельде.|Requests, city issues and department operations in one dashboard.
 Система поддержки решений акимата|Әкімдіктің шешім қабылдауын қолдау жүйесі|Decision support for the city administration
 Роли: admin, analyst, department, viewer.|Рөлдер: admin, analyst, department, viewer.|Roles: admin, analyst, department, viewer.
+Сотрудник подразделения: логин — код подразделения, например improvement.|Бөлім қызметкері: логин — бөлім коды, мысалы improvement.|Department staff: the login is the department code, for example improvement.
 Демо-доступ действует только при включённом DEMO_MODE.|Демо-қолжетімділік DEMO_MODE қосылғанда ғана жұмыс істейді.|Demo access is available only when DEMO_MODE is enabled.
 Подготавливаем городскую панель…|Қала панелін дайындап жатырмыз…|Preparing the city dashboard…
 Не удалось открыть панель|Панельді ашу мүмкін болмады|Unable to open the dashboard

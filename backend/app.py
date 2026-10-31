@@ -144,6 +144,7 @@ def initialise():
         dept='utilities' if 'utilities' in dep_ids else next(iter(dep_ids),'')
         for username,role in ([('admin','admin'),('analyst','analyst'),('department','department'),('viewer','viewer')] if DEMO else [('admin','admin')]):
             STORE.put('user',{'id':username,'username':username,'name':{'admin':'Администратор','analyst':'Аналитик','department':'Сотрудник подразделения','viewer':'Наблюдатель'}[username],'role':role,'department_id':dept if role=='department' else None,'password_hash':password_hash('demo-2026' if DEMO else os.environ['ADMIN_PASSWORD'])})
+    if DEMO: ensure_demo_staff()
     audit('system','server.start','demo' if DEMO else 'configured')
 
 def ingest(row,user,source_override=None,recompute=True):
@@ -204,6 +205,13 @@ def ensure_catalog_sources():
                                 'last_collected':None,'last_error':'','data_scope':'public_news','description':'Открытые публикации СМИ и ведомства; не обращения жителей.'})
     intake_source()
 
+def ensure_demo_staff():
+    """Demo only: one staff account per department (login = department code) to walk the full lifecycle."""
+    taken={u['username'] for u in STORE.list('user')}
+    for dep in STORE.list('department'):
+        if dep['id'] in taken: continue
+        STORE.put('user',{'id':'staff-'+dep['id'],'username':dep['id'],'name':'Сотрудник · '+dep['name'],'role':'department','department_id':dep['id'],'enabled':True,'password_hash':password_hash('demo-2026')})
+
 def intake_source():
     source=STORE.get('source',INTAKE_SOURCE['id'])
     if not source:
@@ -237,6 +245,28 @@ def sync_resident_item(record,user):
     if record['status'] in ('resolved','closed') and not item.get('resolved_at'): changes['resolved_at']=now()
     workflow.apply_changes(item,changes,user,now(),'resident.status')
     STORE.update_item(item)
+
+def sync_item_to_resident(item,user):
+    """Mirror staff work from the feed card to the resident's receipt; internal comments stay internal."""
+    for _ in range(2):
+        record=STORE.resident_get(item['resident_request_id'])
+        if not record: return
+        patch={}
+        if item.get('status') in residents.STATUSES and item['status']!=record['status']: patch['status']=item['status']
+        if item.get('department_id') and item['department_id']!=record.get('department_id'): patch['department_id']=item['department_id']
+        summary=str(item.get('resolution_summary') or '').strip()[:3000]
+        if summary and summary!=record.get('public_response'): patch['public_response']=summary
+        if not patch: return
+        at=now(); revision=record['_revision']; record.update(patch,updated_at=at)
+        for status,stamp in (('assigned','assigned_at'),('resolved','resolved_at'),('closed','closed_at')):
+            if residents.STATUSES.index(record['status'])>=residents.STATUSES.index(status) and not record.get(stamp): record[stamp]=at
+        if STORE.resident_update(record,revision): break
+    else:
+        audit('system','resident.sync_conflict',item['resident_request_id']); return
+    audit(user,'resident.update',record['id'])
+    if 'status' in patch or 'public_response' in patch:
+        try: bot.notify(STORE,STORE.resident_get(record['id']),DEMO)
+        except Exception: audit('system','telegram.notify_failed',record['id'])
 
 def update_priorities():
     with MUTATION_LOCK:
@@ -855,8 +885,16 @@ class Handler(BaseHTTPRequestHandler):
             if new<3: changes['resolved_at']=None
         changes.update(workflow.validate_changes({**item,**changes},body,user,STORE.list('user'),mask_pii))
         if not changes: raise ValueError('Нет поддерживаемых изменений')
+        # A resident sees the status on their receipt; never finish it without an answer (same rule as the resident queue).
+        if item.get('resident_request_id') and changes.get('status') in ('resolved','closed') and not str(changes.get('resolution_summary',item.get('resolution_summary')) or '').strip():
+            raise ValueError('Заполните «Результат решения»: житель увидит его как ответ на своё обращение')
+        # Naming an executor for a new request is the hand-over to the department (TZ 3.4.4).
+        if changes.get('assignee_id') and 'status' not in body and item.get('status','new')=='new':
+            changes['status']='assigned'
+            if not item.get('assigned_at'): changes['assigned_at']=now()
         workflow.apply_changes(item,changes,user,now())
         with MUTATION_LOCK: STORE.update_item(item)
+        if item.get('resident_request_id'): sync_item_to_resident(item,user)
         if 'department_id' in changes or 'sentiment' in changes:
             # No private text is retained in training corrections.
             if not item.get('is_private'): STORE.put('correction',{'id':item['id'],'text':item['text'],'department_id':item['department_id'],'sentiment':item['sentiment']})
@@ -965,9 +1003,14 @@ class Handler(BaseHTTPRequestHandler):
                 other_admins=[u for u in STORE.list('user') if u['id']!=ident and u['role']=='admin' and u.get('enabled',True)]
                 if not other_admins: raise ValueError('Нельзя отключить или понизить роль последнего администратора')
             updated['name']=str(updated.get('name') or updated['username'])[:100]
+            reset='password' in body
+            if reset:
+                # An administrator sets a new password when a staff member forgets theirs; open sessions end.
+                if not isinstance(body['password'],str) or len(body['password'])<12: raise ValueError('Пароль должен содержать не менее 12 символов')
+                updated['password_hash']=password_hash(body['password'])
             STORE.put('user',updated)
-            if any(updated.get(k)!=target.get(k) for k in ('role','department_id','enabled')): STORE.delete_user_sessions(ident)
-            audit(user,'user.update',ident)
+            if reset or any(updated.get(k)!=target.get(k) for k in ('role','department_id','enabled')): STORE.delete_user_sessions(ident)
+            audit(user,'user.password_reset' if reset else 'user.update',ident)
             return self.respond(200,{'user':public_user(updated)})
 
     def edit_settings(self,body,user):
