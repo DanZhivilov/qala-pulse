@@ -5,7 +5,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../dist',name),'utf8');
 const source=read('profile.js'),plain=value=>JSON.parse(JSON.stringify(value));
 const jpeg='data:image/jpeg;base64,'+Buffer.from([255,216,255,217]).toString('base64');
 const base={display_name:'Test profile',phone:'',avatar_data_url:'',_revision:0};
-const context=vm.createContext({AbortController,setTimeout,clearTimeout,console});vm.runInContext(source,context);const P=context.QalaProfile;
+const context=vm.createContext({AbortController,setTimeout,clearTimeout,console,btoa});vm.runInContext(source,context);const P=context.QalaProfile;
 const tests=[];const check=(name,run)=>tests.push({name,run});
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return{promise,resolve,reject}};
 const storage=()=>{const map=new Map();return{map,getItem:key=>map.get(key)||null,setItem:(key,value)=>map.set(key,value)}};
@@ -52,14 +52,14 @@ check('File admission checks actual raster signatures, not just MIME names',asyn
  assert.equal(P.fileType(new Uint8Array(Buffer.from('RIFF0000WEBP'))),'image/webp');
  for(const file of [{type:'image/svg+xml',size:100},{type:'image/png',size:P.MAX_FILE+1},{type:'image/png',size:0},{type:'image/png',size:20,slice:()=>({arrayBuffer:async()=>Buffer.from('<svg>evil</svg>')})}])await assert.rejects(P.thumbnail(file),/JPEG, PNG/);
 });
-check('Photo conversion crops to 160px JPEG and revokes the source blob',async()=>{
+check('Photo conversion crops to 160px JPEG from a CSP-safe data URL',async()=>{
  const calls=[],revoked=[];class ImageMock{naturalWidth=800;naturalHeight=400;set src(value){calls.push(['image',value]);this.onload()}}
  const canvas={width:0,height:0,getContext:()=>({fillRect:(...args)=>calls.push(['background',...args]),drawImage:(...args)=>calls.push(['draw',...args.slice(1)])}),toDataURL:(mime,quality)=>{calls.push(['encode',mime,quality]);return jpeg}};
  const env={Image:ImageMock,URL:{createObjectURL:()=> 'blob:private-upload',revokeObjectURL:url=>revoked.push(url)},document:{createElement:tag=>{assert.equal(tag,'canvas');return canvas}}};
  const file={type:'image/jpeg',size:100,slice:()=>({arrayBuffer:async()=>new Uint8Array([255,216,255]).buffer})};
  const output=await P.thumbnail(file,env);assert.equal(output,jpeg);assert.equal(canvas.width,160);assert.equal(canvas.height,160);
- assert.deepEqual(calls.find(call=>call[0]==='draw'),['draw',200,0,400,400,0,0,160,160]);assert.equal(calls.find(call=>call[0]==='encode')[1],'image/jpeg');assert.deepEqual(revoked,['blob:private-upload']);
- class FailedImage{set src(value){this.onerror()}}await assert.rejects(P.thumbnail(file,{...env,Image:FailedImage}),/прочитать/);assert.equal(revoked.length,2);
+ assert.deepEqual(calls.find(call=>call[0]==='draw'),['draw',200,0,400,400,0,0,160,160]);assert.equal(calls.find(call=>call[0]==='encode')[1],'image/jpeg');assert.ok(calls.find(call=>call[0]==='image')[1].startsWith('data:image/jpeg;base64,'),'no blob: URL, which the CSP blocks');assert.deepEqual(revoked,[]);
+ class FailedImage{set src(value){this.onerror()}}await assert.rejects(P.thumbnail(file,{...env,Image:FailedImage}),/прочитать/);
 });
 check('API uses same-origin credentials, no caching and a strict self endpoint',async()=>{
  const calls=[];const result=await P.api('PATCH',{...base,_revision:2,_owner_id:'user-a'},async(url,options)=>{calls.push({url,options});return{ok:true,status:200,json:async()=>({profile:{...base,_revision:3,_owner_id:'user-a'}})}},'user-a');

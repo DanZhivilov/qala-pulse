@@ -668,7 +668,7 @@ URL источника|Дереккөз URL мекенжайы|Source URL
 Работает|Жұмыс істейді|Active
 Включить ИИ-анализ|ЖИ-талдауды қосу|Enable AI analysis
 Новые обращения уточняются в фоне.|Жаңа өтініштер фондық режимде нақтыланады.|New requests are refined in the background.
-Задайте GEMINI_API_KEY на сервере, затем включите.|Серверде GEMINI_API_KEY орнатып, содан кейін қосыңыз.|Set GEMINI_API_KEY on the server, then enable.
+Задайте ключ ИИ на сервере (GEMINI_API_KEY или ANTHROPIC_API_KEY с AI_PROVIDER=claude), затем включите.|Серверде ЖИ кілтін орнатыңыз (GEMINI_API_KEY немесе AI_PROVIDER=claude бар ANTHROPIC_API_KEY), содан кейін қосыңыз.|Set an AI key on the server (GEMINI_API_KEY, or ANTHROPIC_API_KEY with AI_PROVIDER=claude), then enable.
 Лимит анализов в сутки|Тәулігіне талдау лимиті|Analyses per day
 После лимита до конца суток работает локальный анализ.|Лимиттен кейін тәулік соңына дейін жергілікті талдау жұмыс істейді.|After the limit, local analysis is used until the end of the day.
 Анализировать приватные обращения (персональные данные скрываются)|Жеке өтініштерді талдау (дербес деректер жасырылады)|Analyse private requests (personal data is hidden)

@@ -18,7 +18,8 @@
     if(!file||file.size<1||file.size>MAX_FILE||!['image/jpeg','image/png','image/webp'].includes(file.type))throw failure(messages.image);
     let header;try{header=new Uint8Array(await file.slice(0,16).arrayBuffer())}catch{throw failure(messages.decode)}
     if(fileType(header)!==file.type)throw failure(messages.image);
-    const url=environment.URL.createObjectURL(file);
+    // A data: URL, not blob:, so the page's CSP (img-src 'self' data:) needs no exception.
+    let url;try{const bytes=new Uint8Array(await file.slice(0,file.size).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));url='data:'+file.type+';base64,'+btoa(binary)}catch{throw failure(messages.decode)}
     try{
       const picture=await new Promise((resolve,reject)=>{const image=new environment.Image();image.onload=()=>resolve(image);image.onerror=()=>reject(failure(messages.decode));image.src=url;});
       const width=picture.naturalWidth,height=picture.naturalHeight;
@@ -29,7 +30,7 @@
       const crop=Math.min(width,height);context.drawImage(picture,(width-crop)/2,(height-crop)/2,crop,crop,0,0,THUMBNAIL,THUMBNAIL);
       for(const quality of [.88,.76,.62,.48]){const result=canvas.toDataURL('image/jpeg',quality);if(safeAvatar(result)&&result.startsWith('data:image/jpeg;'))return result;}
       throw failure(messages.large);
-    }catch(error){throw knownErrors.has(error.message)?error:failure(messages.decode)}finally{environment.URL.revokeObjectURL(url)}
+    }catch(error){throw knownErrors.has(error.message)?error:failure(messages.decode)}finally{url=''}
   }
   async function api(method='GET',values,fetcher=globalThis.fetch,expectedOwner){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
