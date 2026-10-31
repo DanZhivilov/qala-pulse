@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
+import residents
 from residents import ResidentError, UUID
 
 HOUR, DAY = 3600, 86400
@@ -200,7 +201,9 @@ def notify(store, record, demo=False):
     with LOCK:
         binding = store.get('telegram_binding', record['id'])
         if binding:
-            text = record['request_number'] + '\n' + status_text(binding.get('language'), record['status']) + '\n' + t(binding.get('language'), 'changed')
+            lang = binding.get('language')
+            text = (t(lang, 'notice') + '\n📄 ' + record['request_number'] + '\n📌 ' + t(lang, 'lblStatus') + ': ' + status_text(lang, record['status'])
+                    + ('\n\n💬 ' + t(lang, 'response') + '\n' + record['public_response'][:1500] if record.get('public_response') else '') + '\n\n' + t(lang, 'changed'))
             enqueue(store, 'notice:' + record['id'] + ':' + str(record['_revision']), binding['chat_key'], binding['chat_id'], text, binding=binding)
     flush(store, demo)
 
@@ -246,6 +249,115 @@ def recent(store, key):
     return [r for r in store.resident_all() if r['id'] in ids][:10]
 
 
+# Bot category buttons (two per row); keys match residents.CATEGORIES.
+CATEGORY_KEYS = ['water', 'heating', 'electricity', 'elevator', 'waste', 'lighting', 'yard', 'roads',
+                 'education', 'health', 'ecology', 'safety', 'social', 'other']
+# First match wins: «светофор» must reach roads before «свет» reaches electricity, and «нет воды и света во дворе» is water.
+CATEGORY_HINTS = [('heating', ['отоплен', 'батаре', 'тепла', 'тепло', 'жылу']),
+                  ('water', ['воды', 'вода', 'водой', 'канализ', 'водоснаб', 'су жоқ', 'құбыр']),
+                  ('lighting', ['фонар', 'освещен', 'шамдар']),
+                  ('roads', ['светофор', 'дорог', 'яма', 'ямы', 'асфальт', 'автобус', 'маршрут', 'остановк', 'бағдаршам', 'жол']),
+                  ('electricity', ['света', 'свет ', 'электр', 'газ', 'жарық жоқ']),
+                  ('elevator', ['лифт', 'подъезд']),
+                  ('waste', ['мусор', 'контейнер', 'қоқыс']),
+                  ('safety', ['собак', 'бродяч', 'драк', 'иттер']),
+                  ('yard', ['двор', 'площадк', 'качел', 'тротуар', 'снег', 'аула']),
+                  ('education', ['школ', 'детсад', 'детский сад', 'мектеп', 'балабақша']),
+                  ('health', ['поликлиник', 'больниц', 'врач', 'скорая', 'скорой', 'емхана', 'дәрігер']),
+                  ('ecology', ['дым', 'выброс', 'свалк', 'шум', 'воздух', 'түтін']),
+                  ('social', ['пособ', 'льгот', 'пенси', 'жәрдемақы'])]
+DEPARTMENT_CATEGORY = {'utilities': 'water', 'improvement': 'yard', 'transport': 'roads', 'education': 'education', 'health': 'health',
+                       'ecology': 'ecology', 'safety': 'safety', 'social': 'social'}
+_STREET_KIND = (r'(?:(?:ул|пр|пер|мкр|пл|б-р)\.\s*|(?:улица|ул|проспект|пр-т|переулок|микрорайон|мкр|бульвар|шоссе|проезд|тупик|площадь|көше)\s+)')
+_HOUSE = r'(?:д\.?\s*|дом\s*)?\d{1,4}(?:[а-яa-z](?![а-яa-z]))?(?:/\d{1,3})?(?!\d)'
+_NAME = r'[А-ЯЁӘІҢҒҮҰҚӨҺа-яёәіңғүұқөһA-Za-z][А-ЯЁӘІҢҒҮҰҚӨҺа-яёәіңғүұқөһA-Za-z-]+'
+_GENITIVE = r'[А-ЯЁ][а-яё-]+(?:ова|ева|ина|ына|ого|его|ая|ия|кого|ского|улы|ұлы)'
+ADDRESS_PATTERNS = [
+    re.compile(rf'(?<!\w){_STREET_KIND}{_NAME}(?:\s+{_NAME})?\s*,?\s*{_HOUSE}', re.I),
+    re.compile(rf'(?<!\w)(?:набережная|наб\.)(?:\s+[А-ЯЁ][а-яё-]+)?\s*,?\s*{_HOUSE}', re.I),
+    re.compile(rf'(?<!\w){_NAME}\s+(?:көшесі|даңғылы)\s*,?\s*{_HOUSE}', re.I),
+    # «у дома 40 по Ломова»
+    re.compile(rf'(?<!\w)дом[а-я]*\s+№?\s*\d{{1,4}}[а-я]?(?:/\d{{1,3}})?\s+по\s+(?:ул\.?\s*|улице\s+)?{_GENITIVE}'),
+    # A capitalised street name in the genitive (Торайгырова 64, Абая 5, Естая 99/1).
+    re.compile(rf'(?<![\w.]){_GENITIVE}\s*,?\s*{_HOUSE}'),
+    # The format the bot asks for: «<street> <house>, <problem>» in any language (Сәтбаев 12, Satpayev 12).
+    re.compile(r'^\s*[^\W\d][^,\n\d]{1,50}\s\d{1,4}(?:[^\W\d_](?![^\W\d_]))?(?:/\d{1,3})?(?=\s*,)'),
+]
+
+
+def find_address(text):
+    """An explicit street address in free text, or ''. Never guesses; the resident confirms it on the review step."""
+    for pattern in ADDRESS_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            return match.group(0).strip(' ,.')
+    return ''
+
+
+def guess_category(text, department=None):
+    value = ' ' + text.lower().replace('ё', 'е') + ' '
+    for key, markers in CATEGORY_HINTS:
+        if any(m in value for m in markers):
+            return key
+    return DEPARTMENT_CATEGORY.get(department)
+
+
+def main_menu(lang):
+    """Persistent reply keyboard under the input field."""
+    return {'keyboard': [[{'text': t(lang, 'btnNew')}, {'text': t(lang, 'btnMy')}], [{'text': t(lang, 'btnLang')}, {'text': t(lang, 'btnHelp')}]],
+            'resize_keyboard': True, 'is_persistent': True}
+
+
+MENU_BUTTONS = {'btnNew': '/new', 'btnMy': '/my', 'btnLang': '/language', 'btnHelp': '/help'}
+
+
+def menu_command(text):
+    return next((command for key, command in MENU_BUTTONS.items() if any(text == WORDS[key][i] for i in range(len(LANGS)))), '')
+
+
+def category_keyboard(lang, nonce, guess=None, back=None):
+    keys = ([guess] if guess else []) + [k for k in CATEGORY_KEYS if k != guess]
+    rows = [[button(t(lang, 'cat_' + k), 'cat:' + nonce + ':' + k) for k in keys[i:i + 2]] for i in range(0, len(keys), 2)]
+    return keyboard(rows + [[button(t(lang, 'back'), back)] if back else [], [button(t(lang, 'cancel'), 'cancel')]])
+
+
+DONT_KNOW = re.compile(r'не знаю|не помню|без адреса|нет адреса|білмеймін|есімде жоқ|don.?t know|not sure|unknown', re.I)
+NO_ADDRESS = 'Не указан'
+
+
+def tidy_address(raw):
+    """«Ломова, 45» → «ул. Ломова, 45»; «дома 40 по Ломова» → «ул. Ломова, 40». Only reformats what the resident wrote."""
+    reverse = re.fullmatch(r'дом[а-я]*\s+№?\s*(\S+)\s+по\s+(?:ул\.?\s*|улице\s+)?(.+)', raw, re.I)
+    if reverse:
+        return 'ул. ' + reverse.group(2) + ', ' + reverse.group(1)
+    plain = re.fullmatch(r'([А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ-]+(?:\s[А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ-]+)?)\s*,?\s*((?:д\.?\s*|дом\s*)?\d.*)', raw)
+    return 'ул. ' + plain.group(1) + ', ' + plain.group(2) if plain else raw
+
+
+def looks_like_place(text):
+    """A landmark answer names a place (a number, «возле», a proper name); «там темно» is more description."""
+    return bool(re.search(r'\d|(?<=\s)[А-ЯЁӘІҢҒҮҰҚӨҺA-Z][а-яёәіңғүұқөһa-z]{2,}', text)
+                or re.search(r'возле|около|напротив|рядом|перекр|остановк|магазин|школ|детсад|поликлин|\bдом|улиц|\bул\b|мкр|район|парк|сквер|между|'
+                             r'набережн|проспект|площад|көше|жанында|қасында|маңында|аялдама|near|next to|street|opposite', text, re.I))
+
+
+def is_problem(text, local):
+    if local.get('kind') == 'thanks':
+        return False
+    return bool(guess_category(text, local.get('department_id')) or local.get('kind') in ('complaint', 'suggestion'))
+
+
+def request_card(lang, record):
+    lines = ['📄 ' + record['request_number'], '📌 ' + t(lang, 'lblStatus') + ': ' + status_text(lang, record['status'])]
+    lines.append('📝 ' + t(lang, 'lblProblem') + ': ' + residents.title(record['text'], record.get('category'), LANGS.index(lang)))
+    if record.get('category') in CATEGORY_KEYS:
+        lines.append('🏷 ' + t(lang, 'lblCategory') + ': ' + t(lang, 'cat_' + record['category']))
+    lines.append('📍 ' + t(lang, 'lblAddress') + ': ' + (t(lang, 'noAddress') if record['address'] == NO_ADDRESS else record['address']))
+    lines.append('💬 ' + t(lang, 'lblText') + ': ' + record['text'][:1500])
+    lines.append('\n' + t(lang, 'response') + '\n' + (record.get('public_response') or t(lang, 'none')))
+    return '\n'.join(lines)
+
+
 def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
     current = time.time()
     chat = store.get('telegram_chat', key)
@@ -261,7 +373,71 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
     bind = lambda request_id, **extra: store.put('telegram_binding', {'id': request_id, 'chat_key': key, 'chat_id': event['chat_id'], 'language': lang,
                                                                       'created_at': current, 'version': secrets.token_hex(8), **extra})
     text, action = event['text'], event['action'] or ''
-    command = text.split()[0].split('@')[0].lower() if text else ''
+    command = menu_command(text) or (text.split()[0].split('@')[0].lower() if text else '')
+    # Dialog memory: what the resident already told the bot survives between messages (30 minutes).
+    remembered = ('category', 'address', 'text', 'clarified', 'address_tries')
+    fields = {k: draft[k] for k in remembered if draft and draft.get(k) is not None} if draft and draft.get('stage') in ('category', 'description', 'clarify', 'address') else {}
+    cancel_row = [button(t(lang, 'cancel'), 'cancel')]
+
+    def stage(name):
+        nonce = secrets.token_hex(8)
+        save_draft(**fields, stage=name, nonce=nonce)
+        return nonce
+
+    def take_description(value):
+        """Add a message to the description and pick up an address and topic from it, without guessing."""
+        fields['text'] = (fields['text'] + '. ' + value) if fields.get('text') else value
+        if not fields.get('address'):
+            found = find_address(value)
+            if found:
+                fields['address'] = tidy_address(found)
+        if not fields.get('category'):
+            local = hooks['guess'](fields['text']) if hooks.get('guess') else {}
+            guess = guess_category(fields['text'], local.get('department_id'))
+            if guess:
+                fields['category'] = guess
+
+    def proceed():
+        """Ask only for what is still missing — problem, address, topic — then register the request."""
+        if not fields.get('text'):
+            nonce = stage('category')
+            return reply(t(lang, 'askProblem'), category_keyboard(lang, nonce))
+        local = hooks['guess'](fields['text']) if hooks.get('guess') else {}
+        if not (fields.get('category') or is_problem(fields['text'], local)) and fields.get('clarified', 0) < 2 or len(fields['text']) < 5:
+            fields['clarified'] = fields.get('clarified', 0) + 1
+            stage('clarify')
+            return reply(t(lang, 'clarify'), keyboard([cancel_row]))
+        if not fields.get('address'):
+            stage('address')
+            return reply(t(lang, 'askLandmark' if fields.get('address_tries') else 'askAddress'), keyboard([cancel_row]))
+        if not fields.get('category'):
+            nonce = stage('category')
+            return reply(t(lang, 'askCategory'), category_keyboard(lang, nonce))
+        submit()
+
+    def submit():
+        request_id = str(uuid.uuid4())
+        chat_rate(store, key, True)
+        if len(fields['text']) < 10:
+            # «Нет воды» is clear but shorter than the stored minimum: prefix the generated title.
+            fields['text'] = residents.title(fields['text'], fields['category']) + ': ' + fields['text']
+        try:
+            _, payload, _ = hooks['submit']({'request_id': request_id, 'access_code': access_code(config, request_id, key), 'text': fields['text'][:4000],
+                                             'address': fields['address'][:200], 'district': '', 'category': fields['category']}, event['chat_id'])
+        except ResidentError as error:
+            if error.code != 'CAPACITY_REACHED':
+                raise
+            stage('address')
+            return reply(t(lang, 'full'))
+        store.put('telegram_owner', {'id': request_id, 'chat_key': key, 'created_at': current})
+        bind(request_id)
+        clear_draft()
+        record = payload['request']
+        address = t(lang, 'noAddress') if record['address'] == NO_ADDRESS else record['address']
+        reply(t(lang, 'thanks') + '\n\n📄 ' + t(lang, 'lblNumber') + ': ' + record['request_number']
+              + '\n📝 ' + t(lang, 'lblProblem') + ': ' + residents.title(record['text'], record['category'], LANGS.index(lang))
+              + '\n📍 ' + t(lang, 'lblAddress') + ': ' + address + '\n🏷 ' + t(lang, 'lblCategory') + ': ' + t(lang, 'cat_' + record['category'])
+              + '\n📌 ' + t(lang, 'lblStatus') + ': ' + status_text(lang, record['status']) + '\n\n' + t(lang, 'createdTail'), main_menu(lang))
 
     if command == '/stop':
         if draft and draft.get('request_id'):
@@ -272,7 +448,7 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
         reply(t(lang, 'stopped'))
     elif command == '/cancel' or action == 'cancel':
         clear_draft()
-        reply(t(lang, 'cancelled'))
+        reply(t(lang, 'cancelled'), main_menu(lang))
     elif command == '/start' and re.fullmatch(r'/start(?:@\w+)?\s+b_[a-f0-9]{48}', text):
         token_hash = sha(text.split()[1][2:])
         link = next((l for l in store.list('telegram_link') if l.get('token_hash') == token_hash and l['expires_at'] > current and not l.get('consumed_by')), None)
@@ -284,46 +460,33 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
             save_draft(stage='bind', request_id=link['request_id'], link_hash=token_hash, nonce=nonce)
             reply('QP-' + link['request_id'].upper() + '\n' + t(selected, 'bind'),
                   keyboard([[button(t(selected, 'confirmBind'), 'bind:' + nonce)], [button(t(selected, 'cancel'), 'cancel')]]))
-    elif command in ('/start', '/language'):
+    elif command == '/start':
         reply(t(lang, 'welcome'), lang_keyboard())
-        reply(t(lang, 'menu'))
+        reply(t(lang, 'menu'), main_menu(lang))
+    elif command == '/language':
+        reply(t(lang, 'btnLang'), lang_keyboard())
     elif action.startswith('lang:') and action[5:] in LANGS:
         selected = action[5:]
         for binding in store.list('telegram_binding'):
             if binding.get('chat_key') == key:
                 store.put('telegram_binding', {**binding, 'language': selected})
-        reply(t(selected, 'menu'))
+        reply(t(selected, 'menu'), main_menu(selected))
     elif command == '/help':
-        reply(t(lang, 'welcome'))
-        reply(t(lang, 'menu'))
+        reply(t(lang, 'help'), main_menu(lang))
     elif command == '/new':
-        nonce = secrets.token_hex(8)
-        save_draft(stage='consent', nonce=nonce)
-        reply(t(lang, 'consent'), keyboard([[button(t(lang, 'agree'), 'consent:' + nonce)], [button(t(lang, 'cancel'), 'cancel')]]))
-    elif action.startswith('consent:'):
-        if not draft or draft.get('stage') != 'consent' or action[8:] != draft['nonce']:
+        fields = {}
+        proceed()
+    elif action.startswith('cat:'):
+        choice = action.rsplit(':', 1)[-1]
+        if not (draft and draft.get('stage') == 'category' and action[4:].split(':')[0] == draft['nonce']) or choice not in CATEGORY_KEYS:
             reply(t(lang, 'expired'))
         else:
-            save_draft(stage='address')
-            reply(t(lang, 'address'))
-    elif action.startswith('send:'):
-        if not draft or draft.get('stage') != 'confirm' or action[5:] != draft['nonce']:
-            reply(t(lang, 'expired'))
-        else:
-            if not store.resident_get(draft['request_id']):
-                chat_rate(store, key, True)
-            try:
-                _, payload, _ = hooks['submit']({'request_id': draft['request_id'], 'access_code': access_code(config, draft['request_id'], key),
-                                                 'text': draft['text'], 'address': draft['address'], 'district': ''})
-                if not store.get('telegram_owner', draft['request_id']):
-                    store.put('telegram_owner', {'id': draft['request_id'], 'chat_key': key, 'created_at': current})
-                bind(draft['request_id'])
-                clear_draft()
-                reply(payload['request']['request_number'] + '\n' + t(lang, 'created'))
-            except ResidentError as error:
-                if error.code != 'CAPACITY_REACHED':
-                    raise
-                reply(t(lang, 'full'))
+            fields['category'] = choice
+            if fields.get('text'):
+                proceed()
+            else:
+                stage('description')
+                reply(t(lang, 'describe').replace('{}', t(lang, 'ex_' + choice)), keyboard([cancel_row]))
     elif action.startswith('bind:'):
         if not draft or draft.get('stage') != 'bind' or action[5:] != draft['nonce']:
             reply(t(lang, 'expired'))
@@ -335,7 +498,7 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
                 bind(draft['request_id'], last_token_hash=draft['link_hash'])
                 store.remove('telegram_link', draft['request_id'])
                 clear_draft()
-                reply(t(lang, 'bound'))
+                reply(t(lang, 'bound'), main_menu(lang))
             else:
                 clear_draft()
                 reply(t(lang, 'invalidLink'))
@@ -362,33 +525,53 @@ def plan_update(store, config, event, key, update_key, hooks, can_reply=True):
             reply(t(lang, 'unavailable'))
         else:
             binding = store.get('telegram_binding', request_id)
-            reply(record['request_number'] + '\n' + status_text(lang, record['status']) + '\n\n' + t(lang, 'response') + '\n' + (record.get('public_response') or t(lang, 'none')),
-                  None if (binding or {}).get('chat_key') == key else keyboard([[button(t(lang, 'subscribe'), 'subscribe:' + request_id)]]))
+            reply(request_card(lang, record), None if (binding or {}).get('chat_key') == key else keyboard([[button(t(lang, 'subscribe'), 'subscribe:' + request_id)]]))
     elif command in ('/my', '/status'):
         records = recent(store, key)
         reply(t(lang, 'my') if records else t(lang, 'empty'),
-              keyboard([[button(r['request_number'] + ' · ' + status_text(lang, r['status']), 'view:' + r['id'])] for r in records]) if records else None)
-    elif not action and not command.startswith('/') and draft and draft.get('stage') == 'address':
-        if not 3 <= len(text) <= 200:
-            reply(t(lang, 'address'))
+              keyboard([[button(r['request_number'][:11] + ' · ' + status_text(lang, r['status']) + ' · ' + r['address'][:20], 'view:' + r['id'])] for r in records])
+              if records else main_menu(lang))
+    elif not action and text and not command.startswith('/') and fields and draft.get('stage') == 'address':
+        found = find_address(text)
+        if found:
+            fields['address'] = tidy_address(found)
+            rest = text.replace(found, '').strip(' ,.;—-')
+            if len(rest) >= 10:
+                fields['text'] += '. ' + rest
+        elif DONT_KNOW.search(text):
+            # Never invent an address: after asking for a landmark once, the request goes in without one.
+            fields['address_tries'] = fields.get('address_tries', 0) + 1
+            if fields['address_tries'] >= 2:
+                fields['address'] = NO_ADDRESS
+        elif 3 <= len(text) <= 120 and looks_like_place(text):
+            fields['address'] = text  # a landmark in the resident's own words
         else:
-            save_draft(stage='description', address=text)
-            reply(t(lang, 'text'))
-    elif not action and not command.startswith('/') and draft and draft.get('stage') == 'description':
-        if not 10 <= len(text) <= 4000:
+            # Not a place: it adds to the description, and the address question is asked again.
+            take_description(text)
+        proceed()
+    elif not action and text and not command.startswith('/') and draft and draft.get('stage') in ('category', 'description', 'clarify'):
+        if len(text) > 4000:
             reply(t(lang, 'text'))
         else:
-            nonce = secrets.token_hex(8)
-            save_draft(stage='confirm', address=draft['address'], text=text, request_id=str(uuid.uuid4()), nonce=nonce)
-            reply(t(lang, 'review') + '\n\n' + draft['address'] + '\n' + text[:3500],
-                  keyboard([[button(t(lang, 'send'), 'send:' + nonce)], [button(t(lang, 'cancel'), 'cancel')]]))
-    elif not action and text and not command.startswith('/') and 10 <= len(text) <= 4000 and hooks.get('direct'):
-        # A plain message to the official bot is a Direct request (ТЗ 3.7): it enters the private pipeline.
-        chat_rate(store, key, True)
-        hooks['direct'](text, key, event.get('date'))
-        reply(t(lang, 'direct'))
+            take_description(text)
+            proceed()
+    elif not action and text and not command.startswith('/') and len(text) <= 4000 and hooks.get('direct'):
+        # Free text: a city problem starts the request dialog straight away; thanks and other messages are Direct (ТЗ 3.7).
+        local = hooks['guess'](text) if hooks.get('guess') else {}
+        problem = is_problem(text, local)
+        if not problem and len(text) < 10:
+            reply(t(lang, 'menu'), main_menu(lang))
+        elif problem or not (local.get('kind') == 'thanks' or '?' in text):
+            # A vague request for help («Помогите, пожалуйста») gets a clarifying question, not a silent Direct.
+            fields = {}
+            take_description(text)
+            proceed()
+        else:
+            chat_rate(store, key, True)
+            hooks['direct'](text, key, event.get('date'))
+            reply(t(lang, 'direct'), main_menu(lang))
     else:
-        reply(t(lang, 'expired') if action else t(lang, 'menu'))
+        reply(t(lang, 'expired') if action else t(lang, 'menu'), None if action else main_menu(lang))
 
     if command != '/stop' and (chat or (command != '/cancel' and action != 'cancel')):
         store.put('telegram_chat', {'id': key, 'language': selected, 'expires_at': current + 30 * DAY})
@@ -422,6 +605,22 @@ def get_updates(config, offset, wait=25):
     if not data.get('ok'):
         fail(503, 'TELEGRAM_UNAVAILABLE', 'Telegram отклонил getUpdates')
     return [u for u in data.get('result') or [] if isinstance(u, dict)]
+
+
+def set_commands(config):
+    """The «Menu» button next to the input field lists the main commands in the user's language."""
+    names = {'new': 'btnNew', 'my': 'btnMy', 'language': 'btnLang', 'help': 'btnHelp'}
+    ok = True
+    for index, lang in enumerate(LANGS):
+        body = {'commands': [{'command': c, 'description': WORDS[k][index].split(' ', 1)[1]} for c, k in names.items()],
+                **({} if lang == 'ru' else {'language_code': lang})}
+        request = Request(config['api_base'] + '/bot' + config['token'] + '/setMyCommands', json.dumps(body, ensure_ascii=False).encode(), {'Content-Type': 'application/json'})
+        try:
+            with urlopen(request, timeout=15) as response:
+                ok = ok and json.loads(response.read(65536)).get('ok') is True
+        except Exception:
+            ok = False
+    return ok
 
 
 def drop_webhook(config):

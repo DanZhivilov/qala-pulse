@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import subprocess
@@ -112,7 +113,7 @@ class ResidentTests(unittest.TestCase):
 
     def button(self, prefix, chat_id=777001):
         markup = self.last_message(chat_id).get('reply_markup', {})
-        return next(b['callback_data'] for row in markup['inline_keyboard'] for b in row if b['callback_data'].startswith(prefix))
+        return next(b['callback_data'] for row in markup.get('inline_keyboard', []) for b in row if b['callback_data'].startswith(prefix))
 
     def test_01_public_pages_match_cloud_urls(self):
         for path, marker in (('/', b'landing'), ('/workspace/', b'/app.js'), ('/demo/', b'/__qala/public-demo.js'), ('/resident/', b'/resident.js')):
@@ -210,34 +211,79 @@ class ResidentTests(unittest.TestCase):
         self.assertEqual(status, 400); self.assertIn('Результат решения', refused['error'])
         self.assertEqual(self.public.call('/api/resident/track', 'POST', {'request_id': other_id, 'access_code': other_code})[1]['request']['status'], 'in_progress')
 
-    def test_05_bot_intake_flow_and_status_notice(self):
+    def created_number(self, chat_id=777001):
+        text = self.last_message(chat_id)['text']
+        self.assertIn('Я зафиксировал обращение', text)
+        return re.search(r'QP-[0-9A-F-]{36}', text).group(0)
+
+    def test_05_bot_dialog_asks_only_for_what_is_missing(self):
         self.assertTrue(json.loads(self.raw('/api/telegram/status')[1])['enabled'])
         self.assertEqual(self.webhook('/start', secret='x' * 40)[0], 403)
         self.assertEqual(self.webhook('/start'), (200, {'ok': True}))
-        self.assertIn('Qala Pulse', next(p['text'] for m, p in reversed(SENT) if m == 'sendMessage' and 'reply_markup' in p))
-        self.webhook('/new')
-        self.webhook(callback=self.button('consent:'))
-        self.webhook('ул. Естая, 101')
-        self.webhook('На остановке возле дома сломан светофор, дети переходят дорогу на красный.')
-        self.webhook(callback=self.button('send:'))
-        created = self.last_message()['text']
-        self.assertTrue(created.startswith('QP-'))
-        request_id = created.split('\n')[0][3:].lower()
+        self.assertIn('Qala Pulse', next(p['text'] for m, p in reversed(SENT) if m == 'sendMessage' and 'inline_keyboard' in p.get('reply_markup', {})))
+        self.assertIn('keyboard', self.last_message()['reply_markup'], 'the main menu stays under the input field')
+        self.webhook('На нашей улице не горят фонари.')
+        self.assertIn('На какой улице и возле какого дома', self.last_message()['text'])
+        self.webhook('Ломова, 45.')
+        card = self.last_message()['text']
+        for line in ('Проблема: Не работает уличное освещение', 'Адрес: ул. Ломова, 45', 'Категория: 💡 Уличное освещение', 'Статус: Новое'):
+            self.assertIn(line, card)
+        number = self.created_number()
+        request_id = number[3:].lower()
         record = self.admin.call('/api/resident-admin/' + request_id)[1]['request']
-        self.assertEqual(record['channel'], 'telegram')
+        self.assertEqual((record['channel'], record['telegram_user_id'], record['category'], record['title'], record['address'], record['status']),
+                         ('telegram', 777001, 'lighting', 'Не работает уличное освещение', 'ул. Ломова, 45', 'new'))
+        self.assertEqual(record['text'], 'На нашей улице не горят фонари.')
+        self.assertIn(record['sentiment'], ('negative', 'neutral', 'positive')); self.assertIsInstance(record['sentiment_score'], (int, float))
+        self.assertIn(record['urgency'], ('low', 'medium', 'high')); self.assertTrue(record['created_at'] and record['updated_at'])
+        item = next(i for i in self.admin.call('/api/bootstrap')[1]['items'] if i.get('resident_request_id') == request_id)
+        self.assertEqual((item['department_id'], item['classification_source'], item['source_id']), ('improvement', 'resident', 'resident-intake'))
+        self.assertIn('Категория выбрана жителем', item['explanation'])
+        # One shared database for the bot and the staff panel; the request row is encrypted at rest.
+        import sqlite3
+        db = sqlite3.connect(Path(self.temp.name) / 'assistant.sqlite3')
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertTrue({'resident_requests', 'items'} <= tables, tables)
+        raw = db.execute('SELECT data FROM resident_requests WHERE id=?', (request_id,)).fetchone()[0]
+        db.close()
+        self.assertNotIn('Ломова', raw); self.assertNotIn('777001', raw)
         self.admin.call('/api/resident-admin/' + request_id, 'PATCH', {'_revision': record['_revision'], 'status': 'assigned'})
         notice = self.last_message()['text']
-        self.assertIn(created.split('\n')[0], notice); self.assertIn('Назначено', notice)
-        self.webhook('/my')
-        self.assertTrue(self.button('view:'))
+        self.assertIn(number, notice); self.assertIn('Назначено', notice)
+        updated = self.admin.call('/api/resident-admin/' + request_id)[1]['request']
+        self.assertEqual(updated['status'], 'assigned'); self.assertGreaterEqual(updated['updated_at'], record['updated_at'])
+        self.webhook('📋 Мои обращения')
+        self.webhook(callback=self.button('view:'))
+        self.assertIn('Не работает уличное освещение', self.last_message()['text'])
         self.assertTrue(any(m == 'answerCallbackQuery' for m, _ in SENT))
 
+    def test_05b_full_message_needs_no_questions_and_vague_ones_are_clarified(self):
+        self.webhook('набережная 9 нету воды и света во дворе', chat_id=777005)
+        request_id = self.created_number(777005)[3:].lower()
+        item = next(i for i in self.admin.call('/api/bootstrap')[1]['items'] if i.get('resident_request_id') == request_id)
+        self.assertEqual(item['department_id'], 'utilities')
+        self.webhook('Помогите, пожалуйста', chat_id=777005)
+        self.assertIn('Уточните', self.last_message(777005)['text'])
+        self.webhook('сломаны качели', chat_id=777005)
+        self.assertIn('На какой улице', self.last_message(777005)['text'])
+        self.webhook('не знаю', chat_id=777005)
+        self.assertIn('ориентир', self.last_message(777005)['text'])
+        self.webhook('не знаю', chat_id=777005)
+        record = self.admin.call('/api/resident-admin/' + self.created_number(777005)[3:].lower())[1]['request']
+        self.assertEqual((record['address'], record['category']), ('Не указан', 'yard'), 'the address is never invented')
+        self.assertIn('Помогите', record['text']); self.assertIn('качели', record['text'])
+        self.webhook('📝 Новое обращение', chat_id=777005)
+        self.webhook(callback=self.button('cat:', 777005).rsplit(':', 1)[0] + ':roads', chat_id=777005)
+        self.assertIn('Например', self.last_message(777005)['text'])
+        self.webhook('Назарбаева 12, на перекрёстке не работает светофор', chat_id=777005)
+        self.assertIn('Не работает светофор', self.last_message(777005)['text'])
+
     def test_06_plain_message_is_direct_and_web_receipt_links_to_chat(self):
-        text = 'Здравствуйте, в нашем дворе на улице Кутузова третий день не вывозят мусор.'
+        text = 'Спасибо коммунальщикам, мусор во дворе теперь вывозят вовремя!'
         self.webhook(text, chat_id=777002)
-        self.assertIn('/new', self.last_message(777002)['text'])
+        self.assertIn('Сообщение получено', self.last_message(777002)['text'])
         items = self.admin.call('/api/bootstrap')[1]['items']
-        self.assertTrue(any(i['is_private'] and 'не вывозят мусор' in i['text'] for i in items))
+        self.assertTrue(any(i['is_private'] and 'вывозят вовремя' in i['text'] and not i.get('resident_request_id') for i in items))
         request_id, code, _ = self.submit('Возле школы №5 яма на дороге, машины объезжают по тротуару.')
         status, link = self.public.call('/api/resident/telegram-link', 'POST', {'request_id': request_id, 'access_code': code, 'language': 'kk'})
         self.assertEqual(status, 200, link); self.assertTrue(link['url'].startswith('https://t.me/qala_test_bot?start=b_'))

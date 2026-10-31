@@ -162,6 +162,12 @@ def ingest(row,user,source_override=None,recompute=True):
     duplicate=STORE.find_fingerprint(fp)
     if duplicate: return {'duplicate':True,'item':display(duplicate) if available(user,duplicate) else None}
     result=analyze(text,STORE.list('department'),STORE.list('correction'))
+    hint=row.get('department_hint')
+    if hint and STORE.get('department',hint):
+        # The resident picked the category: it sets the department; the classifier's other topics stay as extra ones.
+        guess=next((d['name'] for d in STORE.list('department') if d['id']==result['department_id']),result['department_id'])
+        result.update(department_id=hint,departments=[hint]+[d for d in result['departments'] if d not in (hint,'other')][:2],confidence=max(.9,float(result['confidence'])),
+                      explanation=f"Категория выбрана жителем: {row.get('category_label') or hint}; локальный классификатор предлагал: {guess}",classification_source='resident')
     threshold=float(settings()['confidence_threshold'])
     ident=secrets.token_hex(8)
     date=date_iso(row.get('published_at') or now())
@@ -223,16 +229,27 @@ def intake_source():
         source=dict(INTAKE_SOURCE); STORE.put('source',source)
     return source
 
-def resident_submit(body,channel='web'):
+CATEGORY_LABELS={'water':'Вода и канализация','heating':'Отопление','electricity':'Электричество и газ','gas':'Газоснабжение','elevator':'Лифт и подъезд',
+                 'waste':'Вывоз мусора','lighting':'Уличное освещение','yard':'Двор и детские площадки','roads':'Дороги и транспорт','education':'Школы и детсады',
+                 'health':'Поликлиники и скорая','ecology':'Экология и шум','safety':'Безопасность и бродячие животные','social':'Социальная помощь','other':'Другое'}
+
+def resident_submit(body,channel='web',telegram_user_id=None):
     status,payload,record=residents.submit(STORE,body,channel)
+    if record and telegram_user_id:
+        # Kept only inside the encrypted request record (admin view); the feed item gets a keyed author hash.
+        record['telegram_user_id']=int(telegram_user_id); STORE.resident_update(record,record['_revision']); record=STORE.resident_get(record['id'])
     if record:
         try:
+            category=record.get('category')
             result=ingest({'text':record['text']+'\nАдрес: '+record['address'],'source_id':INTAKE_SOURCE['id'],'is_private':True,'published_at':record['created_at'],
-                           'author':'resident:'+record['id'],'district':record.get('district') or ''},{'username':'resident-intake','role':'admin'},intake_source())
+                           'author':'resident:'+record['id'],'district':record.get('district') or '','department_hint':residents.CATEGORIES.get(category),
+                           'category_label':CATEGORY_LABELS.get(category,'')},{'username':'resident-intake','role':'admin'},intake_source())
             item_id=(result.get('item') or {}).get('id')
             if item_id:
                 item=STORE.item(item_id); item['resident_request_id']=record['id']; STORE.update_item(item)
-                record['item_id']=item_id; STORE.resident_update(record,record['_revision'])
+                record.update(item_id=item_id,sentiment=item['sentiment'],sentiment_score=item['sentiment_score'],urgency=item['priority'],department_id=item.get('department_id'))
+                STORE.resident_update(record,record['_revision'])
+                payload['request']=residents.projection(STORE.resident_get(record['id']))
         except Exception as exc:
             # The resident already has a receipt; analysis failure must not lose the request.
             audit('system','resident.analysis_failed',type(exc).__name__)
@@ -243,7 +260,9 @@ def telegram_direct(text,chat_key,date=None):
     ingest({'text':text,'source_id':INTAKE_SOURCE['id'],'is_private':True,'published_at':stamp,'author':'telegram:'+chat_key},{'username':'telegram-bot','role':'admin'},intake_source())
 
 def bot_hooks():
-    return {'submit':lambda body: resident_submit(body,'telegram'),'direct':telegram_direct}
+    # 'guess' is the local classifier only: a private message never leaves the server here.
+    return {'submit':lambda body,user_id=None: resident_submit(body,'telegram',user_id),'direct':telegram_direct,
+            'guess':lambda text: {k:v for k,v in analyze(text,STORE.list('department')).items() if k in ('department_id','kind')}}
 
 def telegram_polling():
     """Polling mode: the bot asks Telegram for updates, so it works without a public HTTPS address."""
@@ -252,7 +271,7 @@ def telegram_polling():
         config=bot.configuration(DEMO)
         if not (config['enabled'] and config['mode']=='polling'): time.sleep(30); continue
         try:
-            if not webhook_dropped: webhook_dropped=bot.drop_webhook(config)
+            if not webhook_dropped: webhook_dropped=bot.drop_webhook(config) and (bot.set_commands(config) or True)
             offset=int((STORE.get('setting','telegram_offset') or {}).get('offset',0))
             for update in bot.get_updates(config,offset):
                 try: bot.process_update(STORE,update,bot_hooks(),DEMO)
@@ -282,6 +301,8 @@ def sync_item_to_resident(item,user):
         patch={}
         if item.get('status') in residents.STATUSES and item['status']!=record['status']: patch['status']=item['status']
         if item.get('department_id') and item['department_id']!=record.get('department_id'): patch['department_id']=item['department_id']
+        if item.get('sentiment') and item['sentiment']!=record.get('sentiment'): patch.update(sentiment=item['sentiment'],sentiment_score=item.get('sentiment_score'))
+        if item.get('priority') and item['priority']!=record.get('urgency'): patch['urgency']=item['priority']
         summary=str(item.get('resolution_summary') or '').strip()[:3000]
         if summary and summary!=record.get('public_response'): patch['public_response']=summary
         if not patch: return
@@ -327,7 +348,10 @@ def apply_ai(item,ai,model):
     if not ai_editable(item): return
     changes={'department_id':ai['department_id'],'departments':ai['departments'],'confidence':ai['confidence'],
              'sentiment':ai['sentiment'],'sentiment_score':ai['sentiment_score'],'kind':ai['kind']}
-    item.update(language=ai['language'],analysis_engine=engine,explanation=f"ИИ-анализ ({model}): {ai['rationale']}".strip(),
+    if item.get('classification_source')=='resident':
+        # The resident's own category choice outranks the model; AI refines only tone and type.
+        changes.update(department_id=item['department_id'],departments=item['departments'],confidence=item['confidence'])
+    item.update(language=ai['language'],analysis_engine=engine,explanation=(item['explanation'].split('; ИИ-анализ')[0]+'; ' if item.get('classification_source')=='resident' else '')+f"ИИ-анализ ({model}): {ai['rationale']}".strip(),
                 needs_review=ai['confidence']<float(settings()['confidence_threshold']) or ai['is_spam'],
                 base_priority_score=min(100,15+int(abs(min(ai['sentiment_score'],0))*30)+len(ai['urgency_markers'])*24+(8 if ai['affects_vulnerable'] else 0)))
     if ai['problem_type']: item['problem_type']=ai['problem_type']

@@ -1,64 +1,64 @@
 {
  "words": {
   "welcome": [
-   "Qala Pulse — обращения команды проекта, не официальный канал акимата и не экстренная служба. Выберите язык.",
-   "Qala Pulse — жоба командасына өтініштер. Бұл әкімдіктің ресми арнасы немесе шұғыл көмек қызметі емес. Тілді таңдаңыз.",
-   "Qala Pulse receives requests for the project team. It is not an official government or emergency channel. Choose a language."
+   "👋 Здравствуйте! Это бот Qala Pulse для обращений жителей Павлодара.\n\nПросто напишите, что случилось и где, — например: «Ломова 45, не горят фонари». Если чего-то не хватит, я уточню. Каждое обращение получает номер, а об изменении статуса я сообщу сюда.\n\n🔒 Текст и адрес увидят сотрудники, которые рассматривают обращение. Не отправляйте ИИН, документы и номер телефона.\n⚠️ Это не экстренная служба: при угрозе жизни звоните 112.\n\nВыберите язык:",
+   "👋 Сәлеметсіз бе! Бұл — Павлодар тұрғындарының өтініштеріне арналған Qala Pulse боты.\n\nНе болғанын және қай жерде екенін жазыңыз — мысалы: «Ломов 45, шамдар жанбайды». Бірдеңе жетпесе, нақтылаймын. Әр өтінішке нөмір беріледі, мәртебесі өзгергенде осында хабарлаймын.\n\n🔒 Мәтін мен мекенжайды өтінішті қарайтын қызметкерлер көреді. ЖСН, құжаттар мен телефон нөмірін жібермеңіз.\n⚠️ Бұл шұғыл қызмет емес: өмірге қауіп төнсе, 112-ге қоңырау шалыңыз.\n\nТілді таңдаңыз:",
+   "👋 Hello! This is the Qala Pulse bot for Pavlodar residents' requests.\n\nJust write what happened and where — e.g. «Lomov 45, street lights are out». If something is missing, I will ask. Each request gets a number, and I will tell you here when its status changes.\n\n🔒 The text and address are seen by the staff handling the request. Do not send ID numbers, documents or phone numbers.\n⚠️ This is not an emergency service: if life is at risk, call 112.\n\nChoose a language:"
   ],
   "menu": [
-   "/new — новое обращение\n/my — мои обращения\n/status — статус и ответ\n/language — язык\n/cancel — отменить черновик\n/stop — отключить уведомления",
-   "/new — жаңа өтініш\n/my — менің өтініштерім\n/status — мәртебе және жауап\n/language — тіл\n/cancel — нобайды жою\n/stop — хабарламаларды өшіру",
-   "/new — new request\n/my — my requests\n/status — status and response\n/language — language\n/cancel — discard draft\n/stop — stop notifications"
+   "Выберите действие кнопками внизу 👇\nИли просто напишите, что случилось и где, — я помогу оформить обращение.",
+   "Төмендегі батырмалармен әрекетті таңдаңыз 👇\nНемесе не болғанын және қай жерде екенін жазыңыз — өтінішті рәсімдеуге көмектесемін.",
+   "Choose an action with the buttons below 👇\nOr just write what happened and where — I will help you file a request."
   ],
   "consent": [
-   "Обращение и адрес сохранятся в общей базе проекта и будут доступны администратору. Telegram передаёт сообщения боту. Не отправляйте ИИН, документы, телефон или другие лишние персональные данные. Изменения статуса придут в этот чат. Продолжить?",
-   "Өтініш пен мекенжай жобаның ортақ базасында сақталып, әкімшіге қолжетімді болады. Telegram хабарламаларды ботқа береді. ЖСН, құжаттар, телефон немесе басқа артық жеке деректерді жібермеңіз. Мәртебе өзгерістері осы чатқа келеді. Жалғастыру керек пе?",
-   "Your request and address will be stored in the project database and available to its administrator. Telegram passes messages to the bot. Do not send identity numbers, documents, phone numbers or unnecessary personal data. Status updates will arrive in this chat. Continue?"
+   "🔒 Перед первым обращением\n\nТекст и адрес сохранятся в базе проекта и будут доступны сотрудникам, которые его рассматривают. Не указывайте ИИН, документы, телефон и другие лишние личные данные. Изменения статуса придут в этот чат.\n\nПродолжить?",
+   "🔒 Алғашқы өтініш алдында\n\nМәтін мен мекенжай жоба базасында сақталып, оны қарайтын қызметкерлерге қолжетімді болады. ЖСН, құжаттар, телефон және басқа артық жеке деректерді көрсетпеңіз. Мәртебе өзгерістері осы чатқа келеді.\n\nЖалғастырасыз ба?",
+   "🔒 Before your first request\n\nThe text and address are stored in the project database and are visible to the staff handling it. Do not include ID numbers, documents, phone numbers or other unnecessary personal data. Status changes will arrive in this chat.\n\nContinue?"
   ],
   "agree": [
-   "Согласен, продолжить",
-   "Келісемін, жалғастыру",
-   "Agree and continue"
+   "✅ Согласен",
+   "✅ Келісемін",
+   "✅ I agree"
   ],
   "cancel": [
-   "Отменить",
-   "Бас тарту",
-   "Cancel"
+   "❌ Отменить",
+   "❌ Болдырмау",
+   "❌ Cancel"
   ],
   "send": [
-   "Отправить",
-   "Жіберу",
-   "Submit"
+   "✅ Отправить",
+   "✅ Жіберу",
+   "✅ Send"
   ],
   "address": [
-   "Введите адрес в Павлодаре (3–200 символов). Координаты не определяются автоматически.",
-   "Павлодардағы мекенжайды енгізіңіз (3–200 таңба). Координаттар автоматты түрде анықталмайды.",
-   "Enter an address in Pavlodar (3–200 characters). Coordinates are not determined automatically."
+   "📍 Не нашёл адрес в сообщении. Укажите улицу и дом (например: Торайгырова 64) или понятный ориентир.",
+   "📍 Хабарламадан мекенжай таппадым. Көше мен үйді (мысалы: Торайғыров 64) немесе түсінікті бағдарды көрсетіңіз.",
+   "📍 I could not find an address. Send the street and house (e.g. Toraigyrov 64) or a clear landmark."
   ],
   "text": [
-   "Опишите проблему (10–4000 символов). Сейчас поддерживается только текст.",
-   "Мәселені сипаттаңыз (10–4000 таңба). Қазір тек мәтін қолданылады.",
-   "Describe the issue (10–4000 characters). Only text is supported at present."
+   "✏️ Опишите проблему подробнее: что случилось и с какого времени (от 10 символов). Пока принимается только текст.",
+   "✏️ Мәселені толығырақ жазыңыз: не болды және қашаннан бері (10 таңбадан бастап). Әзірге тек мәтін қабылданады.",
+   "✏️ Describe the problem in more detail: what happened and since when (10+ characters). Only text is supported for now."
   ],
   "review": [
-   "Проверьте обращение перед отправкой:",
-   "Жібермес бұрын өтінішті тексеріңіз:",
-   "Review your request before submitting:"
+   "Шаг 3 из 3 · Проверьте обращение:",
+   "3-қадам / 3 · Өтінішті тексеріңіз:",
+   "Step 3 of 3 · Check your request:"
   ],
   "created": [
-   "Обращение сохранено. Его увидит администратор проекта. Статус и ответ доступны через /my.",
-   "Өтініш сақталды. Оны жоба әкімшісі көреді. Мәртебе мен жауап /my арқылы қолжетімді.",
-   "Your request was saved for the project administrator. Use /my to check its status and response."
+   "✅ Обращение принято и передано на рассмотрение.\nОб изменении статуса я напишу сюда. Все обращения — в «📋 Мои обращения».",
+   "✅ Өтініш қабылданып, қарауға жіберілді.\nМәртебе өзгерсе, осында жазамын. Барлық өтініштер — «📋 Менің өтініштерім» бөлімінде.",
+   "✅ Your request has been received and passed on for review.\nI will message you here when its status changes. All requests are in «📋 My requests»."
   ],
   "cancelled": [
-   "Черновик отменён. Сохранённые обращения не удалены.",
-   "Нобай жойылды. Сақталған өтініштер өшірілген жоқ.",
-   "Draft cancelled. Saved requests have not been deleted."
+   "Черновик отменён. Отправленные обращения не удалены.",
+   "Жоба болдырылмады. Жіберілген өтініштер жойылмады.",
+   "Draft discarded. Submitted requests are kept."
   ],
   "expired": [
-   "Кнопка или черновик устарели. Начните заново: /new или /my.",
-   "Батырманың немесе нобайдың мерзімі өтті. /new немесе /my арқылы қайта бастаңыз.",
-   "This button or draft has expired. Start again with /new or /my."
+   "Кнопка устарела. Начните заново: «📝 Новое обращение».",
+   "Батырма ескірді. Қайта бастаңыз: «📝 Жаңа өтініш».",
+   "This button has expired. Start again: «📝 New request»."
   ],
   "bind": [
    "Подключить уведомления по этому обращению к данному приватному чату? После подтверждения здесь будут доступны статус и публичный ответ. Продолжайте только если это ваше обращение.",
@@ -81,14 +81,14 @@
    "This link is invalid or has already been used. Create a new link on the website after checking your number and code."
   ],
   "empty": [
-   "Связанных обращений пока нет. Создать: /new. Обращение с сайта подключается по номеру и коду в онлайн-приёмной.",
-   "Әзірге байланыстырылған өтініштер жоқ. Құру: /new. Сайттағы өтінішті онлайн қабылдау бөлімінде нөмір мен код арқылы қосуға болады.",
-   "No linked requests yet. Create one with /new. Website requests can be linked using their number and code in the resident portal."
+   "У вас пока нет обращений. Создать: «📝 Новое обращение». Обращение с сайта подключается по номеру и коду в онлайн-приёмной.",
+   "Әзірге өтініштеріңіз жоқ. Жасау: «📝 Жаңа өтініш». Сайттағы өтініш онлайн-қабылдауда нөмір мен код арқылы қосылады.",
+   "You have no requests yet. Create one: «📝 New request». A web request is linked by its number and code in the online reception."
   ],
   "my": [
-   "Ваши последние обращения:",
-   "Соңғы өтініштеріңіз:",
-   "Your recent requests:"
+   "📋 Ваши обращения (нажмите, чтобы открыть):",
+   "📋 Сіздің өтініштеріңіз (ашу үшін басыңыз):",
+   "📋 Your requests (tap to open):"
   ],
   "stopped": [
    "Уведомления отключены, подписки, ссылки и черновик удалены. Обращения не удалены. Созданные в боте обращения останутся доступны через /start и /my; для этого сохраняется хеш владения, без номера телефона. Уведомления по старым обращениям сами не включатся.",
@@ -116,9 +116,9 @@
    "Enable notifications"
   ],
   "changed": [
-   "Обновление обращения. Статус и ответ: /my.",
-   "Өтініш жаңартылды. Мәртебе мен жауап: /my.",
-   "Request updated. Use /my for its status and response."
+   "Подробности — в «📋 Мои обращения».",
+   "Толығырақ — «📋 Менің өтініштерім» бөлімінде.",
+   "Details are in «📋 My requests»."
   ],
   "full": [
    "Приём временно приостановлен: достигнут лимит базы. Черновик сохранён.",
@@ -131,16 +131,321 @@
    "Too many actions. Try again in a minute."
   ],
   "direct": [
-   "Сообщение получено и передано на рассмотрение. Чтобы получить номер обращения и следить за статусом, используйте /new.",
-   "Хабарлама қабылданып, қарауға жіберілді. Өтініш нөмірін алу және мәртебесін бақылау үшін /new пәрменін пайдаланыңыз.",
-   "Message received and passed on for review. To get a request number and track its status, use /new."
+   "✉️ Сообщение получено и передано на рассмотрение. Чтобы получить номер и следить за статусом, оформите «📝 Новое обращение».",
+   "✉️ Хабарлама алынып, қарауға жіберілді. Нөмір алып, мәртебені бақылау үшін «📝 Жаңа өтініш» рәсімдеңіз.",
+   "✉️ Message received and passed on for review. To get a number and track the status, file a «📝 New request»."
+  ],
+  "help": [
+   "❓ Как это работает\n\n1. Нажмите «📝 Новое обращение».\n2. Выберите категорию проблемы.\n3. Одним сообщением опишите проблему и адрес — например: «Набережная 9, второй день нет воды».\n4. Проверьте и отправьте. Вы получите номер обращения.\n\nСтатус и ответ — в «📋 Мои обращения»; об изменениях я напишу сам.\n\nКоманды: /new — новое обращение, /my — мои обращения, /language — язык, /cancel — отменить черновик, /stop — отключить уведомления.\n\nНе отправляйте ИИН, документы и номер телефона.",
+   "❓ Бұл қалай жұмыс істейді\n\n1. «📝 Жаңа өтініш» батырмасын басыңыз.\n2. Мәселе санатын таңдаңыз.\n3. Мәселе мен мекенжайды бір хабарламамен жазыңыз — мысалы: «Набережная 9, екі күннен бері су жоқ».\n4. Тексеріп, жіберіңіз. Өтініш нөмірін аласыз.\n\nМәртебе мен жауап — «📋 Менің өтініштерім» бөлімінде; өзгерістер туралы өзім жазамын.\n\nКомандалар: /new — жаңа өтініш, /my — менің өтініштерім, /language — тіл, /cancel — жобаны болдырмау, /stop — хабарламаларды өшіру.\n\nЖСН, құжаттар мен телефон нөмірін жібермеңіз.",
+   "❓ How it works\n\n1. Tap «📝 New request».\n2. Choose the problem category.\n3. Describe the problem and the address in one message — e.g. «Naberezhnaya 9, no water for two days».\n4. Check and send. You will get a request number.\n\nStatus and reply are in «📋 My requests»; I will message you about changes.\n\nCommands: /new — new request, /my — my requests, /language — language, /cancel — discard the draft, /stop — turn off notifications.\n\nDo not send ID numbers, documents or phone numbers."
+  ],
+  "back": [
+   "⬅️ Назад",
+   "⬅️ Артқа",
+   "⬅️ Back"
+  ],
+  "category": [
+   "Шаг 1 из 3 · Выберите категорию проблемы:",
+   "1-қадам / 3 · Мәселе санатын таңдаңыз:",
+   "Step 1 of 3 · Choose the problem category:"
+  ],
+  "categoryGuess": [
+   "Похоже на категорию «{}». Нажмите её или выберите другую:",
+   "«{}» санатына ұқсайды. Соны басыңыз немесе басқасын таңдаңыз:",
+   "Looks like «{}». Tap it or choose another one:"
+  ],
+  "describe": [
+   "Шаг 2 из 3 · Напишите одним сообщением: сначала адрес, через запятую — что случилось.\n\nНапример: «{}»",
+   "2-қадам / 3 · Бір хабарламамен жазыңыз: алдымен мекенжай, үтірден кейін — не болды.\n\nМысалы: «{}»",
+   "Step 2 of 3 · Write one message: the address first, then a comma and what happened.\n\nFor example: «{}»"
+  ],
+  "newAddress": [
+   "📍 Отправьте правильный адрес:",
+   "📍 Дұрыс мекенжайды жіберіңіз:",
+   "📍 Send the correct address:"
+  ],
+  "newText": [
+   "✏️ Отправьте новое описание проблемы:",
+   "✏️ Мәселенің жаңа сипаттамасын жіберіңіз:",
+   "✏️ Send the new description:"
+  ],
+  "lblCategory": [
+   "Категория",
+   "Санат",
+   "Category"
+  ],
+  "lblAddress": [
+   "Адрес",
+   "Мекенжай",
+   "Address"
+  ],
+  "lblText": [
+   "Описание",
+   "Сипаттама",
+   "Description"
+  ],
+  "lblStatus": [
+   "Статус",
+   "Мәртебе",
+   "Status"
+  ],
+  "editCategory": [
+   "✏️ Категория",
+   "✏️ Санат",
+   "✏️ Category"
+  ],
+  "editAddress": [
+   "✏️ Адрес",
+   "✏️ Мекенжай",
+   "✏️ Address"
+  ],
+  "editText": [
+   "✏️ Описание",
+   "✏️ Сипаттама",
+   "✏️ Description"
+  ],
+  "notice": [
+   "🔔 Обновление по обращению",
+   "🔔 Өтініш бойынша жаңарту",
+   "🔔 Request update"
+  ],
+  "offer": [
+   "Похоже, вы сообщаете о проблеме в городе. Оформить обращение с номером и отслеживанием статуса?",
+   "Қаладағы мәселе туралы хабарлап жатқан сияқтысыз. Нөмірі мен мәртебесін бақылауы бар өтініш рәсімдейміз бе?",
+   "It looks like you are reporting a city problem. File a request with a number and status tracking?"
+  ],
+  "offerYes": [
+   "📝 Оформить обращение",
+   "📝 Өтініш рәсімдеу",
+   "📝 File a request"
+  ],
+  "offerNo": [
+   "✉️ Просто отправить сообщение",
+   "✉️ Жай хабарлама жіберу",
+   "✉️ Just send the message"
+  ],
+  "btnNew": [
+   "📝 Новое обращение",
+   "📝 Жаңа өтініш",
+   "📝 New request"
+  ],
+  "btnMy": [
+   "📋 Мои обращения",
+   "📋 Менің өтініштерім",
+   "📋 My requests"
+  ],
+  "btnLang": [
+   "🌐 Язык",
+   "🌐 Тіл",
+   "🌐 Language"
+  ],
+  "btnHelp": [
+   "❓ Помощь",
+   "❓ Көмек",
+   "❓ Help"
+  ],
+  "cat_water": [
+   "💧 Вода и канализация",
+   "💧 Су және кәріз",
+   "💧 Water and sewage"
+  ],
+  "cat_heating": [
+   "🔥 Отопление",
+   "🔥 Жылыту",
+   "🔥 Heating"
+  ],
+  "cat_electricity": [
+   "⚡ Электричество и газ",
+   "⚡ Электр және газ",
+   "⚡ Power and gas"
+  ],
+  "cat_elevator": [
+   "🛗 Лифт и подъезд",
+   "🛗 Лифт және кіреберіс",
+   "🛗 Elevator and entrance"
+  ],
+  "cat_waste": [
+   "🗑 Мусор",
+   "🗑 Қоқыс",
+   "🗑 Waste"
+  ],
+  "cat_lighting": [
+   "💡 Уличное освещение",
+   "💡 Көше жарығы",
+   "💡 Street lighting"
+  ],
+  "cat_yard": [
+   "🌳 Двор и площадки",
+   "🌳 Аула және алаңдар",
+   "🌳 Yard and playgrounds"
+  ],
+  "cat_roads": [
+   "🚌 Дороги и транспорт",
+   "🚌 Жолдар және көлік",
+   "🚌 Roads and transport"
+  ],
+  "cat_education": [
+   "🏫 Школы и детсады",
+   "🏫 Мектептер мен балабақшалар",
+   "🏫 Schools and kindergartens"
+  ],
+  "cat_health": [
+   "🏥 Поликлиники и скорая",
+   "🏥 Емханалар және жедел жәрдем",
+   "🏥 Clinics and ambulance"
+  ],
+  "cat_ecology": [
+   "🍃 Экология и шум",
+   "🍃 Экология және шу",
+   "🍃 Ecology and noise"
+  ],
+  "cat_safety": [
+   "🛡 Безопасность, животные",
+   "🛡 Қауіпсіздік, жануарлар",
+   "🛡 Safety, stray animals"
+  ],
+  "cat_social": [
+   "🤝 Социальная помощь",
+   "🤝 Әлеуметтік көмек",
+   "🤝 Social support"
+  ],
+  "cat_other": [
+   "📝 Другое",
+   "📝 Басқа",
+   "📝 Other"
+  ],
+  "catOtherNote": [
+   "определят сотрудники",
+   "қызметкерлер анықтайды",
+   "staff will decide"
+  ],
+  "ex_water": [
+   "Сатпаева 12, второй день нет холодной воды в доме",
+   "Сәтбаев 12, екі күннен бері үйде суық су жоқ",
+   "Satpayev 12, no cold water in the building for two days"
+  ],
+  "ex_heating": [
+   "Торайгырова 64, в квартирах холодные батареи с 28 октября",
+   "Торайғыров 64, 28 қазаннан бері пәтерлерде батареялар суық",
+   "Toraigyrov 64, radiators have been cold since 28 October"
+  ],
+  "ex_electricity": [
+   "Естая 99, с утра нет света во всём подъезде",
+   "Естай 99, таңертеңнен бері бүкіл кіреберісте жарық жоқ",
+   "Estay 99, no power in the whole entrance since morning"
+  ],
+  "ex_elevator": [
+   "Кутузова 15, лифт во втором подъезде не работает неделю",
+   "Кутузов 15, екінші кіреберісте лифт бір апта істемейді",
+   "Kutuzov 15, the lift in entrance 2 has been broken for a week"
+  ],
+  "ex_waste": [
+   "Ломова 40, мусор не вывозят пять дней, контейнеры переполнены",
+   "Ломов 40, бес күн қоқыс шығарылмайды, контейнерлер толып кетті",
+   "Lomov 40, rubbish not collected for five days, bins overflowing"
+  ],
+  "ex_lighting": [
+   "Абая 5, вдоль дома не горят фонари, вечером темно",
+   "Абай 5, үй бойындағы шамдар жанбайды, кешке қараңғы",
+   "Abay 5, street lights along the building are out, it is dark at night"
+  ],
+  "ex_yard": [
+   "Камзина 58, на детской площадке во дворе сломаны качели",
+   "Камзин 58, аулада балалар алаңындағы әткеншек сынған",
+   "Kamzin 58, the swings on the yard playground are broken"
+  ],
+  "ex_roads": [
+   "Назарбаева 12, на перекрёстке не работает светофор",
+   "Назарбаев 12, қиылыста бағдаршам істемейді",
+   "Nazarbayev 12, the traffic light at the crossing is not working"
+  ],
+  "ex_education": [
+   "Бекхожина 7, возле школы нет пешеходного перехода",
+   "Бекқожин 7, мектеп жанында жаяу жүргіншілер өтпесі жоқ",
+   "Bekkhozhin 7, there is no pedestrian crossing near the school"
+  ],
+  "ex_health": [
+   "Толстого 20, в поликлинику невозможно дозвониться",
+   "Толстой 20, емханаға телефон арқылы хабарласу мүмкін емес",
+   "Tolstoy 20, the clinic cannot be reached by phone"
+  ],
+  "ex_ecology": [
+   "Гагарина 41, по ночам сильный шум от стройки",
+   "Гагарин 41, түнде құрылыстан қатты шу шығады",
+   "Gagarin 41, loud construction noise at night"
+  ],
+  "ex_safety": [
+   "Лермонтова 86, во дворе стая бродячих собак",
+   "Лермонтов 86, аулада қаңғыбас иттер үйірі жүр",
+   "Lermontov 86, a pack of stray dogs in the yard"
+  ],
+  "ex_social": [
+   "Куйбышева 9, как оформить льготы многодетной семье?",
+   "Куйбышев 9, көпбалалы отбасына жеңілдікті қалай рәсімдеуге болады?",
+   "Kuibyshev 9, how can a large family apply for benefits?"
+  ],
+  "ex_other": [
+   "Чокина 25, у дома без разрешения поставили киоск",
+   "Шоқин 25, үй жанына рұқсатсыз дүңгіршек қойылды",
+   "Chokin 25, a kiosk was put up by the building without permission"
+  ],
+  "askProblem": [
+   "Что случилось? Напишите одним сообщением адрес и проблему или сначала выберите тему:",
+   "Не болды? Мекенжай мен мәселені бір хабарламамен жазыңыз немесе алдымен тақырыпты таңдаңыз:",
+   "What happened? Write the address and the problem in one message, or choose a topic first:"
+  ],
+  "clarify": [
+   "Уточните, пожалуйста, что именно случилось? Например: не горят фонари, нет воды, яма на дороге, не вывозят мусор.",
+   "Нақтылаңызшы, не болды? Мысалы: шамдар жанбайды, су жоқ, жолда шұңқыр, қоқыс шығарылмайды.",
+   "Could you tell me what exactly happened? For example: street lights are out, no water, a pothole, rubbish not collected."
+  ],
+  "askAddress": [
+   "📍 На какой улице и возле какого дома находится проблема?",
+   "📍 Мәселе қай көшеде, қай үйдің жанында?",
+   "📍 Which street and which building is the problem near?"
+  ],
+  "askLandmark": [
+   "Если точного адреса нет, напишите ориентир: ближайший дом, остановку, магазин или перекрёсток. Если не знаете совсем — ответьте «не знаю».",
+   "Нақты мекенжай болмаса, бағдарды жазыңыз: жақын үй, аялдама, дүкен немесе қиылыс. Мүлде білмесеңіз — «білмеймін» деп жауап беріңіз.",
+   "If there is no exact address, give a landmark: the nearest building, bus stop, shop or crossing. If you do not know at all, answer «don't know»."
+  ],
+  "askCategory": [
+   "🏷 К какой теме относится проблема? Выберите кнопку:",
+   "🏷 Мәселе қай тақырыпқа жатады? Батырманы таңдаңыз:",
+   "🏷 Which topic is the problem about? Choose a button:"
+  ],
+  "thanks": [
+   "✅ Спасибо! Я зафиксировал обращение.",
+   "✅ Рахмет! Өтінішті тіркедім.",
+   "✅ Thank you! Your request is registered."
+  ],
+  "lblProblem": [
+   "Проблема",
+   "Мәселе",
+   "Problem"
+  ],
+  "lblNumber": [
+   "Номер",
+   "Нөмір",
+   "Number"
+  ],
+  "noAddress": [
+   "не указан",
+   "көрсетілмеген",
+   "not specified"
+  ],
+  "createdTail": [
+   "Об изменении статуса я напишу сюда. Все обращения — в «📋 Мои обращения».",
+   "Мәртебе өзгерсе, осында жазамын. Барлық өтініштер — «📋 Менің өтініштерім» бөлімінде.",
+   "I will message you here when the status changes. All requests are in «📋 My requests»."
   ]
  },
  "status": {
   "new": [
-   "Принято",
-   "Қабылданды",
-   "Received"
+   "Новое",
+   "Жаңа",
+   "New"
   ],
   "assigned": [
    "Назначено",

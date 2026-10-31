@@ -18,6 +18,57 @@ UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 CODE = re.compile(r'^[0-9a-f]{64}$', re.I)
 # (limit, window seconds) per client network address.
 LIMITS = {'submit': (10, 3600), 'track': (60, 900), 'telegram-link': (60, 900)}
+# Category chosen by the resident (bot buttons; the web form may send the same keys) → responsible department.
+# 'other' leaves the choice to the classifier.
+CATEGORIES = {'water': 'utilities', 'heating': 'utilities', 'electricity': 'utilities', 'gas': 'utilities', 'elevator': 'utilities',
+              'waste': 'utilities', 'lighting': 'improvement', 'yard': 'improvement', 'roads': 'transport', 'education': 'education',
+              'health': 'health', 'ecology': 'ecology', 'safety': 'safety', 'social': 'social', 'other': None}
+
+# Short problem title in RU/KK/EN: the first rule of the request's category whose markers occur in the text
+# (an empty marker list is the category default). Without a category every rule with markers is tried.
+TITLES = [
+    ('water', ['канализ', 'кәріз', 'sewage'], ('Проблема с канализацией', 'Кәріз ақаулығы', 'Sewage problem')),
+    ('water', ['протеч', 'течет', 'течёт', 'прорыв', 'затоп', 'ағып'], ('Протечка или прорыв трубы', 'Құбыр ағып тұр немесе жарылған', 'Leak or burst pipe')),
+    ('water', ['горяч', 'ыстық су'], ('Нет горячей воды', 'Ыстық су жоқ', 'No hot water')),
+    ('water', ['ржав', 'грязн', 'мутн', 'лас су'], ('Плохое качество воды', 'Су сапасы нашар', 'Poor water quality')),
+    ('water', ['вод', 'су жоқ', 'water'], ('Нет водоснабжения', 'Сумен жабдықтау жоқ', 'No water supply')),
+    ('water', [], ('Проблема с водоснабжением', 'Сумен жабдықтау мәселесі', 'Water supply problem')),
+    ('heating', [], ('Нет отопления или холодные батареи', 'Жылу жоқ немесе батареялар суық', 'No heating or cold radiators')),
+    ('electricity', ['газ', 'gas'], ('Проблема с газоснабжением', 'Газбен жабдықтау мәселесі', 'Gas supply problem')),
+    ('electricity', [], ('Нет электроснабжения', 'Электр жоқ', 'No electricity')),
+    ('elevator', ['лифт', 'lift', 'elevator'], ('Не работает лифт', 'Лифт істемейді', 'Lift out of order')),
+    ('elevator', [], ('Проблема в подъезде', 'Кіреберістегі мәселе', 'Problem in the entrance')),
+    ('waste', [], ('Не вывозят мусор', 'Қоқыс шығарылмайды', 'Rubbish not collected')),
+    ('lighting', [], ('Не работает уличное освещение', 'Көше жарығы істемейді', 'Street lighting not working')),
+    ('yard', ['качел', 'площадк', 'әткеншек', 'алаң', 'swing', 'playground'], ('Неисправна детская площадка', 'Балалар алаңы ақаулы', 'Playground damaged')),
+    ('yard', ['снег', 'гололед', 'гололёд', 'қар', 'snow', 'ice'], ('Не убран снег или гололёд', 'Қар тазаланбаған немесе көктайғақ', 'Snow or ice not cleared')),
+    ('yard', ['тротуар', 'sidewalk'], ('Повреждён тротуар', 'Тротуар бүлінген', 'Damaged sidewalk')),
+    ('yard', [], ('Проблема с благоустройством двора', 'Ауланы абаттандыру мәселесі', 'Yard maintenance problem')),
+    ('roads', ['светофор', 'бағдаршам', 'traffic light'], ('Не работает светофор', 'Бағдаршам істемейді', 'Traffic light not working')),
+    ('roads', ['яма', 'ямы', 'асфальт', 'шұңқыр', 'pothole'], ('Яма на дороге', 'Жолдағы шұңқыр', 'Pothole on the road')),
+    ('roads', ['автобус', 'маршрут', 'остановк', 'аялдама', 'bus'], ('Проблема с общественным транспортом', 'Қоғамдық көлік мәселесі', 'Public transport problem')),
+    ('roads', ['переход', 'өтпе', 'crossing'], ('Нужен пешеходный переход', 'Жаяу жүргіншілер өтпесі қажет', 'Pedestrian crossing needed')),
+    ('roads', [], ('Проблема с дорогой', 'Жол мәселесі', 'Road problem')),
+    ('education', [], ('Вопрос по школе или детскому саду', 'Мектеп немесе балабақша бойынша мәселе', 'School or kindergarten issue')),
+    ('health', [], ('Проблема с медицинской помощью', 'Медициналық көмек мәселесі', 'Healthcare problem')),
+    ('ecology', ['шум', 'шу', 'noise'], ('Шум', 'Шу', 'Noise')),
+    ('ecology', ['свалк', 'stump', 'dump'], ('Несанкционированная свалка', 'Рұқсатсыз қоқыс үйіндісі', 'Illegal dump')),
+    ('ecology', ['дым', 'выброс', 'воздух', 'түтін', 'ауа', 'smoke'], ('Загрязнение воздуха', 'Ауаның ластануы', 'Air pollution')),
+    ('ecology', [], ('Экологическая проблема', 'Экологиялық мәселе', 'Environmental problem')),
+    ('safety', ['собак', 'бродяч', 'иттер', 'dog'], ('Бродячие собаки', 'Қаңғыбас иттер', 'Stray dogs')),
+    ('safety', [], ('Нарушение общественного порядка', 'Қоғамдық тәртіп бұзушылық', 'Public order problem')),
+    ('social', [], ('Вопрос социальной помощи', 'Әлеуметтік көмек мәселесі', 'Social support question')),
+]
+DEFAULT_TITLE = ('Обращение жителя', 'Тұрғын өтініші', 'Resident request')
+
+
+def title(text, category=None, index=0):
+    """index: 0 — RU (stored for staff), 1 — KK, 2 — EN."""
+    value = ' ' + str(text or '').lower().replace('ё', 'е') + ' '
+    for key, markers, names in TITLES:
+        if (key == category and (not markers or any(m in value for m in markers))) or (category in (None, 'other') and markers and any(m in value for m in markers)):
+            return names[index]
+    return DEFAULT_TITLE[index]
 
 
 def is_public_path(path):
@@ -100,13 +151,15 @@ def access_hash(request_id, code):
 
 
 def projection(record, admin=False):
-    keys = ('request_number', 'text', 'address', 'district', 'status', 'public_response', 'department_id',
+    keys = ('request_number', 'title', 'text', 'address', 'district', 'category', 'status', 'public_response', 'department_id',
             'created_at', 'updated_at', 'assigned_at', 'resolved_at', 'closed_at')
     out = {'id': record['id'], 'request_id': record['id'], **{k: record.get(k) for k in keys}}
     if admin:
         out['_revision'] = record['_revision']
         out['channel'] = record.get('channel', 'web')
         out['item_id'] = record.get('item_id')
+        for key in ('telegram_user_id', 'sentiment', 'sentiment_score', 'urgency'):
+            out[key] = record.get(key)
     return out
 
 
@@ -124,6 +177,10 @@ def submit(store, body, channel='web'):
     payload = {'text': field(body.get('text'), 10, 4000, 'Опишите проблему: от 10 до 4000 символов'),
                'address': field(body.get('address'), 3, 200, 'Укажите адрес: от 3 до 200 символов'),
                'district': field(body.get('district') if body.get('district') is not None else '', 0, 80, 'Район: до 80 символов')}
+    if body.get('category') is not None:
+        if body['category'] not in CATEGORIES:
+            raise invalid('Неизвестная категория')
+        payload['category'] = body['category']
     code_hash = access_hash(request_id, code)
     payload_hash = sha(json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
 
@@ -138,7 +195,7 @@ def submit(store, body, channel='web'):
     if previous:
         return retry(previous)
     at = now()
-    record = {'id': request_id, 'request_number': 'QP-' + request_id.upper(), **payload, 'status': 'new', 'public_response': '',
+    record = {'id': request_id, 'request_number': 'QP-' + request_id.upper(), **payload, 'title': title(payload['text'], payload.get('category')), 'status': 'new', 'public_response': '',
               'department_id': None, 'created_at': at, 'updated_at': at, 'assigned_at': None, 'resolved_at': None, 'closed_at': None,
               'access_code_hash': code_hash, 'submission_hash': payload_hash, 'channel': channel, 'item_id': None}
     if not store.resident_insert(record, CAPACITY):

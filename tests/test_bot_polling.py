@@ -1,5 +1,6 @@
 """The resident bot in polling mode (no public HTTPS needed) against a fake Telegram API."""
 import json
+import re
 import os
 from pathlib import Path
 import socket
@@ -93,7 +94,7 @@ class PollingBotTests(unittest.TestCase):
         return next(m for m in reversed(SENT) if m['chat_id'] == chat_id)
 
     def button(self, message, prefix):
-        return next(b['callback_data'] for row in message['reply_markup']['inline_keyboard'] for b in row if b['callback_data'].startswith(prefix))
+        return next(b['callback_data'] for row in message['reply_markup'].get('inline_keyboard', []) for b in row if b['callback_data'].startswith(prefix))
 
     def test_01_bot_answers_without_public_https_or_webhook_secret(self):
         status = Client(self.base).call('/api/telegram/status')[1]
@@ -101,7 +102,9 @@ class PollingBotTests(unittest.TestCase):
         self.send('/start')
         time.sleep(.3)
         replies = [m['text'] for m in SENT if m['chat_id'] == 900001]
-        self.assertTrue(any('Qala Pulse' in t for t in replies) and any('/new' in t for t in replies), replies)
+        self.assertTrue(any('Qala Pulse' in t for t in replies), replies)
+        self.assertTrue(any('keyboard' in m.get('reply_markup', {}) for m in SENT if m['chat_id'] == 900001), 'main menu buttons')
+        self.assertIn('setMyCommands', CALLS)
         self.assertIn('deleteWebhook', CALLS[:CALLS.index('getUpdates')], 'a stale webhook is removed before polling')
         req = __import__('urllib.request').request.Request(self.base + '/api/telegram/webhook', b'{}', {'Content-Type': 'application/json'}, method='POST')
         with self.assertRaises(Exception) as caught:
@@ -109,16 +112,15 @@ class PollingBotTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, 404)
 
     def test_02_resident_files_a_request_through_the_bot(self):
-        consent = self.send('/new', chat_id=900002)
-        self.send(callback=self.button(consent, 'consent:'), chat_id=900002)
-        self.send('ул. Кутузова, 15', chat_id=900002)
-        review = self.send('Во дворе уже неделю не вывозят мусор, контейнеры переполнены.', chat_id=900002)
-        created = self.send(callback=self.button(review, 'send:'), chat_id=900002)
-        self.assertTrue(created['text'].startswith('QP-'))
+        topics = self.send('/new', chat_id=900002)
+        self.send(callback=self.button(topics, 'cat:').rsplit(':', 1)[0] + ':waste', chat_id=900002)
+        created = self.send('ул. Кутузова, 15 — во дворе уже неделю не вывозят мусор, контейнеры переполнены.', chat_id=900002)
+        self.assertIn('Не вывозят мусор', created['text'])
+        number = re.search(r'QP-[0-9A-F-]{36}', created['text']).group(0)
         admin = Client(self.base); admin.login()
         queue = admin.call('/api/resident-admin')[1]['requests']
-        record = next(r for r in queue if r['request_number'] == created['text'].split('\n')[0])
-        self.assertEqual((record['channel'], record['address']), ('telegram', 'ул. Кутузова, 15'))
+        record = next(r for r in queue if r['request_number'] == number)
+        self.assertEqual((record['channel'], record['address'], record['category'], record['telegram_user_id']), ('telegram', 'ул. Кутузова, 15', 'waste', 900002))
         item = next(i for i in admin.call('/api/bootstrap')[1]['items'] if i.get('resident_request_id') == record['id'])
         self.assertTrue(item['is_private']); self.assertIn('utilities', item['departments'])
         status, saved = admin.call('/api/items/' + item['id'], 'PATCH', {'status': 'assigned'})
@@ -127,13 +129,13 @@ class PollingBotTests(unittest.TestCase):
             if any('Назначено' in m['text'] for m in SENT if m['chat_id'] == 900002): break
             time.sleep(.1)
         self.assertTrue(any('Назначено' in m['text'] for m in SENT if m['chat_id'] == 900002), 'status notice reaches the resident')
-        self.assertIn(created['text'].split('\n')[0], self.send('/my', chat_id=900002)['reply_markup']['inline_keyboard'][0][0]['text'])
+        self.assertIn(number[:11], self.send('📋 Мои обращения', chat_id=900002)['reply_markup']['inline_keyboard'][0][0]['text'])
 
     def test_03_plain_message_becomes_direct_and_updates_are_read_once(self):
-        reply = self.send('Добрый день, на остановке у дома 40 по Ломова сломан светофор.', chat_id=900003)
-        self.assertIn('/new', reply['text'])
+        reply = self.send('Спасибо, что починили светофор у дома 40 по Ломова, теперь переходить безопасно!', chat_id=900003)
+        self.assertIn('Сообщение получено', reply['text'])
         admin = Client(self.base); admin.login()
-        matching = [i for i in admin.call('/api/bootstrap')[1]['items'] if 'Ломова' in i['text'] or 'светофор' in i['text'] and i['is_private']]
+        matching = [i for i in admin.call('/api/bootstrap')[1]['items'] if 'починили светофор' in i['text'] and i['is_private']]
         self.assertEqual(len(matching), 1)
         time.sleep(1)
         self.assertEqual(len([m for m in SENT if m['chat_id'] == 900003]), 1, 'the same update is not answered twice')
