@@ -39,6 +39,24 @@ JPEG, PNG или WebP до 5 МБ. Сохраним небольшую копи�
 Фото профиля: только JPEG или PNG до 48 КБ и 256 × 256 пикселей|Профиль фотосуреті: тек 48 КБ және 256 × 256 пиксельге дейінгі JPEG немесе PNG|Profile photo: JPEG or PNG only, up to 48 KB and 256 × 256 pixels
 Профиль превышает допустимый размер запроса|Профиль сұраудың рұқсат етілген көлемінен асады|The profile exceeds the permitted request size
 Нет поддерживаемых изменений профиля|Профильде қолдау көрсетілетін өзгерістер жоқ|No supported profile changes were provided
+Заголовок|Тақырып|Title
+Категория|Санат|Category
+Канал|Арна|Channel
+Telegram-бот|Telegram-бот|Telegram bot
+Telegram ID|Telegram ID|Telegram ID
+Вода и канализация|Су және кәріз|Water and sewage
+Электричество и газ|Электр және газ|Power and gas
+Газоснабжение|Газбен жабдықтау|Gas supply
+Лифт и подъезд|Лифт және кіреберіс|Elevator and entrance
+Вывоз мусора|Қоқыс шығару|Waste collection
+Уличное освещение|Көше жарығы|Street lighting
+Двор и детские площадки|Аула және балалар алаңдары|Yard and playgrounds
+Школы и детсады|Мектептер мен балабақшалар|Schools and kindergartens
+Поликлиники и скорая|Емханалар және жедел жәрдем|Clinics and ambulance
+Экология и шум|Экология және шу|Ecology and noise
+Безопасность и бродячие животные|Қауіпсіздік және қаңғыбас жануарлар|Safety and stray animals
+Социальная помощь|Әлеуметтік көмек|Social support
+Другое|Басқа|Other
 Онлайн-приёмная|Онлайн қабылдау|Online reception
 Житель может открыть онлайн-приёмную и отправить обращение в общую базу. Массовое добавление обращений доступно только администратору.|Тұрғын онлайн қабылдауды ашып, өтінішті ортақ базаға жібере алады. Өтініштерді жаппай қосу тек әкімшіге қолжетімді.|Residents can open online reception and submit a request to the shared database. Only administrators can add requests in bulk.
 Обращения жителей|Тұрғындардың өтініштері|Resident requests

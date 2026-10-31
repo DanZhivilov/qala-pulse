@@ -107,6 +107,14 @@ check('Queue and detail render authored content as text and offer only current o
  assert.deepEqual(tree.querySelectorAll('select,textarea,input').map(node=>node.getAttribute('name')).sort(),['department_id','public_response','status']);
  assert.equal(tree.querySelectorAll('textarea').length,1);assert.equal(textNodes(tree.querySelectorAll('textarea')[0])[0].nodeValue,record.public_response);assert.equal(tree.querySelectorAll('textarea')[0].hasAttribute('data-original'),true);
 });
+check('Bot requests show title, category, channel, tone, urgency and Telegram ID; the title is escaped',async()=>{
+ const record={...item(),channel:'telegram',category:'lighting',title:'<b>Не работает уличное освещение</b>',sentiment:'negative',urgency:'high',telegram_user_id:777001};
+ const env=setup({fetcher:async()=>response({request:record})});env.qa.state.residentRequests=[record];editForm(env);await env.qa.openServerResident(record.id);
+ const detail=env.window.__dialog.body,list=env.qa.residentAdminPage();
+ for(const text of ['Уличное освещение','Telegram-бот','Отрицательные','Высокий','777001'])assert.match(detail,new RegExp(text));
+ assert.match(list,/Telegram-бот · Уличное освещение/);assert.doesNotMatch(detail+list,/<b>/);assert.match(detail,/&lt;b&gt;/);
+ const web={...item()};env.qa.state.residentRequests=[web];assert.match(env.qa.residentAdminPage(),/Онлайн-приёмная/);
+});
 check('Saving sends only the revision and permitted public fields, then reloads the separate queue',async()=>{
  const record=item(),env=setup({fetcher:async(url,options)=>response(url.includes('?')?{requests:[{...record,status:'assigned'}],total:1}:{request:record})});
  const {form}=editForm(env,{status:'assigned',department_id:'',public_response:'Проверяем.',text:'forged',address:'forged',access_code:'DO_NOT_SEND',_revision:900,comments:'INTERNAL'});

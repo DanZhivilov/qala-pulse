@@ -305,3 +305,4 @@ body.dark{--ws-frame:#557a8c;--ws-shadow:4px 4px 0 #020f19;--ws-small-shadow:2px
 .ai-status strong{font-weight:600}.ai-status span,.ai-status small{color:var(--muted);font-size:12px}
 .ai-status.ai-active{border-color:var(--accent);background:var(--accent-soft)}
 .ai-note{margin-top:8px}
+.resident-card .resident-title{font-size:15px;font-weight:650;margin:0 0 4px;color:var(--ink)}
