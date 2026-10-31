@@ -1,6 +1,6 @@
 # Telegram-бот Qala Pulse
 
-[README](../README.md) · [Сценарий для жюри](JURY_GUIDE.md) · [Эксплуатация](OPERATIONS.md)
+[README](../README.md) · [Эксплуатация](OPERATIONS.md)
 
 Один официальный бот акимата для обращений жителей и Direct (ТЗ 3.7). Работает на бесплатном Telegram Bot API. Код: `backend/telegram_bot.py`, тексты RU/KK/EN: `backend/telegram_texts.json`.
 

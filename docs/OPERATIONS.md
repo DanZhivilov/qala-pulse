@@ -1,6 +1,6 @@
 # Эксплуатация Qala Pulse
 
-[README](../README.md) · [Сценарий для жюри](JURY_GUIDE.md) · [Telegram-бот](TELEGRAM.md) · [Соответствие ТЗ](../ACCEPTANCE.md)
+[README](../README.md) · [Telegram-бот](TELEGRAM.md) · [Соответствие ТЗ](../ACCEPTANCE.md)
 
 Практические сведения для того, кто запускает и сопровождает рабочий сервер. Полная инструкция по установке — в [README](../README.md#6-запуск-working-mode--подробная-инструкция). Все команды выполняются из корня репозитория.
 
