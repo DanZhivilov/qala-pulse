@@ -20,6 +20,7 @@ import workflow
 import profile as user_profile
 import residents
 import telegram_bot as bot
+import brain
 from retrieval import choose_cluster, reconcile_clusters, find_near_duplicates, rank_items
 
 # python.org builds for macOS ship without a CA bundle; fall back to the system one so
@@ -57,7 +58,8 @@ LOGIN_ATTEMPTS = defaultdict(list)
 STATUSES = ['new','assigned','in_progress','resolved','closed']
 ROLES = ['admin','analyst','department','viewer']
 DISTRICTS={'Центральный','Северный','Южный','Восточный','Западный','Новый','Солтүстік','Оңтүстік','Орталық','Не указан'}
-DEFAULT_SETTINGS = {'id':'main','city':os.environ.get('CITY_NAME','Павлодар'),'confidence_threshold':0.6,'public_retention_days':365,'direct_retention_days':30,'sla_hours':24}
+DEFAULT_SETTINGS = {'id':'main','city':os.environ.get('CITY_NAME','Павлодар'),'confidence_threshold':0.6,'public_retention_days':365,'direct_retention_days':30,'sla_hours':24,
+                    'ai_enabled':False,'ai_daily_limit':200,'ai_private':False}
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def parse_date(value):
@@ -91,6 +93,7 @@ def display(item,user=None):
         data['object']='[объект скрыт]'
         data['url']=''
         data['district']=item.get('district') if item.get('district') in DISTRICTS else 'Не указан'
+        if isinstance(data.get('ai_result'),dict): data['ai_result']={k:v for k,v in data['ai_result'].items() if k not in ('address','object','district')}
     return data
 def visible_items(user, public_only=False, access_log=False):
     data=[]
@@ -164,8 +167,10 @@ def ingest(row,user,source_override=None,recompute=True):
     date=date_iso(row.get('published_at') or now())
     url=str(row.get('url','')).strip()
     if url and urlparse(url).scheme not in ('http','https'): raise ValueError('Ссылка должна начинаться с http или https')
-    item={**result,'id':ident,'text':mask_pii(text),'source_id':source['id'],'source_name':source['name'],'source_type':source['type'],'url':'' if private else url,'published_at':date,'created_at':now(),'author_hash':hmac.new(AUTHOR_SECRET,str(row.get('author') or secrets.token_hex(16)).encode(),hashlib.sha256).hexdigest(),'reactions':max(0,int(row.get('reactions') or 0)),'replies':max(0,int(row.get('replies') or 0)),'district':str(row.get('district') or result.get('district') or 'Не указан'),'status':'new','is_private':private,'needs_review':float(result.get('confidence',0))<threshold,'assigned_at':None,'resolved_at':None}
+    item={**result,'id':ident,'text':mask_pii(text),'source_id':source['id'],'source_name':source['name'],'source_type':source['type'],'url':'' if private else url,'published_at':date,'created_at':now(),'author_hash':hmac.new(AUTHOR_SECRET,str(row.get('author') or secrets.token_hex(16)).encode(),hashlib.sha256).hexdigest(),'reactions':max(0,int(row.get('reactions') or 0)),'replies':max(0,int(row.get('replies') or 0)),'district':str(row.get('district') or result.get('district') or 'Не указан'),'status':'new','is_private':private,'needs_review':float(result.get('confidence',0))<threshold,'assigned_at':None,'resolved_at':None,'analysis_engine':'local'}
     workflow.ensure_fields(item,float(settings()['sla_hours']))
+    # The feed gets the local analysis at once; the AI worker refines it in the background within limits.
+    if brain.eligible(item,settings(),DEMO): item['ai_status']='pending'
     if user.get('role')=='department' and user.get('department_id') not in item.get('departments',[]):
         raise PermissionError('Обращение относится к другому подразделению')
     if private:
@@ -267,6 +272,89 @@ def sync_item_to_resident(item,user):
     if 'status' in patch or 'public_response' in patch:
         try: bot.notify(STORE,STORE.resident_get(record['id']),DEMO)
         except Exception: audit('system','telegram.notify_failed',record['id'])
+
+AI_ACTOR={'username':'ai','name':'ИИ-анализ'}
+
+def ai_status():
+    return brain.status(STORE,settings(),DEMO,sum(1 for i in STORE.items() if i.get('ai_status')=='pending'))
+
+def ai_editable(item):
+    # AI never overrides a staff decision or a request already handed over.
+    return item.get('status','new')=='new' and item.get('classification_source')!='staff'
+
+def queue_ai(scope='new'):
+    """Queue eligible records for AI analysis: 'new' — unanalysed new requests, 'all' — every eligible record;
+    'cancel' empties the queue (saves a small free-tier quota)."""
+    config=settings(); count=0
+    with MUTATION_LOCK:
+        if scope=='cancel':
+            for item in STORE.items():
+                if item.get('ai_status')=='pending': item['ai_status']='skipped'; STORE.update_item(item); count+=1
+            return count
+        for item in STORE.items():
+            if count>=500 or item.get('ai_status')=='pending' or not brain.eligible(item,config,DEMO): continue
+            if scope!='all' and (item.get('ai_status')=='done' or not ai_editable(item)): continue
+            item.update(ai_status='pending',ai_attempts=0); STORE.update_item(item); count+=1
+    return count
+
+def apply_ai(item,ai,model):
+    at=now(); engine='gemini:'+model
+    item['ai_result']={**ai,'engine':engine,'at':at}
+    item.update(ai_status='done',ai_analyzed_at=at,urgency_markers=ai['urgency_markers'],ai_spam=ai['is_spam'])
+    if not ai_editable(item): return
+    changes={'department_id':ai['department_id'],'departments':ai['departments'],'confidence':ai['confidence'],
+             'sentiment':ai['sentiment'],'sentiment_score':ai['sentiment_score'],'kind':ai['kind']}
+    item.update(language=ai['language'],analysis_engine=engine,explanation=f"ИИ-анализ ({model}): {ai['rationale']}".strip(),
+                needs_review=ai['confidence']<float(settings()['confidence_threshold']) or ai['is_spam'],
+                base_priority_score=min(100,15+int(abs(min(ai['sentiment_score'],0))*30)+len(ai['urgency_markers'])*24+(8 if ai['affects_vulnerable'] else 0)))
+    if ai['problem_type']: item['problem_type']=ai['problem_type']
+    if ai['district'] in DISTRICTS: item['district']=ai['district']
+    if not item.get('is_private'):
+        if ai['address']: item['address']=ai['address']
+        if ai['object']: item['object']=ai['object']
+    if changes['department_id']!=item.get('department_id') and not item.get('manual_cluster_id'):
+        cluster=choose_cluster({**item,**changes},[r for r in STORE.items() if r['id']!=item['id']])
+        item.update(cluster_id=cluster['cluster_id'],cluster_method=cluster.get('method','lexical_tfidf_synonyms'),cluster_confidence=cluster.get('score',0),cluster_reason=cluster.get('reason',''))
+    workflow.apply_changes(item,changes,AI_ACTOR,at,'ai.analyzed')
+
+def ai_worker():
+    """Background refinement: one record at a time, newest first, within the rate and daily limits; the local result stays on failure."""
+    processed=0
+    while True:
+        try:
+            config=settings()
+            if not brain.ready(config,DEMO) or not brain.within_limit(STORE,config): time.sleep(15); continue
+            # Fresh requests go before a re-analysed backlog.
+            item=next((i for i in sorted(STORE.items(),key=lambda r:r.get('created_at',''),reverse=True) if i.get('ai_status')=='pending'),None)
+            if not item:
+                if processed: update_priorities(); processed=0
+                time.sleep(5); continue
+            if not brain.eligible(item,config,DEMO):
+                with MUTATION_LOCK:
+                    latest=STORE.item(item['id'])
+                    if latest: latest['ai_status']='skipped'; STORE.update_item(latest)
+                continue
+            try:
+                result,spent=brain.analyze(item['text'],STORE.list('department'),STORE.list('correction'),DEMO)
+            except brain.BrainError:
+                brain.record(STORE,None,True)
+                with MUTATION_LOCK:
+                    latest=STORE.item(item['id'])
+                    if latest:
+                        latest['ai_attempts']=int(latest.get('ai_attempts',0))+1
+                        if latest['ai_attempts']>=5: latest['ai_status']='failed'
+                        STORE.update_item(latest)
+                continue
+            model=spent.pop('model',brain.configuration(DEMO)['model'])
+            brain.record(STORE,spent)
+            with MUTATION_LOCK:
+                latest=STORE.item(item['id'])
+                if latest: apply_ai(latest,result,model); STORE.update_item(latest)
+            # Priorities depend on the whole cluster; recompute in batches rather than after every record.
+            processed+=1
+            if processed>=10: update_priorities(); processed=0
+        except Exception as exc:
+            audit('system','ai.worker_error',type(exc).__name__); time.sleep(30)
 
 def update_priorities():
     with MUTATION_LOCK:
@@ -686,7 +774,11 @@ class Handler(BaseHTTPRequestHandler):
                 deps=STORE.list('department')
                 if user['role']=='department': deps=[d for d in deps if d['id']==user.get('department_id')]
                 return self.respond(200,{'user':public_user(user),'profile':user_profile.own_profile(STORE,user),'items':rows,'departments':deps,'sources':self.public_sources(user),'logs':STORE.logs(60) if user['role'] in ('admin','analyst') else [],'settings':settings(),'mode':'demo' if DEMO else 'configured',
-                                         'features':{'residents':True,'telegram':bot.configuration()['enabled']}})
+                                         'features':{'residents':True,'telegram':bot.configuration()['enabled']},
+                                         'ai':ai_status() if user['role'] in ('admin','analyst') else {'state':brain.status(STORE,settings(),DEMO)['state']}})
+            if path=='/api/ai/reanalyze' and method=='POST':
+                self.require(['admin']); count=queue_ai(str(body.get('scope','new'))); audit(user,'ai.reanalyze',count)
+                return self.respond(200,{'queued':count,'ai':ai_status()})
             if path=='/api/items' and method=='GET': return self.respond(200,{'items':filtered(visible_items(user,access_log=True),query)})
             if path=='/api/items' and method=='POST':
                 self.require(['admin','analyst','department']); return self.respond(201,ingest(body,user))
@@ -862,7 +954,7 @@ class Handler(BaseHTTPRequestHandler):
             if primary not in dep_ids or not isinstance(departments,list) or any(d not in dep_ids for d in departments): raise ValueError('Неизвестное подразделение')
             if primary not in departments: departments.insert(0,primary)
             if user['role']=='department' and (primary!=user['department_id'] or departments!=[user['department_id']]): raise PermissionError('Переназначение доступно аналитику или администратору')
-            changes.update(department_id=primary,departments=departments,confidence=1.0,needs_review=False,explanation='Классификация подтверждена сотрудником')
+            changes.update(classification_source='staff',department_id=primary,departments=departments,confidence=1.0,needs_review=False,explanation='Классификация подтверждена сотрудником')
             locality=item.get('address') or item.get('object') or item.get('district') or item['id']
             if locality in ('Не указан','[адрес скрыт]','[объект скрыт]'): locality=item['id']
             if not item.get('manual_cluster_id'):
@@ -872,7 +964,7 @@ class Handler(BaseHTTPRequestHandler):
         if 'sentiment' in body:
             value=body['sentiment']
             if value not in ('positive','negative','neutral'): raise ValueError('Неизвестная тональность')
-            changes.update(sentiment=value,sentiment_score={'positive':1,'negative':-1,'neutral':0}[value])
+            changes.update(classification_source='staff',sentiment=value,sentiment_score={'positive':1,'negative':-1,'neutral':0}[value])
         if 'needs_review' in body: changes['needs_review']=bool(body['needs_review'])
         if 'status' in body:
             status=body['status']
@@ -1021,6 +1113,16 @@ class Handler(BaseHTTPRequestHandler):
         if not 0<=conf['confidence_threshold']<=1: raise ValueError('Порог должен быть от 0 до 1')
         if not 1<=conf['direct_retention_days']<conf['public_retention_days']<=3650: raise ValueError('Direct хранится не менее 1 дня и меньше публичных данных, максимум 3650 дней')
         if not 1<=conf['sla_hours']<=720: raise ValueError('SLA должен быть от 1 до 720 часов')
+        for key in ('ai_enabled','ai_private'):
+            if key in body:
+                if not isinstance(body[key],bool): raise ValueError(f'{key} должен быть true или false')
+                conf[key]=body[key]
+        if 'ai_daily_limit' in body:
+            conf['ai_daily_limit']=int(body['ai_daily_limit'])
+            if not 0<=conf['ai_daily_limit']<=100000: raise ValueError('Суточный лимит ИИ-анализов: от 0 до 100000')
+        # Free-tier Gemini content may be used and reviewed by Google: private requests need a paid key.
+        if conf.get('ai_private') and not brain.configuration(DEMO)['paid_tier']:
+            raise ValueError('Приватные обращения можно отправлять в ИИ только при платном ключе (GEMINI_PAID_TIER=true): на бесплатном тарифе Google использует тексты для улучшения своих моделей')
         STORE.put('setting',conf); audit(user,'settings.update'); return self.respond(200,{'settings':conf})
 
     def telegram(self,body):
@@ -1044,6 +1146,7 @@ def main():
     reconcile_automatic_clusters()
     update_priorities()
     threading.Thread(target=scheduler,daemon=True,name='source-scheduler').start()
+    threading.Thread(target=ai_worker,daemon=True,name='ai-worker').start()
     server=ThreadingHTTPServer((HOST,PORT),Handler)
     print(f'Akimat Assistant: http://{HOST}:{PORT} | mode={"demo" if DEMO else "configured"}',flush=True)
     if DEMO: print('Synthetic demo only. Users: admin / analyst / department / viewer. Password: demo-2026',flush=True)

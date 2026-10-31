@@ -17,7 +17,7 @@ function setup(){
  for(const name of ['i18n.js','workflow.js','guides.js'])vm.runInContext(read(name),context,{filename:name});
  let app=read('app.js');const boot=app.lastIndexOf('UI.apply(document.body);start()');
  assert.ok(boot>0,'App boot can be isolated');
- app=app.slice(0,boot)+`window.__qa={state,nextStepPanel,bindNextStep,workBoard};
+ app=app.slice(0,boot)+`window.__qa={state,nextStepPanel,bindNextStep,workBoard,aiPanel,aiNote};
  updateItem=async(id,patch)=>{window.__patches.push({id,patch});};
  closeModal=()=>{};render=()=>{};toast=message=>{window.__toast=message;};})();`;
  vm.runInContext(app,context,{filename:'app.js'});
@@ -79,6 +79,23 @@ check('the task board counts each stage for the role',()=>{
  as(env,'department','improvement');const staff=env.qa.workBoard();
  assert.match(staff,/Задачи подразделения/);assert.match(staff,/Переданы нам/);assert.doesNotMatch(staff,/data-work-status="new"/);
  as(env,'viewer');assert.equal(env.qa.workBoard(),'');
+});
+
+check('AI settings show the state and lock what the key does not allow',()=>{
+ const env=setup();const ai=(extra={})=>({state:'no_key',provider:'gemini',model:'gemini-3.8-flash',key_configured:false,paid_tier:false,daily_limit:200,usage:{requests:0},pending:0,last_error:'',...extra});
+ env.qa.state.data.settings.ai_daily_limit=200;env.qa.state.data.ai=ai();
+ let html=env.qa.aiPanel();assert.match(html,/Ключ не настроен/);assert.match(html,/name="ai_enabled"  disabled|name="ai_enabled" [^>]*disabled/);assert.match(html,/data-ai-queue="new" disabled/);
+ assert.match(html,/name="ai_private" [^>]*disabled/);assert.match(html,/Недоступно на бесплатном тарифе/);
+ env.qa.state.data.ai=ai({state:'active',key_configured:true,usage:{requests:7},pending:3});env.qa.state.data.settings.ai_enabled=true;
+ html=env.qa.aiPanel();assert.match(html,/Работает/);assert.match(html,/Сегодня: 7 \/ 200/);assert.match(html,/В очереди: 3/);assert.doesNotMatch(html,/data-ai-queue="new" disabled/);assert.doesNotMatch(html,/name="ai_enabled" [^>]*disabled/);
+ as(env,'analyst');assert.equal(env.qa.aiPanel(),'','only administrators change AI settings');
+});
+check('the card says who analysed the request',()=>{
+ const env=setup();
+ assert.match(env.qa.aiNote(item({analysis_engine:'gemini:gemini-3.8-flash'})),/Анализ: ИИ/);
+ assert.match(env.qa.aiNote(item({analysis_engine:'local',ai_status:'pending'})),/в очереди/);
+ assert.match(env.qa.aiNote(item({analysis_engine:'local',ai_result:{department_id:'utilities',sentiment:'negative',rationale:'Нет воды'}})),/Подсказка ИИ[^]*Нет воды/);
+ assert.equal(env.qa.aiNote(item({analysis_engine:'local'})),'');
 });
 
 (async()=>{let failed=0;for(const t of tests){try{await t.run();}catch(error){failed++;console.error('FAIL',t.name,'\n',error);}}

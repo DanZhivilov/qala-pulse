@@ -299,3 +299,9 @@ body.dark{--ws-frame:#557a8c;--ws-shadow:4px 4px 0 #020f19;--ws-small-shadow:2px
 .work-card strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.work-card span{font-weight:600}.work-card small{color:var(--muted);font-size:11px}
 .work-card:hover,.work-card:focus-visible{border-color:var(--accent)}.work-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .work-board>.btn{align-self:flex-start}
+
+/* AI analysis status in settings and the engine note in the card. */
+.ai-status{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:var(--surface2)}
+.ai-status strong{font-weight:600}.ai-status span,.ai-status small{color:var(--muted);font-size:12px}
+.ai-status.ai-active{border-color:var(--accent);background:var(--accent-soft)}
+.ai-note{margin-top:8px}

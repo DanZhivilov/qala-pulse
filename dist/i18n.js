@@ -654,6 +654,31 @@ URL источника|Дереккөз URL мекенжайы|Source URL
 Доступ в рамках назначенной роли|Тағайындалған рөл аясындағы қолжетімділік|Access within the assigned role
 Выйти|Шығу|Sign out
 Выйти и сменить пользователя|Шығу және пайдаланушыны ауыстыру|Sign out and switch user
+ИИ-анализ обращений|Өтініштерді ЖИ-талдау|AI analysis of requests
+Языковая модель уточняет подразделение, тональность, тип, адрес и срочность. Без ключа, сверх лимита и при ошибках работает локальный анализ.|Тілдік модель бөлімді, көңіл-күйді, түрін, мекенжай мен шұғылдықты нақтылайды. Кілт болмаса, лимиттен асса немесе қате болса, жергілікті талдау жұмыс істейді.|A language model refines the department, sentiment, type, address and urgency. Without a key, above the limit or on errors the local analysis works.
+Ключ не настроен — работает локальный анализ|Кілт бапталмаған — жергілікті талдау жұмыс істейді|No key configured — local analysis is used
+Выключено — работает локальный анализ|Өшірулі — жергілікті талдау жұмыс істейді|Off — local analysis is used
+Суточный лимит исчерпан — до конца суток работает локальный анализ|Тәуліктік лимит таусылды — тәулік соңына дейін жергілікті талдау жұмыс істейді|Daily limit reached — local analysis until the end of the day
+Пауза: Google ограничил частоту запросов|Үзіліс: Google сұраныс жиілігін шектеді|Paused: Google limited the request rate
+Работает|Жұмыс істейді|Active
+Включить ИИ-анализ|ЖИ-талдауды қосу|Enable AI analysis
+Новые обращения уточняются в фоне.|Жаңа өтініштер фондық режимде нақтыланады.|New requests are refined in the background.
+Задайте GEMINI_API_KEY на сервере, затем включите.|Серверде GEMINI_API_KEY орнатып, содан кейін қосыңыз.|Set GEMINI_API_KEY on the server, then enable.
+Лимит анализов в сутки|Тәулігіне талдау лимиті|Analyses per day
+После лимита до конца суток работает локальный анализ.|Лимиттен кейін тәулік соңына дейін жергілікті талдау жұмыс істейді.|After the limit, local analysis is used until the end of the day.
+Анализировать приватные обращения (персональные данные скрываются)|Жеке өтініштерді талдау (дербес деректер жасырылады)|Analyse private requests (personal data is hidden)
+Платный тариф: Google не использует тексты для обучения.|Ақылы тариф: Google мәтіндерді оқыту үшін пайдаланбайды.|Paid tier: Google does not use the texts for training.
+Недоступно на бесплатном тарифе: Google использует отправленные тексты для улучшения своих моделей.|Тегін тарифте қолжетімсіз: Google жіберілген мәтіндерді өз модельдерін жақсарту үшін пайдаланады.|Not available on the free tier: Google uses submitted texts to improve its models.
+Сохранить ИИ-настройки|ЖИ баптауларын сақтау|Save AI settings
+Проанализировать новые обращения|Жаңа өтініштерді талдау|Analyse new requests
+ИИ-настройки сохранены|ЖИ баптаулары сақталды|AI settings saved
+В очередь ИИ-анализа добавлено|ЖИ-талдау кезегіне қосылды|Added to the AI analysis queue
+Очистить очередь|Кезекті тазалау|Clear queue
+Очередь ИИ очищена|ЖИ кезегі тазаланды|AI queue cleared
+Анализ: ИИ ·|Талдау: ЖИ ·|Analysis: AI ·
+Анализ: локальный классификатор · ИИ-уточнение в очереди|Талдау: жергілікті классификатор · ЖИ-нақтылау кезекте|Analysis: local classifier · AI refinement queued
+Подсказка ИИ (заявка уже в работе или проверена сотрудником, поэтому не изменена):|ЖИ ұсынысы (өтініш жұмыста немесе қызметкер тексерген, сондықтан өзгертілмеді):|AI suggestion (the request is already in work or checked by staff, so it was not changed):
+Приватные обращения можно отправлять в ИИ только при платном ключе (GEMINI_PAID_TIER=true): на бесплатном тарифе Google использует тексты для улучшения своих моделей|Жеке өтініштерді ЖИ-ге тек ақылы кілтпен жіберуге болады (GEMINI_PAID_TIER=true): тегін тарифте Google мәтіндерді өз модельдерін жақсарту үшін пайдаланады|Private requests can be sent to the AI only with a paid key (GEMINI_PAID_TIER=true): on the free tier Google uses the texts to improve its models
 Изменение роли, пароля или отключение завершает действующие серверные сессии пользователя.|Рөлді, құпиясөзді өзгерту немесе өшіру пайдаланушының ағымдағы сервер сессияларын аяқтайды.|Changing the role or password, or disabling the account, ends the user's active server sessions.
 Новый пароль|Жаңа құпиясөз|New password
 Оставьте пустым, чтобы не менять|Өзгертпеу үшін бос қалдырыңыз|Leave empty to keep the current one
