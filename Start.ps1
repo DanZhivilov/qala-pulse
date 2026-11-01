@@ -22,4 +22,6 @@ foreach ($line in Get-Content -LiteralPath $envFile -Encoding UTF8) {
 Write-Host 'Qala Pulse: http://127.0.0.1:8765/workspace/'
 Write-Host 'Sign in: admin / demo-2026'
 Write-Host 'Keep this window open. Ctrl+C stops the server.'
+# Open the workspace once the server answers.
+Start-Job -ScriptBlock { for ($i = 0; $i -lt 60; $i++) { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 'http://127.0.0.1:8765/api/health' | Out-Null; Start-Process 'http://127.0.0.1:8765/workspace/'; break } catch { Start-Sleep -Milliseconds 500 } } } | Out-Null
 & $runtimePython backend/app.py
