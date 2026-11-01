@@ -59,7 +59,8 @@ STATUSES = ['new','assigned','in_progress','resolved','closed']
 ROLES = ['admin','analyst','department','viewer']
 DISTRICTS={'Центральный','Северный','Южный','Восточный','Западный','Новый','Солтүстік','Оңтүстік','Орталық','Не указан'}
 DEFAULT_SETTINGS = {'id':'main','city':os.environ.get('CITY_NAME','Павлодар'),'confidence_threshold':0.6,'public_retention_days':365,'direct_retention_days':30,'sla_hours':24,
-                    'ai_enabled':False,'ai_daily_limit':200,'ai_private':False}
+                    # Starting values for a new database; staff change them in Administration → Settings.
+                    'ai_enabled':os.environ.get('AI_ENABLED','false').lower()=='true','ai_daily_limit':max(0,int(os.environ.get('AI_DAILY_LIMIT','200') or 200)),'ai_private':False}
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def parse_date(value):

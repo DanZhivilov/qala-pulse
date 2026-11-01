@@ -12,6 +12,8 @@ services:
       GEOCODER_ENABLED: "true"
       # Keys are read from .env next to this file (Compose substitutes them); empty means the feature stays off.
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      AI_ENABLED: "${AI_ENABLED:-false}"
+      AI_DAILY_LIMIT: "${AI_DAILY_LIMIT:-200}"
       TELEGRAM_ENABLED: "${TELEGRAM_ENABLED:-false}"
       TELEGRAM_MODE: "${TELEGRAM_MODE:-polling}"
       TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"

@@ -138,7 +138,7 @@ set -a && . ./.env && set +a                       # загрузить пере
 
 | Чтобы включить | Добавьте в `.env` | Где взять |
 |---|---|---|
-| ИИ Gemini (анализ, ассистент, дайджест) | `GEMINI_API_KEY=…` | [Google AI Studio](https://aistudio.google.com) → Get API key, бесплатно |
+| ИИ Gemini (анализ, ассистент, дайджест) | `GEMINI_API_KEY=…`, `AI_ENABLED=true` | [Google AI Studio](https://aistudio.google.com) → Get API key, бесплатно |
 | Telegram-бот жителей | `TELEGRAM_ENABLED=true`, `TELEGRAM_BOT_TOKEN=…`, `TELEGRAM_BOT_USERNAME=…` | [@BotFather](https://t.me/BotFather) → `/newbot`, бесплатно |
 
 > [!TIP]
@@ -329,6 +329,8 @@ ADMIN_PASSWORD='не-короче-12-символов' PUBLIC_ORIGIN=https://в�
 | `GEMINI_MODEL` | Основная модель (по умолчанию `gemini-3.6-flash`) | — |
 | `GEMINI_FALLBACK_MODEL` | Запасная модель при перегрузке или лимите (`gemini-3.5-flash-lite`) | — |
 | `GEMINI_THINKING_LEVEL`, `GEMINI_RPM` | Глубина рассуждения (`low`) и запросов в минуту (`10`) | — |
+| `AI_ENABLED` | `true` — ИИ-анализ включён сразу в новой базе (иначе включается в настройках) | — |
+| `AI_DAILY_LIMIT` | Дневной лимит запросов для новой базы (по умолчанию 200); четверть закреплена за ассистентом и дайджестом | — |
 | `GEMINI_PAID_TIER` | `true` — платный тариф: разрешает ИИ-анализ приватных обращений | Google AI Studio → Billing |
 | `AI_PROVIDER` | `gemini` (по умолчанию) или `claude` | — |
 | `ANTHROPIC_API_KEY` | Ключ Claude при `AI_PROVIDER=claude` | [Claude Console](https://platform.claude.com) |
