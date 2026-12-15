@@ -1,3 +1,6 @@
+> **Копия проекта в портфолио Даниила Живилова** ([@ZhivilovDaniil](https://github.com/ZhivilovDaniil)), опубликована с согласия команды.
+> **Моя роль:** backend-разработка. **Команда:** [RomarioDeveloper](https://github.com/RomarioDeveloper), [aexhex](https://github.com/aexhex), [evilgothlab](https://github.com/evilgothlab), [ZhivilovDaniil](https://github.com/ZhivilovDaniil).
+
 # Qala Pulse — ИИ-ассистент для анализа обращений и комментариев жителей Павлодара
 
 **Команда team-legion · Pavlodar AI Hackathon Fest 2026 · трек «Городская обратная связь»**
