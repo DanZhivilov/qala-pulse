@@ -79,7 +79,7 @@ Built by team **legion** at Pavlodar AI Hackathon Fest 2026 (city feedback track
 
 | Member | Role |
 |---|---|
-| **Daniil Zhivilov** ([@Dan52-dev](https://github.com/Dan52-dev)) | Backend development |
+| **Daniil Zhivilov** ([@DanZhivilov](https://github.com/DanZhivilov)) | Backend development |
 | [@RomarioDeveloper](https://github.com/RomarioDeveloper) | Project author, full-stack |
 | [@aexhex](https://github.com/aexhex) | Development |
 | [@evilgothlab](https://github.com/evilgothlab) | Development |
